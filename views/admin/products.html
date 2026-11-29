@@ -1,0 +1,49 @@
+<div class="mb-6">
+  <h1>Manage Products ({{products.length}})</h1>
+  <p class="text-muted">Moderate seller product submissions, inspect specifications, and manage listing statuses.</p>
+</div>
+
+<div class="shop-toolbar mb-6">
+  <div class="flex items-center gap-3 flex-wrap" style="flex:1;">
+    <input type="search" class="form-control" style="max-width:280px;" ng-model="searchText" placeholder="Search title, SKU, motif...">
+    <select class="form-select" style="width:auto;" ng-model="statusFilter">
+      <option value="">All Statuses</option>
+      <option value="approved">Approved</option>
+      <option value="pending">Pending</option>
+      <option value="rejected">Rejected</option>
+    </select>
+  </div>
+  <span class="text-muted" style="font-size:0.88rem;">{{filtered().length}} listing(s)</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Product</th><th>Seller</th><th>Price</th><th>Status</th><th>Moderation</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="p in filtered() track by p.id">
+          <td>
+            <div class="flex items-center gap-3">
+              <img ng-src="{{p.image}}" alt="{{p.name}}" img-fallback style="width:44px;height:54px;object-fit:cover;border-radius:6px;">
+              <div>
+                <a href="#!/admin/products/{{p.id}}" class="fw-600 text-wine">{{p.name}}</a>
+                <div class="text-muted" style="font-size:0.78rem;">{{p.sku}} &middot; {{p.categoryName}}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{sellerName(p.sellerId)}}</td>
+          <td class="fw-600">{{(p.discountPrice || p.price) | inr}}</td>
+          <td><span class="badge" ng-class="p.status | statusBadgeClass">{{p.status | uppercase}}</span></td>
+          <td>
+            <div class="flex gap-2 flex-wrap">
+              <a href="#!/admin/products/{{p.id}}" class="btn btn-secondary btn-sm">Review</a>
+              <button type="button" class="btn btn-success btn-sm" ng-if="p.status !== 'approved'" ng-click="approve(p)">Approve</button>
+              <button type="button" class="btn btn-secondary btn-sm" ng-if="p.status !== 'rejected'" ng-click="reject(p)">Reject</button>
+              <button type="button" class="btn btn-danger btn-sm" ng-click="deleteProd(p)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

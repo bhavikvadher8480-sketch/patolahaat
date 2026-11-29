@@ -1,0 +1,48 @@
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="text-center mb-6">
+      <span class="badge badge-gold mb-3"><i class="fa-solid fa-flask"></i> Simulated Authentication</span>
+      <h1 style="font-size:1.9rem;">Sign In to PatolaHaat</h1>
+      <p class="text-muted" style="font-size:0.9rem;margin:0;">Access your Customer, Seller, or Admin demo portal.</p>
+    </div>
+
+    <div class="demo-cred-box">
+      <div class="fw-600 mb-2">1-Click Demo Accounts (Simulated):</div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="btn btn-primary btn-sm" ng-click="quickLogin('customer')">Demo Customer</button>
+        <button type="button" class="btn btn-gold btn-sm" ng-click="quickLogin('seller')">Demo Seller</button>
+        <button type="button" class="btn btn-secondary btn-sm" ng-click="quickLogin('admin')">Demo Admin</button>
+      </div>
+      <div class="mt-2 text-muted" style="font-size:11px;line-height:1.6;">
+        <div ng-repeat="acc in demoAccounts">
+          <strong>{{acc.role | uppercase}}:</strong>
+          <a href="" ng-click="fillDemo(acc)" style="text-decoration:underline;color:var(--color-wine);">{{acc.email}}</a> / <code>{{acc.password}}</code> (click to autofill)
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-danger mb-4" ng-if="errorMsg">
+      <i class="fa-solid fa-triangle-exclamation"></i><span>{{errorMsg}}</span>
+    </div>
+
+    <form ng-submit="submitLogin()">
+      <div class="form-group">
+        <label class="form-label" for="login-email">Email Address</label>
+        <input id="login-email" type="email" class="form-control" ng-model="loginForm.email" placeholder="customer@patolahaat.demo" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <input id="login-password" type="password" class="form-control" ng-model="loginForm.password" placeholder="Enter demo password" required>
+      </div>
+      <div class="flex items-center justify-between mb-5" style="font-size:0.85rem;">
+        <a href="#!/forgot-password" class="text-wine">Forgot password?</a>
+        <a href="#!/register" class="text-wine">New customer? Register</a>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Sign In (Demo)</button>
+    </form>
+
+    <div class="text-center mt-5 pt-4" style="border-top:1px solid var(--color-border);font-size:0.85rem;">
+      Want to list your textiles? <a href="#!/seller-register" class="text-wine fw-600">Register as a Seller</a>
+    </div>
+  </div>
+</div>

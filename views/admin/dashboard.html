@@ -1,0 +1,81 @@
+<div class="mb-6">
+  <h1>Admin Dashboard</h1>
+  <p class="text-muted">Marketplace overview, moderation queues, and simulated commercial metrics.</p>
+</div>
+
+<div class="grid grid-4 mb-6">
+  <div class="kpi-card">
+    <div><div class="kpi-label">Total Sellers</div><div class="kpi-value">{{stats.totalSellers}}</div><div class="text-muted" style="font-size:0.78rem;">{{stats.verifiedSellers}} verified &middot; {{stats.pendingSellers}} pending</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-shop"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Total Products</div><div class="kpi-value">{{stats.totalProducts}}</div><div class="text-muted" style="font-size:0.78rem;">{{stats.pendingProducts}} pending approval</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-boxes-stacked"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Gross Merchandise Value</div><div class="kpi-value text-wine">{{stats.gmv | inr}}</div><div class="text-muted" style="font-size:0.78rem;">{{stats.totalOrders}} orders &middot; {{stats.totalCustomers}} customers</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-chart-line"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Platform Commission ({{stats.commissionRate}}%)</div><div class="kpi-value text-success">{{stats.commission | inr}}</div><div class="text-muted" style="font-size:0.78rem;">Simulated revenue</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+  </div>
+</div>
+
+<div class="admin-split-grid mb-6">
+  <div class="card card-padded">
+    <div class="flex items-center justify-between mb-4">
+      <h2 style="font-size:1.2rem;margin:0;">Pending Seller Applications ({{pendingSellerList.length}})</h2>
+      <a href="#!/admin/sellers" class="btn btn-outline btn-sm">Manage Sellers</a>
+    </div>
+    <div class="empty-state" ng-if="pendingSellerList.length === 0">
+      <p class="text-muted" style="margin:0;">All seller applications are reviewed.</p>
+    </div>
+    <div ng-repeat="s in pendingSellerList" class="flex items-center justify-between gap-3 py-3" style="padding:12px 0;border-bottom:1px solid var(--color-border);">
+      <div>
+        <div class="fw-600">{{s.shopName}}</div>
+        <div class="text-muted" style="font-size:0.82rem;">{{s.ownerName}} &middot; {{s.city}}</div>
+      </div>
+      <a href="#!/admin/sellers/{{s.id}}" class="btn btn-primary btn-sm">Review</a>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <div class="flex items-center justify-between mb-4">
+      <h2 style="font-size:1.2rem;margin:0;">Pending Product Approvals ({{pendingProductList.length}})</h2>
+      <a href="#!/admin/products" class="btn btn-outline btn-sm">Manage Products</a>
+    </div>
+    <div class="empty-state" ng-if="pendingProductList.length === 0">
+      <p class="text-muted" style="margin:0;">No products waiting in the moderation queue.</p>
+    </div>
+    <div ng-repeat="p in pendingProductList" class="flex items-center justify-between gap-3 py-3" style="padding:12px 0;border-bottom:1px solid var(--color-border);">
+      <div>
+        <div class="fw-600">{{p.name}}</div>
+        <div class="text-muted" style="font-size:0.82rem;">{{p.sku}} &middot; {{p.price | inr}}</div>
+      </div>
+      <a href="#!/admin/products/{{p.id}}" class="btn btn-primary btn-sm">Inspect</a>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 style="font-size:1.2rem;margin:0;">Recent Marketplace Orders</h2>
+    <a href="#!/admin/orders" class="btn btn-outline btn-sm">All Orders</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Commission</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="o in recentOrders">
+          <td class="fw-600"><a href="#!/admin/orders/{{o.id}}" class="text-wine">{{o.id}}</a></td>
+          <td>{{o.customerName}}</td>
+          <td>{{o.createdAt}}</td>
+          <td class="fw-600">{{o.total | inr}}</td>
+          <td class="text-success">{{o.commissionAmount | inr}}</td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

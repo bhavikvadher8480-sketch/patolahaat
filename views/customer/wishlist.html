@@ -1,0 +1,30 @@
+<div class="mb-6">
+  <h1>My Wishlist ({{items.length}})</h1>
+  <p class="text-muted">Saved Patola creations persisted in LocalStorage.</p>
+</div>
+
+<div class="empty-state" ng-if="items.length === 0">
+  <div class="empty-state-icon"><i class="fa-regular fa-heart"></i></div>
+  <h3>Your wishlist is empty</h3>
+  <p class="text-muted">Tap the heart icon on any Patola saree or dupatta to save it here.</p>
+  <a href="#!/shop" class="btn btn-primary">Explore Shop</a>
+</div>
+
+<div class="grid grid-3" ng-if="items.length > 0">
+  <article class="product-card" ng-repeat="prod in items track by prod.id">
+    <div class="product-card-media">
+      <a href="#!/product/{{prod.id}}"><img ng-src="{{prod.image}}" alt="{{prod.name}}" img-fallback></a>
+    </div>
+    <div class="product-card-body">
+      <div class="product-card-meta"><span>{{prod.categoryName}}</span><span>{{prod.weavingType}}</span></div>
+      <h3 class="product-card-title"><a href="#!/product/{{prod.id}}">{{prod.name}}</a></h3>
+      <div class="product-card-price-row">
+        <span class="price-current">{{(prod.discountPrice || prod.price) | inr}}</span>
+      </div>
+      <div class="product-card-actions">
+        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" ng-click="moveToCart(prod)">Move to Cart</button>
+        <button type="button" class="btn btn-secondary btn-sm" ng-click="removeWish(prod)" aria-label="Remove from wishlist"><i class="fa-solid fa-trash"></i></button>
+      </div>
+    </div>
+  </article>
+</div>

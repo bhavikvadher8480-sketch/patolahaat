@@ -1,0 +1,27 @@
+<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Categories</span></div>
+    <h1>Patola Textile Categories</h1>
+    <p class="text-muted" style="margin:0;">Explore weaving styles, ceremonial sarees, dupattas, and bespoke unstitched yardage.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="grid grid-4">
+      <a href="#!/category/{{cat.slug}}" class="category-card" ng-repeat="cat in categories track by cat.id">
+        <div class="category-card-img">
+          <img ng-src="{{cat.image}}" alt="{{cat.name}}" img-fallback>
+        </div>
+        <div class="category-card-body">
+          <div class="flex items-center justify-between mb-2">
+            <h3 style="font-size:1.15rem;margin:0;">{{cat.name}}</h3>
+            <span class="badge badge-wine">{{countFor(cat.slug)}} items</span>
+          </div>
+          <p class="text-muted" style="font-size:0.85rem;">{{cat.description}}</p>
+          <span class="text-wine fw-600" style="font-size:0.85rem;">Browse Collection <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>

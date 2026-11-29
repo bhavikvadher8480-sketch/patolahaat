@@ -1,0 +1,159 @@
+<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="#!/">Home</a><span>/</span><span>Shop Patola</span>
+    </div>
+    <h1 style="font-size:2.2rem;">Explore Patola Collection</h1>
+    <p class="text-muted" style="margin:0;">Filter across {{allProducts.length}} curated weaves from independent Gujarat ateliers.</p>
+  </div>
+</section>
+
+<section class="section-sm">
+  <div class="container shop-layout">
+    <!-- Filter Sidebar (Desktop) & Drawer (Mobile) -->
+    <div class="mobile-drawer-backdrop" ng-if="mobileFilterOpen" ng-click="mobileFilterOpen = false"></div>
+    <aside class="shop-sidebar" ng-class="{'mobile-open': mobileFilterOpen}" aria-label="Product Filters">
+      <div class="flex items-center justify-between mb-4">
+        <h2 style="font-size:1.15rem;margin:0;">Filters</h2>
+        <div class="flex gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" ng-click="clearFilters()">Clear All</button>
+          <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="mobileFilterOpen = false" aria-label="Close filters">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <label class="filter-heading" for="shop-search-input">Search Catalog</label>
+        <input id="shop-search-input" type="search" class="form-control" ng-model="filters.query" ng-change="currentPage = 1" placeholder="Keyword, motif, city...">
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-heading">Categories</div>
+        <label class="filter-option" ng-repeat="cat in categories track by cat.id">
+          <input type="checkbox" ng-checked="filters.categories.indexOf(cat.slug) !== -1" ng-click="toggleArrayFilter(filters.categories, cat.slug)">
+          <span>{{cat.name}}</span>
+        </label>
+      </div>
+
+      <div class="filter-section">
+        <label class="filter-heading" for="price-range">Max Price: <strong>{{filters.maxPrice | inr}}</strong></label>
+        <input id="price-range" type="range" min="10000" max="200000" step="5000" ng-model="filters.maxPrice" ng-change="currentPage = 1" style="width:100%;accent-color:var(--color-wine);">
+        <div class="flex justify-between text-muted" style="font-size:0.75rem;">
+          <span>₹10,000</span><span>₹2,00,000</span>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-heading">Sellers</div>
+        <label class="filter-option" ng-repeat="s in sellers track by s.id">
+          <input type="checkbox" ng-checked="filters.sellers.indexOf(s.id) !== -1" ng-click="toggleArrayFilter(filters.sellers, s.id)">
+          <span>{{s.shopName}}</span>
+        </label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-heading">Minimum Rating</div>
+        <label class="filter-option"><input type="radio" name="minRating" ng-model="filters.minRating" ng-value="0" ng-change="currentPage=1"> All Ratings</label>
+        <label class="filter-option"><input type="radio" name="minRating" ng-model="filters.minRating" ng-value="4.5" ng-change="currentPage=1"> 4.5★ &amp; above</label>
+        <label class="filter-option"><input type="radio" name="minRating" ng-model="filters.minRating" ng-value="4.8" ng-change="currentPage=1"> 4.8★ &amp; above</label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-heading">Fabric</div>
+        <label class="filter-option" ng-repeat="fab in fabrics">
+          <input type="checkbox" ng-checked="filters.fabrics.indexOf(fab) !== -1" ng-click="toggleArrayFilter(filters.fabrics, fab)">
+          <span>{{fab}}</span>
+        </label>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-heading">Pattern Motif</div>
+        <label class="filter-option" ng-repeat="pat in patterns">
+          <input type="checkbox" ng-checked="filters.patterns.indexOf(pat) !== -1" ng-click="toggleArrayFilter(filters.patterns, pat)">
+          <span>{{pat}}</span>
+        </label>
+      </div>
+    </aside>
+
+    <!-- Main Product Results -->
+    <div>
+      <div class="shop-toolbar">
+        <div class="flex items-center gap-3">
+          <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="mobileFilterOpen = true">
+            <i class="fa-solid fa-sliders"></i> Filters
+          </button>
+          <span class="text-muted" style="font-size:0.9rem;">
+            Showing <strong>{{filteredProducts().length}}</strong> result(s)
+          </span>
+        </div>
+
+        <div class="flex items-center gap-3 flex-wrap">
+          <label for="shop-sort" class="sr-only">Sort products</label>
+          <select id="shop-sort" class="form-select" style="width:auto;min-height:38px;" ng-model="sortBy">
+            <option value="popular">Sort: Popularity</option>
+            <option value="newest">Sort: Newest</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+          </select>
+
+          <div class="flex gap-1" role="group" aria-label="View mode toggle">
+            <button type="button" class="btn btn-sm" ng-class="viewMode === 'grid' ? 'btn-primary' : 'btn-secondary'" ng-click="viewMode = 'grid'" aria-label="Grid view">
+              <i class="fa-solid fa-grip"></i>
+            </button>
+            <button type="button" class="btn btn-sm" ng-class="viewMode === 'list' ? 'btn-primary' : 'btn-secondary'" ng-click="viewMode = 'list'" aria-label="List view">
+              <i class="fa-solid fa-list"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" ng-if="filteredProducts().length === 0">
+        <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <h3>No Patola items match these filters</h3>
+        <p class="text-muted">Try adjusting your price slider, motif selection, or search keyword.</p>
+        <button type="button" class="btn btn-primary" ng-click="clearFilters()">Reset All Filters</button>
+      </div>
+
+      <!-- Grid View -->
+      <div class="grid grid-3" ng-if="viewMode === 'grid' && filteredProducts().length > 0">
+        <product-card ng-repeat="prod in paginatedProducts() track by prod.id" product="prod"></product-card>
+      </div>
+
+      <!-- List View -->
+      <div class="flex" style="flex-direction:column;gap:16px;" ng-if="viewMode === 'list' && filteredProducts().length > 0">
+        <article class="product-list-item" ng-repeat="prod in paginatedProducts() track by prod.id">
+          <a href="#!/product/{{prod.id}}" style="border-radius:10px;overflow:hidden;background:var(--color-ivory);">
+            <img ng-src="{{prod.image}}" alt="{{prod.name}}" img-fallback style="width:100%;height:240px;object-fit:cover;">
+          </a>
+          <div class="flex" style="flex-direction:column;justify-content:space-between;">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="badge badge-gold">{{prod.weavingType}} &middot; {{prod.pattern}}</span>
+                <span><i class="fa-solid fa-star text-gold"></i> {{prod.rating | number:1}} ({{prod.reviewCount}})</span>
+              </div>
+              <h3 style="font-size:1.35rem;"><a href="#!/product/{{prod.id}}">{{prod.name}}</a></h3>
+              <p class="text-wine fw-500" style="font-size:0.88rem;">By <a href="#!/seller/{{prod.sellerId}}">{{sellerName(prod.sellerId)}}</a> &middot; {{prod.origin}}</p>
+              <p class="text-muted" style="font-size:0.9rem;">{{prod.description}}</p>
+            </div>
+            <div class="flex items-center justify-between flex-wrap gap-3 pt-3" style="border-top:1px solid var(--color-border);">
+              <div>
+                <span class="price-current">{{effectivePrice(prod) | inr}}</span>
+                <span class="price-original" ng-if="prod.discountPrice && prod.discountPrice < prod.price" style="margin-left:8px;">{{prod.price | inr}}</span>
+              </div>
+              <a href="#!/product/{{prod.id}}" class="btn btn-primary btn-sm">View Product Details</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" ng-if="totalPages() > 1">
+        <button type="button" class="page-btn" ng-disabled="currentPage <= 1" ng-click="setPage(currentPage - 1)">Prev</button>
+        <button type="button" class="page-btn" ng-repeat="n in pageNumbers()" ng-class="{active: currentPage === n}" ng-click="setPage(n)">{{n}}</button>
+        <button type="button" class="page-btn" ng-disabled="currentPage >= totalPages()" ng-click="setPage(currentPage + 1)">Next</button>
+      </div>
+    </div>
+  </div>
+</section>

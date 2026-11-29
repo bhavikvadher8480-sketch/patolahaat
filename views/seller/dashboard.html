@@ -1,0 +1,79 @@
+<div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+  <div>
+    <h1 style="margin-bottom:4px;">Seller Dashboard</h1>
+    <p class="text-muted" style="margin:0;">{{seller.shopName}} &middot; {{seller.city}}, {{seller.state}} (Simulated Figures)</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <a href="#!/seller-dashboard/products/add" class="btn btn-primary">+ Add New Product</a>
+    <a href="#!/seller-dashboard/orders" class="btn btn-outline">Manage Orders</a>
+  </div>
+</div>
+
+<div class="grid grid-3 mb-6">
+  <div class="kpi-card">
+    <div><div class="kpi-label">Total Products</div><div class="kpi-value">{{products.length}}</div><div class="text-muted" style="font-size:0.78rem;">{{activeProductsCount}} active &middot; {{pendingProductsCount}} pending</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-shirt"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Total Orders</div><div class="kpi-value">{{orders.length}}</div><div class="text-muted" style="font-size:0.78rem;">Monthly est.: {{monthlySales | inr}}</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-box-open"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Net Earnings (Demo)</div><div class="kpi-value text-wine">{{earnings.netEarnings | inr}}</div><div class="text-muted" style="font-size:0.78rem;">After {{earnings.commissionRate}}% platform fee</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+  </div>
+</div>
+
+<div class="admin-split-grid mb-6">
+  <!-- Mock Sales Chart -->
+  <div class="card card-padded">
+    <div class="flex items-center justify-between mb-4">
+      <h2 style="font-size:1.25rem;margin:0;">Monthly Sales Trend (Demo)</h2>
+      <span class="badge badge-gold">Simulated Data</span>
+    </div>
+    <div class="chart-bars">
+      <div class="chart-bar-col" ng-repeat="bar in salesChart">
+        <span style="font-size:11px;font-weight:600;">{{bar.amount | inr}}</span>
+        <div class="chart-bar-fill" style="height:{{bar.pct}}%;"></div>
+        <span class="chart-bar-label">{{bar.month}}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions & Recent Activity -->
+  <div class="card card-padded">
+    <h2 style="font-size:1.25rem;">Quick Actions &amp; Activity</h2>
+    <div class="flex flex-wrap gap-2 mb-5">
+      <a href="#!/seller-dashboard/products/add" class="btn btn-primary btn-sm">Add Saree / Textile</a>
+      <a href="#!/seller-dashboard/profile" class="btn btn-secondary btn-sm">Edit Shop Profile</a>
+      <a href="#!/seller-dashboard/earnings" class="btn btn-outline btn-sm">View Payouts</a>
+    </div>
+    <div ng-repeat="act in recentActivity" style="padding:10px 0;border-bottom:1px solid var(--color-border);font-size:0.88rem;">
+      <div class="fw-500">{{act.text}}</div>
+      <div class="text-muted" style="font-size:0.76rem;">{{act.time}}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Orders -->
+<div class="card">
+  <div class="card-header">
+    <h2 style="font-size:1.2rem;margin:0;">Recent Orders</h2>
+    <a href="#!/seller-dashboard/orders" class="btn btn-outline btn-sm">All Orders</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="o in orders | limitTo:5">
+          <td class="fw-600">{{o.id}}</td>
+          <td>{{o.customerName}}</td>
+          <td>{{o.createdAt}}</td>
+          <td class="fw-600">{{o.total | inr}}</td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
+          <td><a href="#!/seller-dashboard/orders/{{o.id}}" class="btn btn-secondary btn-sm">Manage</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

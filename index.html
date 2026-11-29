@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="patolaApp">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PatolaHaat – Connecting Tradition with the World</title>
+  <meta name="description" content="PatolaHaat is a multi-vendor Patola saree and textile marketplace frontend prototype connecting Gujarat ateliers with collectors worldwide.">
+  <link rel="icon" type="image/svg+xml" href="assets/images/logo-patolahaat.svg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <!-- PatolaHaat Design System & Styles -->
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/customer.css">
+  <link rel="stylesheet" href="css/seller.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body ng-controller="MainCtrl">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Persistent Demo Environment Strip -->
+  <div class="demo-env-banner" role="region" aria-label="Demo environment controls">
+    <span class="demo-env-pill"><i class="fa-solid fa-flask"></i> Demo Environment</span>
+    <span>Frontend-only prototype using LocalStorage mock data.</span>
+    <span ng-if="currentUser()">
+      Signed in as <strong>{{currentUser().name}}</strong> ({{currentUser().role | uppercase}})
+    </span>
+    <div class="demo-env-actions">
+      <button type="button" class="demo-switch-btn" ng-click="quickSwitchRole('customer')">Demo Customer</button>
+      <button type="button" class="demo-switch-btn" ng-click="quickSwitchRole('seller')">Demo Seller</button>
+      <button type="button" class="demo-switch-btn" ng-click="quickSwitchRole('admin')">Demo Admin</button>
+      <button type="button" class="demo-switch-btn" ng-if="currentUser()" ng-click="logout()">Sign Out</button>
+    </div>
+  </div>
+
+  <!-- PUBLIC HEADER (Shown only in Public Layout) -->
+  <div ng-show="layoutMode() === 'public'">
+    <!-- Section 1: Announcement Bar -->
+    <div class="announcement-bar">
+      <span>{{settings().announcementText}}</span>
+      <a href="#!/shop">Explore Collection</a>
+    </div>
+
+    <!-- Section 2: Main Navigation -->
+    <header class="site-header">
+      <div class="container header-inner">
+        <button type="button" class="mobile-menu-toggle" ng-click="toggleMobileDrawer(true)" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <a href="#!/" class="brand-logo" aria-label="PatolaHaat Home">
+          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat Logo">
+          <span class="brand-wordmark">
+            <span class="brand-name">PatolaHaat</span>
+            <span class="brand-tagline">Connecting Tradition with the World</span>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <a href="#!/" class="main-nav-link" ng-class="{active: isActiveRoute('/', true)}">Home</a>
+          <a href="#!/shop" class="main-nav-link" ng-class="{active: isActiveRoute('/shop') || isActiveRoute('/product')}">Shop</a>
+          <a href="#!/categories" class="main-nav-link" ng-class="{active: isActiveRoute('/categories') || isActiveRoute('/category')}">Categories</a>
+          <a href="#!/sellers" class="main-nav-link" ng-class="{active: isActiveRoute('/sellers') || isActiveRoute('/seller/')}">Sellers</a>
+          <a href="#!/about" class="main-nav-link" ng-class="{active: isActiveRoute('/about')}">About</a>
+        </nav>
+
+        <form class="header-search" ng-submit="submitGlobalSearch()" role="search">
+          <label for="header-search-input" class="sr-only">Search Patola sarees and textiles</label>
+          <input id="header-search-input" type="search" ng-model="globalSearch" placeholder="Search Patan, Navratna, silk...">
+          <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </form>
+
+        <div class="header-actions">
+          <a href="#!/account/wishlist" class="header-icon-btn" aria-label="Wishlist">
+            <i class="fa-regular fa-heart"></i>
+            <span class="hide-sm">Wishlist</span>
+            <span class="icon-count-badge" ng-if="wishlistCount() > 0">{{wishlistCount()}}</span>
+          </a>
+          <button type="button" class="header-icon-btn" style="background:none;border:none;cursor:pointer;" ng-click="goToAccount()" aria-label="Account">
+            <i class="fa-regular fa-user"></i>
+            <span class="hide-sm">{{currentUser() ? (currentUser().role === 'admin' ? 'Admin' : currentUser().role === 'seller' ? 'Seller' : 'Account') : 'Account'}}</span>
+          </button>
+          <a href="#!/cart" class="header-icon-btn" aria-label="Shopping Cart">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="hide-sm">Cart</span>
+            <span class="icon-count-badge">{{cartCount()}}</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer-backdrop" ng-if="mobileDrawerOpen" ng-click="toggleMobileDrawer(false)"></div>
+    <aside class="mobile-drawer" ng-if="mobileDrawerOpen" aria-label="Mobile Navigation">
+      <div class="flex items-center justify-between mb-4">
+        <a href="#!/" class="brand-logo" ng-click="closeAllMenus()">
+          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
+          <span class="brand-name">PatolaHaat</span>
+        </a>
+        <button type="button" class="btn btn-icon btn-secondary" ng-click="toggleMobileDrawer(false)" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form ng-submit="submitGlobalSearch()" class="mb-4">
+        <div class="flex gap-2">
+          <input type="search" class="form-control" ng-model="globalSearch" placeholder="Search Patola...">
+          <button type="submit" class="btn btn-primary btn-sm" aria-label="Submit search"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+      </form>
+      <nav class="mobile-drawer-links">
+        <a href="#!/"><i class="fa-solid fa-house"></i> Home</a>
+        <a href="#!/shop"><i class="fa-solid fa-store"></i> Shop All Patola</a>
+        <a href="#!/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
+        <a href="#!/sellers"><i class="fa-solid fa-shop"></i> Explore Sellers</a>
+        <a href="#!/how-it-works"><i class="fa-solid fa-compass"></i> How It Works</a>
+        <a href="#!/become-a-seller"><i class="fa-solid fa-handshake"></i> Become a Seller</a>
+        <a href="#!/about"><i class="fa-solid fa-circle-info"></i> About Us</a>
+        <a href="#!/contact"><i class="fa-solid fa-envelope"></i> Contact Us</a>
+        <a href="#!/faq"><i class="fa-solid fa-circle-question"></i> FAQ</a>
+        <a href="#!/cart"><i class="fa-solid fa-bag-shopping"></i> Cart ({{cartCount()}})</a>
+        <a href="#!/account/wishlist"><i class="fa-regular fa-heart"></i> Wishlist ({{wishlistCount()}})</a>
+        <a href="#!/login" ng-if="!currentUser()"><i class="fa-solid fa-right-to-bracket"></i> Sign In / Register</a>
+      </nav>
+    </aside>
+  </div>
+
+  <!-- UNIFIED SHELL WITH SINGLE ng-view -->
+  <div ng-class="{'portal-shell': layoutMode() !== 'public'}">
+    <div class="portal-sidebar-backdrop" ng-if="layoutMode() !== 'public'" ng-class="{open: portalSidebarOpen}" ng-click="togglePortalSidebar(false)"></div>
+
+    <!-- CUSTOMER SIDEBAR -->
+    <aside class="portal-sidebar" ng-show="layoutMode() === 'customer'" ng-class="{open: portalSidebarOpen}" aria-label="Customer Portal Navigation">
+      <div class="portal-brand">
+        <a href="#!/" class="brand-logo">
+          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
+          <span class="brand-wordmark">
+            <span class="brand-name" style="font-size:1.1rem;">PatolaHaat</span>
+            <span class="brand-tagline">Customer Account</span>
+          </span>
+        </a>
+        <button type="button" class="btn btn-icon btn-secondary mobile-only" ng-click="togglePortalSidebar(false)" aria-label="Close customer sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <nav class="portal-nav">
+        <div class="portal-nav-group">My Account</div>
+        <a href="#!/account" class="portal-nav-link" ng-class="{active: isActiveRoute('/account', true)}"><i class="fa-solid fa-gauge"></i> Overview</a>
+        <a href="#!/account/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/profile')}"><i class="fa-regular fa-id-card"></i> My Profile</a>
+        <a href="#!/account/addresses" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/addresses')}"><i class="fa-solid fa-location-dot"></i> My Addresses</a>
+        <a href="#!/account/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/orders')}"><i class="fa-solid fa-box"></i> My Orders</a>
+        <a href="#!/account/wishlist" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/wishlist')}"><i class="fa-regular fa-heart"></i> Wishlist ({{wishlistCount()}})</a>
+        <a href="#!/account/reviews" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/reviews')}"><i class="fa-regular fa-star"></i> Product Reviews</a>
+        <a href="#!/account/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/settings')}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+
+        <div class="portal-nav-group">Storefront</div>
+        <a href="#!/shop" class="portal-nav-link"><i class="fa-solid fa-store"></i> Explore Shop</a>
+        <a href="#!/cart" class="portal-nav-link"><i class="fa-solid fa-bag-shopping"></i> Shopping Cart ({{cartCount()}})</a>
+        <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
+      </nav>
+    </aside>
+
+    <!-- SELLER SIDEBAR -->
+    <aside class="portal-sidebar portal-sidebar--seller" ng-show="layoutMode() === 'seller'" ng-class="{open: portalSidebarOpen}" aria-label="Seller Portal Navigation">
+      <div class="portal-brand">
+        <a href="#!/seller-dashboard" class="brand-logo">
+          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
+          <span class="brand-wordmark">
+            <span class="brand-name" style="font-size:1.1rem;color:var(--color-warm-white);">PatolaHaat</span>
+            <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Seller Studio</span>
+          </span>
+        </a>
+        <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)" aria-label="Close seller sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <nav class="portal-nav">
+        <div class="portal-nav-group">Atelier Overview</div>
+        <a href="#!/seller-dashboard" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard', true)}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
+        <a href="#!/seller-dashboard/products" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/products') && !isActiveRoute('/seller-dashboard/products/add')}"><i class="fa-solid fa-shirt"></i> My Products</a>
+        <a href="#!/seller-dashboard/products/add" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/products/add')}"><i class="fa-solid fa-circle-plus"></i> Add Product</a>
+        <a href="#!/seller-dashboard/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/orders')}"><i class="fa-solid fa-truck-fast"></i> Manage Orders</a>
+
+        <div class="portal-nav-group">Finance &amp; Growth</div>
+        <a href="#!/seller-dashboard/earnings" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/earnings')}"><i class="fa-solid fa-indian-rupee-sign"></i> Earnings</a>
+        <a href="#!/seller-dashboard/transactions" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/transactions')}"><i class="fa-solid fa-receipt"></i> Transactions</a>
+        <a href="#!/seller-dashboard/promotions" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/promotions')}"><i class="fa-solid fa-bullhorn"></i> Promotions</a>
+        <a href="#!/seller-dashboard/reviews" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/reviews')}"><i class="fa-regular fa-comments"></i> Customer Reviews</a>
+
+        <div class="portal-nav-group">Shop Settings</div>
+        <a href="#!/seller-dashboard/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/profile')}"><i class="fa-solid fa-store"></i> Shop Profile</a>
+        <a href="#!/seller-dashboard/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/settings')}"><i class="fa-solid fa-sliders"></i> Shop Settings</a>
+        <a href="#!/seller-dashboard/help" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/help')}"><i class="fa-regular fa-circle-question"></i> Seller Help Center</a>
+        <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public Storefront</a>
+      </nav>
+    </aside>
+
+    <!-- ADMIN SIDEBAR -->
+    <aside class="portal-sidebar portal-sidebar--admin" ng-show="layoutMode() === 'admin'" ng-class="{open: portalSidebarOpen}" aria-label="Admin Portal Navigation">
+      <div class="portal-brand">
+        <a href="#!/admin" class="brand-logo">
+          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
+          <span class="brand-wordmark">
+            <span class="brand-name" style="font-size:1.1rem;color:var(--color-warm-white);">PatolaHaat</span>
+            <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Admin Console</span>
+          </span>
+        </a>
+        <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)" aria-label="Close admin sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <nav class="portal-nav">
+        <div class="portal-nav-group">Marketplace Control</div>
+        <a href="#!/admin" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin', true)}"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
+        <a href="#!/admin/sellers" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/sellers')}"><i class="fa-solid fa-shop"></i> Manage Sellers</a>
+        <a href="#!/admin/products" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/products')}"><i class="fa-solid fa-boxes-stacked"></i> Manage Products</a>
+        <a href="#!/admin/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/orders')}"><i class="fa-solid fa-cart-flatbed"></i> Manage Orders</a>
+        <a href="#!/admin/customers" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/customers')}"><i class="fa-solid fa-users"></i> Manage Customers</a>
+
+        <div class="portal-nav-group">Commercials &amp; Catalog</div>
+        <a href="#!/admin/commissions" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/commissions')}"><i class="fa-solid fa-percent"></i> Commissions</a>
+        <a href="#!/admin/promotions" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/promotions')}"><i class="fa-solid fa-star"></i> Featured Listings</a>
+        <a href="#!/admin/categories" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/categories')}"><i class="fa-solid fa-tags"></i> Categories</a>
+        <a href="#!/admin/coupons" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/coupons')}"><i class="fa-solid fa-ticket"></i> Coupons</a>
+        <a href="#!/admin/reports" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/reports')}"><i class="fa-solid fa-file-chart-column"></i> Reports &amp; Analytics</a>
+
+        <div class="portal-nav-group">System</div>
+        <a href="#!/admin/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/settings')}"><i class="fa-solid fa-gear"></i> Platform Settings</a>
+        <a href="#!/admin/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/profile')}"><i class="fa-solid fa-user-shield"></i> Admin Profile</a>
+        <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public Website</a>
+      </nav>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div ng-class="{'portal-main': layoutMode() !== 'public'}">
+      <!-- Portal Topbar -->
+      <header class="portal-topbar" ng-show="layoutMode() !== 'public'">
+        <div class="flex items-center gap-3">
+          <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="togglePortalSidebar(true)" aria-label="Open portal sidebar">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <span class="fw-600" ng-if="layoutMode() === 'customer'">Customer Portal</span>
+          <span class="fw-600" ng-if="layoutMode() === 'seller'">Seller Portal &middot; {{currentUser().shopName || currentUser().name}}</span>
+          <span class="fw-600" ng-if="layoutMode() === 'admin'">Platform Administration</span>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="#!/shop" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'customer'">Continue Shopping</a>
+          <a href="#!/cart" class="btn btn-secondary btn-sm" ng-if="layoutMode() === 'customer'"><i class="fa-solid fa-bag-shopping"></i> Cart ({{cartCount()}})</a>
+          <a href="#!/seller/{{currentUser().sellerId}}" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'seller'">View Public Store</a>
+          <a href="#!/seller-dashboard/products/add" class="btn btn-primary btn-sm" ng-if="layoutMode() === 'seller'">+ Add Product</a>
+          <a href="#!/" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'admin'">Storefront</a>
+          <button type="button" class="btn btn-secondary btn-sm" ng-click="logout()">Sign Out</button>
+        </div>
+      </header>
+
+      <!-- Single ng-view Target -->
+      <main id="main-content" ng-class="{'portal-content': layoutMode() !== 'public'}" ng-view></main>
+    </div>
+  </div>
+
+  <!-- PUBLIC FOOTER -->
+  <footer class="site-footer" ng-show="layoutMode() === 'public'">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo mb-4">
+            <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
+            <div class="brand-wordmark">
+              <span class="brand-name" style="color:var(--color-warm-white);">PatolaHaat</span>
+              <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Connecting Tradition with the World</span>
+            </div>
+          </div>
+          <p style="font-size:0.875rem;max-width:340px;">
+            A curated multi-vendor marketplace prototype uniting independent Patola weavers, textile houses, and collectors around the globe.
+          </p>
+          <div class="flex gap-3 mt-4">
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Marketplace</h4>
+          <ul class="footer-links">
+            <li><a href="#!/shop">Explore All Patola</a></li>
+            <li><a href="#!/categories">Browse Categories</a></li>
+            <li><a href="#!/sellers">Independent Sellers</a></li>
+            <li><a href="#!/how-it-works">How It Works</a></li>
+            <li><a href="#!/about">About PatolaHaat</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Sellers &amp; Support</h4>
+          <ul class="footer-links">
+            <li><a href="#!/become-a-seller">Become a Seller</a></li>
+            <li><a href="#!/seller-register">Seller Registration</a></li>
+            <li><a href="#!/login">Portal Sign In</a></li>
+            <li><a href="#!/faq">Frequently Asked Questions</a></li>
+            <li><a href="#!/contact">Customer Support</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Policies &amp; Contact</h4>
+          <ul class="footer-links">
+            <li><a href="#!/privacy-policy">Privacy Policy</a></li>
+            <li><a href="#!/terms">Terms &amp; Conditions</a></li>
+            <li><a href="#!/refund-policy">Return &amp; Refund Policy</a></li>
+            <li><a href="#!/shipping-policy">Shipping Policy</a></li>
+            <li class="mt-2" style="color:var(--color-antique-gold-light);">
+              <i class="fa-solid fa-envelope"></i> {{settings().supportEmail}}<br>
+              <i class="fa-solid fa-location-dot"></i> Ahmedabad, Gujarat (Demo)
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 PatolaHaat. Frontend-Only Interactive Prototype. No real payments processed.</span>
+        <span>Crafted with <span class="text-gold">Heritage &amp; Precision</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" aria-live="polite" aria-atomic="true">
+    <div class="toast toast--{{t.type}}" ng-repeat="t in toasts track by t.id">
+      <div class="toast-body">
+        <div class="toast-title">{{t.title}}</div>
+        <div>{{t.message}}</div>
+      </div>
+      <button type="button" class="toast-close" ng-click="dismissToast(t.id)" aria-label="Dismiss notification">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Global Confirmation Modal -->
+  <div class="modal-backdrop" ng-if="modalState.open" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" style="margin:0;">{{modalState.title}}</h3>
+        <button type="button" class="btn btn-icon btn-secondary" ng-click="confirmModal(false)" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-muted">{{modalState.message}}</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" ng-click="confirmModal(false)">{{modalState.cancelText}}</button>
+        <button type="button" class="btn" ng-class="modalState.danger ? 'btn-danger' : 'btn-primary'" ng-click="confirmModal(true)">{{modalState.confirmText}}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AngularJS 1.8.3 CDN -->
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-route.min.js"></script>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular-animate.min.js"></script>
+
+  <!-- Mock Data Files -->
+  <script src="js/data/categories.js"></script>
+  <script src="js/data/sellers.js"></script>
+  <script src="js/data/products.js"></script>
+  <script src="js/data/customers.js"></script>
+  <script src="js/data/orders.js"></script>
+  <script src="js/data/reviews.js"></script>
+  <script src="js/data/coupons.js"></script>
+
+  <!-- Utilities & Core App -->
+  <script src="js/utils/formatters.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/routes.js"></script>
+
+  <!-- Services -->
+  <script src="js/services/storageService.js"></script>
+  <script src="js/services/notificationService.js"></script>
+  <script src="js/services/dataService.js"></script>
+  <script src="js/services/authService.js"></script>
+  <script src="js/services/productService.js"></script>
+  <script src="js/services/sellerService.js"></script>
+  <script src="js/services/customerService.js"></script>
+  <script src="js/services/cartService.js"></script>
+  <script src="js/services/wishlistService.js"></script>
+  <script src="js/services/commissionService.js"></script>
+  <script src="js/services/orderService.js"></script>
+
+  <!-- Directives & Filters -->
+  <script src="js/directives/commonDirectives.js"></script>
+  <script src="js/filters/commonFilters.js"></script>
+
+  <!-- Controllers -->
+  <script src="js/controllers/publicControllers.js"></script>
+  <script src="js/controllers/authControllers.js"></script>
+  <script src="js/controllers/customerControllers.js"></script>
+  <script src="js/controllers/sellerControllers.js"></script>
+  <script src="js/controllers/adminControllers.js"></script>
+</body>
+</html>

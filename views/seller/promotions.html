@@ -1,0 +1,44 @@
+<div class="mb-6">
+  <h1>Shop Promotions</h1>
+  <p class="text-muted">Create simulated promotional spotlights for your Patola listings.</p>
+</div>
+
+<div class="admin-split-grid">
+  <div class="card card-padded">
+    <h2 style="font-size:1.25rem;">Active &amp; Paused Campaigns ({{promotions.length}})</h2>
+    <div class="empty-state" ng-if="promotions.length === 0">
+      <p class="text-muted">No promotions created yet.</p>
+    </div>
+    <div ng-repeat="p in promotions track by p.id" style="padding:14px 0;border-bottom:1px solid var(--color-border);">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <strong>{{p.title}}</strong>
+        <span class="badge" ng-class="p.active ? 'badge-success' : 'badge-neutral'">{{p.active ? 'Active' : 'Paused'}}</span>
+      </div>
+      <div class="text-muted" style="font-size:0.85rem;">Offer: {{p.discountLabel}} &middot; Product: {{productName(p.productId)}}</div>
+      <button type="button" class="btn btn-secondary btn-sm mt-2" ng-click="togglePromo(p)">
+        {{p.active ? 'Pause Campaign' : 'Activate Campaign'}}
+      </button>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <h2 style="font-size:1.25rem;">Launch Demo Promotion</h2>
+    <form ng-submit="createPromo()">
+      <div class="form-group">
+        <label class="form-label" for="sp-title">Campaign Title</label>
+        <input id="sp-title" type="text" class="form-control" ng-model="form.title" placeholder="e.g. Navratri Silk Showcase" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sp-label">Offer Label</label>
+        <input id="sp-label" type="text" class="form-control" ng-model="form.discountLabel" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sp-prod">Target Product</label>
+        <select id="sp-prod" class="form-select" ng-model="form.productId">
+          <option ng-repeat="prod in products" value="{{prod.id}}">{{prod.name}}</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Create Promotion</button>
+    </form>
+  </div>
+</div>

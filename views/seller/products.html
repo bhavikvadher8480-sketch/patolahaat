@@ -1,0 +1,66 @@
+<div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+  <div>
+    <h1 style="margin-bottom:4px;">My Products ({{products.length}})</h1>
+    <p class="text-muted" style="margin:0;">Add, edit, delete, and adjust inventory for your Patola listings.</p>
+  </div>
+  <a href="#!/seller-dashboard/products/add" class="btn btn-primary">+ Add New Product</a>
+</div>
+
+<div class="shop-toolbar mb-6">
+  <div class="flex items-center gap-3 flex-wrap" style="flex:1;">
+    <input type="search" class="form-control" style="max-width:280px;" ng-model="searchQuery" placeholder="Search name, SKU, pattern...">
+    <select class="form-select" style="width:auto;" ng-model="statusFilter">
+      <option value="">All Statuses</option>
+      <option value="approved">Approved</option>
+      <option value="pending">Pending Approval</option>
+      <option value="rejected">Rejected</option>
+    </select>
+  </div>
+  <span class="text-muted" style="font-size:0.88rem;">{{filteredProducts().length}} item(s)</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap" ng-if="filteredProducts().length > 0">
+    <table class="data-table">
+      <thead>
+        <tr><th>Product</th><th>SKU</th><th>Price</th><th>Stock</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="p in filteredProducts() track by p.id">
+          <td>
+            <div class="flex items-center gap-3">
+              <img ng-src="{{p.image}}" alt="{{p.name}}" img-fallback style="width:48px;height:60px;object-fit:cover;border-radius:6px;">
+              <div>
+                <a href="#!/seller-dashboard/products/{{p.id}}" class="fw-600 text-wine">{{p.name}}</a>
+                <div class="text-muted" style="font-size:0.78rem;">{{p.categoryName}} &middot; {{p.weavingType}}</div>
+              </div>
+            </div>
+          </td>
+          <td><code>{{p.sku}}</code></td>
+          <td>
+            <div class="fw-600">{{(p.discountPrice || p.price) | inr}}</div>
+            <div class="text-muted" style="font-size:0.75rem;text-decoration:line-through;" ng-if="p.discountPrice">{{p.price | inr}}</div>
+          </td>
+          <td>
+            <div class="qty-stepper">
+              <button type="button" ng-click="updateStock(p, -1)" aria-label="Decrease stock">-</button>
+              <span>{{p.stock}}</span>
+              <button type="button" ng-click="updateStock(p, 1)" aria-label="Increase stock">+</button>
+            </div>
+          </td>
+          <td><span class="badge" ng-class="p.status | statusBadgeClass">{{p.status | uppercase}}</span></td>
+          <td>
+            <div class="flex gap-2">
+              <a href="#!/seller-dashboard/products/{{p.id}}/edit" class="btn btn-secondary btn-sm">Edit</a>
+              <button type="button" class="btn btn-danger btn-sm" ng-click="deleteProduct(p)">Delete</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" ng-if="filteredProducts().length === 0">
+    <h3>No products found</h3>
+    <a href="#!/seller-dashboard/products/add" class="btn btn-primary mt-3">Add Your First Product</a>
+  </div>
+</div>

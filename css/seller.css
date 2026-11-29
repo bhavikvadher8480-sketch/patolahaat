@@ -1,0 +1,85 @@
+/* ==========================================================================
+   PatolaHaat Seller Portal Styles
+   ========================================================================== */
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  height: 220px;
+  padding: var(--space-4) var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.chart-bar-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.chart-bar-fill {
+  width: 100%;
+  max-width: 42px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--color-antique-gold) 0%, var(--color-wine) 100%);
+  transition: height 0.3s ease;
+  min-height: 8px;
+}
+
+.chart-bar-label {
+  font-size: 11px;
+  color: var(--color-muted-grey);
+}
+
+.image-upload-zone {
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  text-align: center;
+  background: var(--color-surface-alt);
+  cursor: pointer;
+}
+
+.image-upload-zone:hover {
+  border-color: var(--color-wine);
+}
+
+.preview-thumb-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.preview-thumb-item {
+  position: relative;
+  width: 92px;
+  height: 112px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.preview-thumb-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-thumb-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: rgba(41, 37, 36, 0.8);
+  color: #fff;
+  cursor: pointer;
+  font-size: 11px;
+}

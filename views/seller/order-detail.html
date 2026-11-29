@@ -1,0 +1,50 @@
+<div class="breadcrumbs">
+  <a href="#!/seller-dashboard">Dashboard</a><span>/</span>
+  <a href="#!/seller-dashboard/orders">Orders</a><span>/</span>
+  <span>{{order.id}}</span>
+</div>
+
+<div class="empty-state" ng-if="!order">
+  <h3>Order Not Found</h3>
+  <a href="#!/seller-dashboard/orders" class="btn btn-primary mt-3">Back to Orders</a>
+</div>
+
+<div ng-if="order">
+  <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+    <div>
+      <h1 style="margin-bottom:4px;">Order {{order.id}}</h1>
+      <p class="text-muted" style="margin:0;">Placed {{order.createdAt}} by {{order.customerName}}</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <label for="so-status" class="fw-500">Status:</label>
+      <select id="so-status" class="form-select" style="width:auto;" ng-model="order.status" ng-change="updateStatus()">
+        <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="admin-split-grid">
+    <div class="card card-padded">
+      <h2 style="font-size:1.2rem;">Line Items</h2>
+      <div ng-repeat="item in order.items" class="flex items-center gap-4 py-3" style="padding:12px 0;border-bottom:1px solid var(--color-border);">
+        <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:64px;height:80px;object-fit:cover;border-radius:6px;">
+        <div style="flex:1;">
+          <div class="fw-600">{{item.productName}}</div>
+          <div class="text-muted" style="font-size:0.85rem;">Qty: {{item.quantity}} &times; {{item.price | inr}}</div>
+        </div>
+        <div class="fw-600">{{(item.price * item.quantity) | inr}}</div>
+      </div>
+    </div>
+
+    <div class="card card-padded">
+      <h2 style="font-size:1.2rem;">Financial &amp; Shipping</h2>
+      <p class="text-muted" style="font-size:0.88rem;">
+        <strong>{{order.shippingAddress.fullName}}</strong><br>
+        {{order.shippingAddress.line1}}, {{order.shippingAddress.city}}, {{order.shippingAddress.state}} - {{order.shippingAddress.pincode}}
+      </p>
+      <div class="summary-row"><span>Order Gross</span><span>{{order.total | inr}}</span></div>
+      <div class="summary-row"><span>Platform Commission ({{order.commissionRate}}%)</span><span class="text-danger">-{{order.commissionAmount | inr}}</span></div>
+      <div class="summary-row summary-total"><span>Your Net Payout (Demo)</span><span class="text-success">{{order.sellerNet | inr}}</span></div>
+    </div>
+  </div>
+</div>

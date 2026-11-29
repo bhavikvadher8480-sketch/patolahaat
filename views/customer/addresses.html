@@ -1,0 +1,71 @@
+<div class="mb-6">
+  <h1>My Addresses</h1>
+  <p class="text-muted">Manage demo delivery addresses for simulated checkout.</p>
+</div>
+
+<div class="admin-split-grid">
+  <div class="flex" style="flex-direction:column;gap:16px;">
+    <div class="empty-state" ng-if="addresses.length === 0">
+      <p class="text-muted">No saved addresses yet. Add one using the form.</p>
+    </div>
+
+    <div class="card card-padded" ng-repeat="a in addresses track by a.id">
+      <div class="flex items-center justify-between mb-2">
+        <span class="badge badge-wine">{{a.label}}</span>
+        <span class="badge badge-success" ng-if="a.isDefault">Default Address</span>
+      </div>
+      <div class="fw-600">{{a.fullName}}</div>
+      <div class="text-muted" style="font-size:0.9rem;">{{a.line1}}, {{a.city}}, {{a.state}} - {{a.pincode}}</div>
+      <div class="text-muted" style="font-size:0.85rem;">Phone: {{a.phone}}</div>
+      <div class="flex gap-2 mt-4">
+        <button type="button" class="btn btn-secondary btn-sm" ng-click="editAddress(a)">Edit</button>
+        <button type="button" class="btn btn-danger btn-sm" ng-click="removeAddress(a)">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <h2 style="font-size:1.3rem;">{{editing ? 'Edit Address' : 'Add New Address'}}</h2>
+    <form ng-submit="saveAddress()">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="addr-label">Label</label>
+          <input id="addr-label" type="text" class="form-control" ng-model="addrForm.label" placeholder="Home / Office" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addr-name">Recipient Name</label>
+          <input id="addr-name" type="text" class="form-control" ng-model="addrForm.fullName" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="addr-phone">Phone</label>
+        <input id="addr-phone" type="tel" class="form-control" ng-model="addrForm.phone" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="addr-line1">Street / Society</label>
+        <input id="addr-line1" type="text" class="form-control" ng-model="addrForm.line1" required>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label class="form-label" for="addr-city">City</label>
+          <input id="addr-city" type="text" class="form-control" ng-model="addrForm.city" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addr-state">State</label>
+          <input id="addr-state" type="text" class="form-control" ng-model="addrForm.state" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="addr-pin">Pincode</label>
+          <input id="addr-pin" type="text" class="form-control" ng-model="addrForm.pincode" required>
+        </div>
+      </div>
+      <label class="filter-option mb-4">
+        <input type="checkbox" ng-model="addrForm.isDefault"> Set as default address
+      </label>
+      <div class="flex gap-2">
+        <button type="submit" class="btn btn-primary">{{editing ? 'Update Address' : 'Save Address'}}</button>
+        <button type="button" class="btn btn-secondary" ng-if="editing" ng-click="resetForm()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

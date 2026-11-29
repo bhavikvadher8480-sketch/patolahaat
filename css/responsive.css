@@ -1,0 +1,133 @@
+/* ==========================================================================
+   PatolaHaat Responsive Breakpoints
+   Desktop >= 1440px | Laptop 1024-1439px | Tablet 768-1023px | Mobile 320-767px
+   ========================================================================== */
+
+.mobile-only { display: none !important; }
+
+@media (max-width: 1199px) {
+  .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .header-search { max-width: 210px; }
+  .main-nav { gap: var(--space-4); }
+}
+
+@media (max-width: 1023px) {
+  .mobile-only { display: inline-flex !important; }
+  .desktop-only { display: none !important; }
+
+  .main-nav,
+  .header-search {
+    display: none;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  .hero-grid,
+  .craft-grid,
+  .pdp-grid,
+  .cart-layout,
+  .checkout-layout,
+  .admin-split-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trust-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shop-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-sidebar {
+    display: none;
+  }
+
+  .shop-sidebar.mobile-open {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 300px;
+    max-width: 86vw;
+    z-index: var(--z-drawer);
+    border-radius: 0;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Collapsible Portal Sidebar */
+  .portal-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    transform: translateX(-100%);
+    z-index: calc(var(--z-drawer) + 1);
+  }
+
+  .portal-sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .container {
+    padding: 0 var(--space-4);
+  }
+
+  .section {
+    padding: var(--space-10) 0;
+  }
+
+  .grid-4,
+  .grid-3,
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .trust-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-list-item {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-item {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+
+  .cart-item-img {
+    width: 80px;
+    height: 100px;
+  }
+
+  .newsletter-form {
+    flex-direction: column;
+  }
+
+  .seller-cta-box {
+    padding: var(--space-6);
+  }
+
+  .portal-content {
+    padding: var(--space-4);
+  }
+
+  .portal-topbar {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .header-icon-btn span.hide-sm {
+    display: none;
+  }
+}

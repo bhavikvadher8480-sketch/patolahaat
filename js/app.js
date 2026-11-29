@@ -1,0 +1,133 @@
+(function () {
+  'use strict';
+
+  var app = angular.module('patolaApp', ['ngRoute', 'ngAnimate']);
+
+  app.run(['$rootScope', '$location', 'AuthService', 'DataService', 'NotificationService',
+    function ($rootScope, $location, AuthService, DataService, NotificationService) {
+      DataService.ensureSeeded();
+
+      $rootScope.$on('$routeChangeStart', function (event, next) {
+        if (!next || !next.$$route) return;
+        var requiredRole = next.$$route.requiredRole;
+        if (requiredRole) {
+          var user = AuthService.getCurrentUser();
+          if (!user || user.role !== requiredRole) {
+            event.preventDefault();
+            NotificationService.warning('Please sign in with a ' + requiredRole + ' demo account to access that portal.', 'Simulated Role Guard');
+            $location.path('/login').search({ role: requiredRole, next: $location.path() });
+          }
+        }
+      });
+
+      $rootScope.$on('$routeChangeSuccess', function (event, current) {
+        if (current && current.$$route && current.$$route.title) {
+          document.title = current.$$route.title + ' | PatolaHaat';
+        } else {
+          document.title = 'PatolaHaat – Connecting Tradition with the World';
+        }
+        window.scrollTo(0, 0);
+      });
+    }
+  ]);
+
+  app.controller('MainCtrl', [
+    '$scope', '$location', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'NotificationService',
+    function ($scope, $location, AuthService, CartService, WishlistService, DataService, NotificationService) {
+      $scope.mobileDrawerOpen = false;
+      $scope.portalSidebarOpen = false;
+      $scope.globalSearch = '';
+      $scope.toasts = NotificationService.toasts;
+      $scope.modalState = NotificationService.modalState;
+
+      $scope.dismissToast = function (id) {
+        NotificationService.dismiss(id);
+      };
+
+      $scope.confirmModal = function (res) {
+        NotificationService.resolveConfirm(res);
+      };
+
+      $scope.settings = function () {
+        return DataService.getSettings();
+      };
+
+      $scope.currentUser = function () {
+        return AuthService.getCurrentUser();
+      };
+
+      $scope.cartCount = function () {
+        return CartService.getCount();
+      };
+
+      $scope.wishlistCount = function () {
+        return WishlistService.getCount();
+      };
+
+      $scope.currentPath = function () {
+        return $location.path() || '/';
+      };
+
+      $scope.isActiveRoute = function (prefix, exact) {
+        var path = $scope.currentPath();
+        if (exact) return path === prefix;
+        return path === prefix || path.indexOf(prefix + '/') === 0;
+      };
+
+      $scope.layoutMode = function () {
+        var path = $scope.currentPath();
+        if (path === '/admin' || path.indexOf('/admin/') === 0) return 'admin';
+        if (path === '/seller-dashboard' || path.indexOf('/seller-dashboard/') === 0) return 'seller';
+        if (path === '/account' || path.indexOf('/account/') === 0) return 'customer';
+        return 'public';
+      };
+
+      $scope.toggleMobileDrawer = function (val) {
+        $scope.mobileDrawerOpen = angular.isDefined(val) ? val : !$scope.mobileDrawerOpen;
+      };
+
+      $scope.togglePortalSidebar = function (val) {
+        $scope.portalSidebarOpen = angular.isDefined(val) ? val : !$scope.portalSidebarOpen;
+      };
+
+      $scope.closeAllMenus = function () {
+        $scope.mobileDrawerOpen = false;
+        $scope.portalSidebarOpen = false;
+      };
+
+      $scope.submitGlobalSearch = function () {
+        var q = ($scope.globalSearch || '').trim();
+        $scope.mobileDrawerOpen = false;
+        $location.path('/shop').search(q ? { q: q } : {});
+      };
+
+      $scope.quickSwitchRole = function (role) {
+        var user = AuthService.quickDemoLogin(role);
+        if (user) {
+          $scope.closeAllMenus();
+          NotificationService.success('Signed in as Demo ' + role.charAt(0).toUpperCase() + role.slice(1) + ' (' + user.name + ').');
+          $location.path(AuthService.redirectForRole(role)).search({});
+        }
+      };
+
+      $scope.logout = function () {
+        $scope.closeAllMenus();
+        AuthService.logout();
+        NotificationService.info('You have been signed out of the demo session.');
+      };
+
+      $scope.goToAccount = function () {
+        var u = AuthService.getCurrentUser();
+        if (!u) {
+          $location.path('/login');
+          return;
+        }
+        $location.path(AuthService.redirectForRole(u.role));
+      };
+
+      $scope.$on('$routeChangeSuccess', function () {
+        $scope.closeAllMenus();
+      });
+    }
+  ]);
+})();

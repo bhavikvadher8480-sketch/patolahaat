@@ -1,0 +1,27 @@
+<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>FAQ</span></div>
+    <h1>Frequently Asked Questions</h1>
+    <p class="text-muted" style="margin:0;">Clear answers about Patola weaves, multi-vendor shopping, seller accounts, and prototype behavior.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:860px;">
+    <div class="faq-item" ng-repeat="item in faqs track by $index">
+      <button type="button" class="faq-question" ng-click="toggleFaq($index)" aria-expanded="{{openIndex === $index}}">
+        <span>{{item.q}}</span>
+        <i class="fa-solid" ng-class="openIndex === $index ? 'fa-chevron-up' : 'fa-chevron-down'"></i>
+      </button>
+      <div class="faq-answer" ng-if="openIndex === $index">
+        {{item.a}}
+      </div>
+    </div>
+
+    <div class="card card-padded mt-8 text-center bg-ivory">
+      <h3>Still have questions?</h3>
+      <p class="text-muted">Reach out via our demo contact page or test the platform roles using the top Demo Environment bar.</p>
+      <a href="#!/contact" class="btn btn-primary">Contact Support</a>
+    </div>
+  </div>
+</section>

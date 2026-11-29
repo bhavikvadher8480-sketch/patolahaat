@@ -1,0 +1,37 @@
+<div class="breadcrumbs">
+  <a href="#!/admin">Admin</a><span>/</span><a href="#!/admin/products">Products</a><span>/</span><span>Moderation Detail</span>
+</div>
+
+<div class="empty-state" ng-if="!product">
+  <h3>Product Not Found</h3>
+  <a href="#!/admin/products" class="btn btn-primary mt-3">Back to Products</a>
+</div>
+
+<div class="card card-padded" ng-if="product">
+  <div class="pdp-grid">
+    <div>
+      <img ng-src="{{product.image}}" alt="{{product.name}}" img-fallback style="border-radius:12px;width:100%;max-height:460px;object-fit:cover;">
+    </div>
+    <div>
+      <div class="flex items-center gap-2 mb-3">
+        <span class="badge" ng-class="product.status | statusBadgeClass">{{product.status | uppercase}}</span>
+        <span class="badge badge-gold">{{product.weavingType}}</span>
+      </div>
+      <h1>{{product.name}}</h1>
+      <p class="text-muted">Seller: <strong>{{seller.shopName}}</strong> ({{seller.city}})</p>
+      <p>{{product.description}}</p>
+      <table class="spec-table mb-6">
+        <tr><td>Price</td><td class="fw-600">{{(product.discountPrice || product.price) | inr}}</td></tr>
+        <tr><td>SKU</td><td>{{product.sku}}</td></tr>
+        <tr><td>Fabric</td><td>{{product.fabric}}</td></tr>
+        <tr><td>Pattern</td><td>{{product.pattern}}</td></tr>
+        <tr><td>Origin</td><td>{{product.origin}}</td></tr>
+        <tr><td>Authenticity Note</td><td>{{product.authenticityDetails}}</td></tr>
+      </table>
+      <div class="flex gap-3 flex-wrap">
+        <button type="button" class="btn btn-success" ng-click="moderate('approved')">Approve Listing</button>
+        <button type="button" class="btn btn-danger" ng-click="moderate('rejected')">Reject Listing</button>
+      </div>
+    </div>
+  </div>
+</div>

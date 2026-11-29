@@ -1,0 +1,38 @@
+<div class="mb-6">
+  <h1>Manage Orders ({{orders.length}})</h1>
+  <p class="text-muted">Monitor platform-wide demo orders, commissions, and fulfillment stages.</p>
+</div>
+
+<div class="shop-toolbar mb-6">
+  <div class="flex items-center gap-3 flex-wrap" style="flex:1;">
+    <input type="search" class="form-control" style="max-width:260px;" ng-model="searchText" placeholder="Search order ID or customer...">
+    <select class="form-select" style="width:auto;" ng-model="statusFilter">
+      <option value="">All Statuses</option>
+      <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
+    </select>
+  </div>
+  <span class="text-muted">{{filtered().length}} order(s)</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Order ID</th><th>Customer</th><th>Seller</th><th>Total</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="o in filtered() track by o.id">
+          <td class="fw-600"><a href="#!/admin/orders/{{o.id}}" class="text-wine">{{o.id}}</a></td>
+          <td>{{o.customerName}}</td>
+          <td>{{sellerName(o.sellerId)}}</td>
+          <td class="fw-600">{{o.total | inr}}</td>
+          <td class="text-success">{{o.commissionAmount | inr}}</td>
+          <td>
+            <select class="form-select" style="min-height:36px;padding:4px 8px;" ng-model="o.status" ng-change="changeStatus(o)" aria-label="Status for {{o.id}}">
+              <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
+            </select>
+          </td>
+          <td><a href="#!/admin/orders/{{o.id}}" class="btn btn-secondary btn-sm">Details</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<div class="mb-6">
+  <h1>Welcome, {{user.name}}</h1>
+  <p class="text-muted">Manage your demo orders, wishlist, saved addresses, and reviews.</p>
+</div>
+
+<div class="grid grid-4 mb-8">
+  <div class="kpi-card">
+    <div><div class="kpi-label">Total Orders</div><div class="kpi-value">{{orders.length}}</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-box"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Wishlist Items</div><div class="kpi-value">{{wishlistCount}}</div></div>
+    <div class="kpi-icon"><i class="fa-regular fa-heart"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Saved Addresses</div><div class="kpi-value">{{addressCount}}</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-location-dot"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">My Reviews</div><div class="kpi-value">{{myReviews.length}}</div></div>
+    <div class="kpi-icon"><i class="fa-regular fa-star"></i></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 style="font-size:1.25rem;margin:0;">Recent Orders</h2>
+    <a href="#!/account/orders" class="btn btn-outline btn-sm">View All Orders</a>
+  </div>
+  <div class="table-wrap" ng-if="orders.length > 0">
+    <table class="data-table">
+      <thead>
+        <tr><th>Order ID</th><th>Date</th><th>Item(s)</th><th>Total</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="o in orders | limitTo:5">
+          <td class="fw-600">{{o.id}}</td>
+          <td>{{o.createdAt}}</td>
+          <td>{{o.items[0].productName}} <span class="text-muted" ng-if="o.items.length > 1">+{{o.items.length - 1}} more</span></td>
+          <td class="fw-600">{{o.total | inr}}</td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
+          <td><a href="#!/account/orders/{{o.id}}" class="btn btn-secondary btn-sm">Details</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" ng-if="orders.length === 0">
+    <p class="text-muted">No orders placed yet.</p>
+    <a href="#!/shop" class="btn btn-primary btn-sm">Browse Patola Catalog</a>
+  </div>
+</div>

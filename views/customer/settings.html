@@ -1,0 +1,12 @@
+<div class="mb-6">
+  <h1>Account Settings</h1>
+  <p class="text-muted">Manage simulated communication preferences for your customer demo account.</p>
+</div>
+
+<div class="card card-padded" style="max-width:640px;">
+  <h2 style="font-size:1.25rem;">Notification Preferences (Demo)</h2>
+  <label class="filter-option mb-3"><input type="checkbox" ng-model="prefs.orderUpdates"> Order shipment &amp; status updates</label>
+  <label class="filter-option mb-3"><input type="checkbox" ng-model="prefs.newCollections"> New Patan &amp; Rajkot atelier arrivals</label>
+  <label class="filter-option mb-5"><input type="checkbox" ng-model="prefs.priceDrops"> Wishlist discount alerts</label>
+  <button type="button" class="btn btn-primary" ng-click="savePrefs()">Save Settings</button>
+</div>

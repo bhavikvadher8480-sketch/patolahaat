@@ -1,0 +1,38 @@
+<div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+  <div>
+    <h1 style="margin-bottom:4px;">Manage Orders ({{orders.length}})</h1>
+    <p class="text-muted" style="margin:0;">Update simulated order fulfillment statuses for your shop.</p>
+  </div>
+  <select class="form-select" style="width:auto;" ng-model="statusFilter" aria-label="Filter seller orders">
+    <option value="">All Statuses</option>
+    <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="table-wrap" ng-if="filteredOrders().length > 0">
+    <table class="data-table">
+      <thead>
+        <tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Total</th><th>Current Status</th><th>Update Status</th><th>Details</th></tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="o in filteredOrders() track by o.id">
+          <td class="fw-600">{{o.id}}</td>
+          <td>{{o.customerName}}<div class="text-muted" style="font-size:0.76rem;">{{o.shippingAddress.city}}</div></td>
+          <td>{{o.items[0].productName}}</td>
+          <td class="fw-600">{{o.total | inr}}</td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
+          <td>
+            <select class="form-select" style="min-height:36px;padding:4px 10px;" ng-model="o.status" ng-change="changeStatus(o, o.status)" aria-label="Change status for {{o.id}}">
+              <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
+            </select>
+          </td>
+          <td><a href="#!/seller-dashboard/orders/{{o.id}}" class="btn btn-secondary btn-sm">View</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="empty-state" ng-if="filteredOrders().length === 0">
+    <h3>No orders match this status</h3>
+  </div>
+</div>

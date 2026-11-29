@@ -1,0 +1,20 @@
+<div class="mb-6">
+  <h1>Customer Reviews ({{reviews.length}})</h1>
+  <p class="text-muted">Sample and newly submitted buyer feedback on your products.</p>
+</div>
+
+<div class="empty-state" ng-if="reviews.length === 0">
+  <p class="text-muted">No customer reviews for your shop yet.</p>
+</div>
+
+<div class="grid grid-2" ng-if="reviews.length > 0">
+  <div class="card card-padded" ng-repeat="r in reviews track by r.id">
+    <div class="flex items-center justify-between mb-2">
+      <a href="#!/product/{{r.productId}}" class="fw-600 text-wine">{{productName(r.productId)}}</a>
+      <rating-stars value="r.rating"></rating-stars>
+    </div>
+    <h3 style="font-size:1.05rem;">{{r.title}}</h3>
+    <p class="text-muted" style="font-size:0.9rem;">{{r.comment}}</p>
+    <div class="text-muted" style="font-size:0.78rem;">{{r.customerName}} &middot; {{r.date}}</div>
+  </div>
+</div>

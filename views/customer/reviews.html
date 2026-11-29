@@ -1,0 +1,50 @@
+<div class="mb-6">
+  <h1>My Product Reviews</h1>
+  <p class="text-muted">View your submitted demo reviews or share feedback on another Patola piece.</p>
+</div>
+
+<div class="admin-split-grid">
+  <div class="card card-padded">
+    <h2 style="font-size:1.25rem;">Submitted Reviews ({{reviews.length}})</h2>
+    <div class="empty-state" ng-if="reviews.length === 0">
+      <p class="text-muted">You have not submitted any reviews yet.</p>
+    </div>
+    <div ng-repeat="r in reviews track by r.id" style="padding:14px 0;border-bottom:1px solid var(--color-border);">
+      <div class="flex items-center justify-between mb-1">
+        <a href="#!/product/{{r.productId}}" class="fw-600 text-wine">{{productName(r.productId)}}</a>
+        <rating-stars value="r.rating"></rating-stars>
+      </div>
+      <div class="fw-600">{{r.title}}</div>
+      <p class="text-muted" style="font-size:0.88rem;margin:4px 0;">{{r.comment}}</p>
+      <div class="text-muted" style="font-size:0.76rem;">{{r.date}}</div>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <h2 style="font-size:1.25rem;">Submit New Demo Review</h2>
+    <form ng-submit="submitReview()">
+      <div class="form-group">
+        <label class="form-label" for="cr-prod">Product</label>
+        <select id="cr-prod" class="form-select" ng-model="form.productId">
+          <option ng-repeat="p in products" value="{{p.id}}">{{p.name}}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cr-rating">Rating</label>
+        <select id="cr-rating" class="form-select" ng-model="form.rating">
+          <option value="5">5 Stars</option><option value="4">4 Stars</option>
+          <option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cr-title">Headline</label>
+        <input id="cr-title" type="text" class="form-control" ng-model="form.title" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cr-comment">Comment</label>
+        <textarea id="cr-comment" class="form-textarea" ng-model="form.comment" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Publish Review</button>
+    </form>
+  </div>
+</div>

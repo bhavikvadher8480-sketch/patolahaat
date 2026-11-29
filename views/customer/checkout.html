@@ -1,0 +1,102 @@
+<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><a href="#!/cart">Cart</a><span>/</span><span>Simulated Checkout</span></div>
+    <h1>Simulated Checkout</h1>
+    <p class="text-muted" style="margin:0;">No real payment is processed. Placing an order creates a local demo record.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="empty-state" ng-if="items.length === 0">
+      <h3>Your cart is empty</h3>
+      <a href="#!/shop" class="btn btn-primary mt-3">Return to Shop</a>
+    </div>
+
+    <div class="checkout-layout" ng-if="items.length > 0">
+      <div class="flex" style="flex-direction:column;gap:24px;">
+        <!-- Address Step -->
+        <div class="card card-padded">
+          <h2 style="font-size:1.3rem;">1. Shipping Address</h2>
+          <div class="grid grid-2 mb-4" ng-if="savedAddresses.length > 0">
+            <div class="address-select-card" ng-repeat="a in savedAddresses" ng-class="{selected: selectedAddressId === a.id}" ng-click="selectAddress(a.id)">
+              <div class="flex justify-between mb-1">
+                <strong>{{a.label}}</strong>
+                <span class="badge badge-wine" ng-if="selectedAddressId === a.id">Selected</span>
+              </div>
+              <div style="font-size:0.88rem;">{{a.fullName}}</div>
+              <div class="text-muted" style="font-size:0.82rem;">{{a.line1}}, {{a.city}}, {{a.state}} - {{a.pincode}}</div>
+            </div>
+          </div>
+
+          <label class="filter-option mb-3">
+            <input type="radio" name="addrChoice" ng-model="selectedAddressId" value="custom"> Enter a custom demo shipping address
+          </label>
+
+          <div ng-if="selectedAddressId === 'custom'">
+            <div class="grid grid-2">
+              <div class="form-group">
+                <label class="form-label" for="co-name">Full Name</label>
+                <input id="co-name" type="text" class="form-control" ng-model="customAddress.fullName" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="co-phone">Phone</label>
+                <input id="co-phone" type="tel" class="form-control" ng-model="customAddress.phone" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="co-line">Address Line</label>
+              <input id="co-line" type="text" class="form-control" ng-model="customAddress.line1" required>
+            </div>
+            <div class="grid grid-3">
+              <div class="form-group">
+                <label class="form-label" for="co-city">City</label>
+                <input id="co-city" type="text" class="form-control" ng-model="customAddress.city" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="co-state">State</label>
+                <input id="co-state" type="text" class="form-control" ng-model="customAddress.state" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="co-pin">Pincode</label>
+                <input id="co-pin" type="text" class="form-control" ng-model="customAddress.pincode" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Step -->
+        <div class="card card-padded">
+          <h2 style="font-size:1.3rem;">2. Simulated Payment Method</h2>
+          <div class="alert alert-info mb-4">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Prototype UI only: selecting any option below simulates payment approval without charging any card or UPI account.</span>
+          </div>
+          <div class="flex" style="flex-direction:column;gap:10px;">
+            <label class="address-select-card" ng-repeat="opt in paymentOptions" ng-class="{selected: paymentMethod === opt.id}">
+              <input type="radio" name="payMethod" ng-model="$parent.paymentMethod" value="{{opt.id}}" style="margin-right:10px;">
+              <i class="fa-solid {{opt.icon}} text-wine" style="margin-right:8px;"></i>
+              <strong>{{opt.label}}</strong>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="card card-padded">
+        <h2 style="font-size:1.3rem;">Order Review ({{items.length}})</h2>
+        <div ng-repeat="item in items track by item.productId" class="flex justify-between gap-2 mb-3" style="font-size:0.88rem;">
+          <span>{{item.productName}} &times; {{item.quantity}}</span>
+          <span class="fw-600">{{(item.price * item.quantity) | inr}}</span>
+        </div>
+        <div class="pt-3" style="border-top:1px solid var(--color-border);">
+          <div class="summary-row"><span>Subtotal</span><span>{{summary().subtotal | inr}}</span></div>
+          <div class="summary-row" ng-if="summary().discount > 0"><span>Discount</span><span class="text-success">-{{summary().discount | inr}}</span></div>
+          <div class="summary-row"><span>Shipping (Demo)</span><span>{{summary().shipping === 0 ? 'FREE' : (summary().shipping | inr)}}</span></div>
+          <div class="summary-row summary-total"><span>Total</span><span class="text-wine">{{summary().total | inr}}</span></div>
+        </div>
+        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()">Place Demo Order</button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+  <defs>
+    
+        <pattern id="pat_7" width="90" height="90" patternUnits="userSpaceOnUse">
+          <rect width="90" height="90" fill="#F6F0E6"/>
+          <path d="M45,8 L56,34 L82,45 L56,56 L45,82 L34,56 L8,45 L34,34 Z" fill="#166534" stroke="#451322" stroke-width="1.5"/>
+          <circle cx="45" cy="45" r="11" fill="#C69B43" stroke="#7C2D12" stroke-width="1.5"/>
+          <circle cx="45" cy="45" r="4" fill="#451322"/>
+          <path d="M0,0 L18,0 L0,18 Z M90,0 L72,0 L90,18 Z M0,90 L18,90 L0,72 Z M90,90 L72,90 L90,72 Z" fill="#451322" opacity="0.8"/>
+        </pattern>
+    <linearGradient id="sheen_7" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+  </defs>
+  <!-- Background fabric -->
+  <rect width="600" height="750" fill="url(#pat_7)"/>
+  <!-- Zari Border Top & Bottom -->
+  <rect x="0" y="0" width="600" height="58" fill="#F6F0E6"/>
+  <rect x="0" y="54" width="600" height="10" fill="#451322"/>
+  <rect x="0" y="692" width="600" height="58" fill="#F6F0E6"/>
+  <rect x="0" y="686" width="600" height="10" fill="#451322"/>
+  <!-- Side Temple Borders -->
+  <rect x="0" y="0" width="38" height="750" fill="#166534"/>
+  <rect x="38" y="0" width="6" height="750" fill="#451322"/>
+  <rect x="562" y="0" width="38" height="750" fill="#166534"/>
+  <rect x="556" y="0" width="6" height="750" fill="#451322"/>
+  <!-- Silk fold sheen -->
+  <rect width="600" height="750" fill="url(#sheen_7)"/>
+  <!-- Diagonal Saree Drape Accent -->
+  <path d="M 380,64 L 556,64 L 556,686 L 230,686 Z" fill="#F6F0E6" opacity="0.22"/>
+  <path d="M 410,64 L 424,64 L 274,686 L 260,686 Z" fill="#451322" opacity="0.65"/>
+  <!-- Central Medallion Badge -->
+  <g transform="translate(300,375)">
+    <polygon points="0,-105 105,0 0,105 -105,0" fill="#F6F0E6" fill-opacity="0.88" stroke="#451322" stroke-width="3"/>
+    <polygon points="0,-78 78,0 0,78 -78,0" fill="none" stroke="#7C2D12" stroke-width="1.5"/>
+    <polygon points="0,-46 46,0 0,46 -46,0" fill="#166534" stroke="#451322" stroke-width="2"/>
+    <circle cx="0" cy="0" r="11" fill="#451322"/>
+  </g>
+</svg>

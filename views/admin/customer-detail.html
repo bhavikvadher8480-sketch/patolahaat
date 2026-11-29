@@ -1,0 +1,34 @@
+<div class="breadcrumbs">
+  <a href="#!/admin">Admin</a><span>/</span><a href="#!/admin/customers">Customers</a><span>/</span><span>{{customer.name}}</span>
+</div>
+
+<div class="empty-state" ng-if="!customer">
+  <h3>Customer Not Found</h3>
+  <a href="#!/admin/customers" class="btn btn-primary mt-3">Back to Customers</a>
+</div>
+
+<div ng-if="customer">
+  <div class="card card-padded mb-6">
+    <h1 style="margin-bottom:4px;">{{customer.name}}</h1>
+    <p class="text-muted">{{customer.email}} &middot; {{customer.phone}} &middot; {{customer.city}}, {{customer.state}}</p>
+    <span class="badge badge-success">Joined {{customer.joinedDate}}</span>
+  </div>
+
+  <div class="card card-padded">
+    <h2 style="font-size:1.2rem;">Customer Orders ({{orders.length}})</h2>
+    <div class="empty-state" ng-if="orders.length === 0">
+      <p class="text-muted" style="margin:0;">No orders placed by this customer.</p>
+    </div>
+    <table class="data-table" ng-if="orders.length > 0">
+      <thead><tr><th>Order ID</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="o in orders">
+          <td><a href="#!/admin/orders/{{o.id}}" class="text-wine fw-600">{{o.id}}</a></td>
+          <td>{{o.createdAt}}</td>
+          <td class="fw-600">{{o.total | inr}}</td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

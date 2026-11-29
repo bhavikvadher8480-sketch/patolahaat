@@ -1,0 +1,61 @@
+<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Contact Us</span></div>
+    <h1>Contact PatolaHaat</h1>
+    <p class="text-muted" style="margin:0;">Questions about this prototype, seller onboarding, or catalog listings? Send a simulated inquiry below.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container admin-split-grid">
+    <div class="card card-padded">
+      <h2 style="font-size:1.5rem;">Send a Message (Demo)</h2>
+      <form ng-submit="submitContact()">
+        <div class="form-group">
+          <label class="form-label" for="contact-name">Full Name</label>
+          <input id="contact-name" type="text" class="form-control" ng-model="form.name" placeholder="Enter your name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="contact-email">Email Address</label>
+          <input id="contact-email" type="email" class="form-control" ng-model="form.email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="contact-subject">Topic</label>
+          <select id="contact-subject" class="form-select" ng-model="form.subject">
+            <option>Marketplace Inquiry</option>
+            <option>Seller Onboarding Question</option>
+            <option>Order Demo Assistance</option>
+            <option>Technical Feedback</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="contact-msg">Message</label>
+          <textarea id="contact-msg" class="form-textarea" ng-model="form.message" placeholder="How can we help?" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+      </form>
+      <div class="alert alert-success mt-4" ng-if="submitted">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Your demo message was saved locally in browser storage.</span>
+      </div>
+    </div>
+
+    <div class="flex" style="flex-direction:column;gap:20px;">
+      <div class="card card-padded">
+        <h3 style="font-size:1.25rem;">Marketplace Desk (Demo)</h3>
+        <p class="text-muted">Simulated support coordinates for Gujarat textile partners and collectors.</p>
+        <p style="margin-bottom:8px;"><i class="fa-solid fa-envelope text-wine"></i> <strong>Email:</strong> support@patolahaat.demo</p>
+        <p style="margin-bottom:8px;"><i class="fa-solid fa-phone text-wine"></i> <strong>Phone:</strong> +91 79 4000 8820</p>
+        <p style="margin:0;"><i class="fa-solid fa-location-dot text-wine"></i> <strong>Location:</strong> Heritage Textile Courtyard, Navrangpura, Ahmedabad, Gujarat 380009</p>
+      </div>
+      <div class="card card-padded bg-ivory">
+        <h3 style="font-size:1.15rem;">Quick Links</h3>
+        <p class="text-muted" style="font-size:0.9rem;">Need immediate answers? Explore our FAQ or seller onboarding guide.</p>
+        <div class="flex gap-2 flex-wrap">
+          <a href="#!/faq" class="btn btn-secondary btn-sm">Read FAQ</a>
+          <a href="#!/become-a-seller" class="btn btn-outline btn-sm">Seller Guide</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

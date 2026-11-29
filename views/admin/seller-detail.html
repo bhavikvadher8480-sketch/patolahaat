@@ -1,0 +1,45 @@
+<div class="breadcrumbs">
+  <a href="#!/admin">Admin</a><span>/</span><a href="#!/admin/sellers">Sellers</a><span>/</span><span>{{seller.shopName}}</span>
+</div>
+
+<div class="empty-state" ng-if="!seller">
+  <h3>Seller Not Found</h3>
+  <a href="#!/admin/sellers" class="btn btn-primary mt-3">Back to Sellers</a>
+</div>
+
+<div ng-if="seller">
+  <div class="card card-padded mb-6">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="badge" ng-class="seller.status | statusBadgeClass">{{seller.status | uppercase}}</span>
+          <span class="badge badge-gold">{{seller.specialty}}</span>
+        </div>
+        <h1 style="margin-bottom:4px;">{{seller.shopName}}</h1>
+        <p class="text-muted" style="margin:0;">{{seller.ownerName}} &middot; {{seller.email}} &middot; {{seller.phone}}</p>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" class="btn btn-success" ng-click="setStatus('approved')">Approve Seller</button>
+        <button type="button" class="btn btn-danger" ng-click="setStatus('rejected')">Reject Seller</button>
+      </div>
+    </div>
+    <p class="text-muted mt-4" style="margin-bottom:0;">{{seller.address}}, {{seller.city}}, {{seller.state}} - {{seller.pincode}} &middot; GST: {{seller.gstNumber || 'N/A'}}</p>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="card card-padded">
+      <h2 style="font-size:1.2rem;">Seller Products ({{products.length}})</h2>
+      <div ng-repeat="p in products" class="flex justify-between py-2" style="padding:8px 0;border-bottom:1px solid var(--color-border);">
+        <a href="#!/admin/products/{{p.id}}" class="text-wine fw-500">{{p.name}}</a>
+        <span class="badge" ng-class="p.status | statusBadgeClass">{{p.status}}</span>
+      </div>
+    </div>
+    <div class="card card-padded">
+      <h2 style="font-size:1.2rem;">Seller Orders ({{orders.length}})</h2>
+      <div ng-repeat="o in orders" class="flex justify-between py-2" style="padding:8px 0;border-bottom:1px solid var(--color-border);">
+        <a href="#!/admin/orders/{{o.id}}" class="text-wine fw-500">{{o.id}} ({{o.total | inr}})</a>
+        <span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span>
+      </div>
+    </div>
+  </div>
+</div>

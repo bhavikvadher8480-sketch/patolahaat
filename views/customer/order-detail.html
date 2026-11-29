@@ -1,0 +1,59 @@
+<div class="breadcrumbs">
+  <a href="#!/account">Account</a><span>/</span><a href="#!/account/orders">Orders</a><span>/</span><span>{{order.id || 'Not Found'}}</span>
+</div>
+
+<div class="empty-state" ng-if="!order">
+  <h3>Order Not Found</h3>
+  <a href="#!/account/orders" class="btn btn-primary mt-3">Back to My Orders</a>
+</div>
+
+<div ng-if="order">
+  <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+    <div>
+      <h1 style="margin-bottom:4px;">Order {{order.id}}</h1>
+      <p class="text-muted" style="margin:0;">Placed on {{order.createdAt}} &middot; {{order.paymentMethod}} ({{order.paymentStatus}})</p>
+    </div>
+    <span class="badge" ng-class="order.status | statusBadgeClass" style="font-size:0.9rem;padding:8px 16px;">{{order.status}}</span>
+  </div>
+
+  <!-- Timeline -->
+  <div class="card card-padded mb-6">
+    <h2 style="font-size:1.15rem;">Fulfillment Status (Demo)</h2>
+    <div class="alert alert-danger" ng-if="order.status === 'Cancelled'">
+      <i class="fa-solid fa-ban"></i><span>This simulated order was marked as Cancelled.</span>
+    </div>
+    <div class="order-timeline" ng-if="order.status !== 'Cancelled'">
+      <div class="timeline-step" ng-repeat="st in steps" ng-class="{done: stepDone(st)}">
+        <div><i class="fa-solid" ng-class="stepDone(st) ? 'fa-circle-check' : 'fa-circle'"></i></div>
+        <div class="mt-2">{{st}}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-split-grid">
+    <div class="card card-padded">
+      <h2 style="font-size:1.2rem;">Ordered Items</h2>
+      <div ng-repeat="item in order.items track by $index" class="flex items-center gap-4 py-3" style="padding:14px 0;border-bottom:1px solid var(--color-border);">
+        <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:72px;height:90px;object-fit:cover;border-radius:8px;">
+        <div style="flex:1;">
+          <a href="#!/product/{{item.productId}}" class="fw-600">{{item.productName}}</a>
+          <div class="text-muted" style="font-size:0.85rem;">Seller: {{sellerName(item.sellerId)}} &middot; Qty: {{item.quantity}}</div>
+        </div>
+        <div class="fw-600">{{(item.price * item.quantity) | inr}}</div>
+      </div>
+    </div>
+
+    <div class="card card-padded">
+      <h2 style="font-size:1.2rem;">Delivery &amp; Summary</h2>
+      <p class="text-muted" style="font-size:0.9rem;">
+        <strong>{{order.shippingAddress.fullName}}</strong><br>
+        {{order.shippingAddress.line1}}<br>
+        {{order.shippingAddress.city}}, {{order.shippingAddress.state}} - {{order.shippingAddress.pincode}}<br>
+        Phone: {{order.shippingAddress.phone}}
+      </p>
+      <div class="summary-row"><span>Subtotal</span><span>{{order.subtotal | inr}}</span></div>
+      <div class="summary-row" ng-if="order.discount > 0"><span>Coupon ({{order.couponCode}})</span><span class="text-success">-{{order.discount | inr}}</span></div>
+      <div class="summary-row summary-total"><span>Total Paid (Demo)</span><span>{{order.total | inr}}</span></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,67 @@
+<div class="auth-wrapper">
+  <div class="auth-card" style="max-width:600px;">
+    <div class="text-center mb-6">
+      <span class="badge badge-gold mb-3"><i class="fa-solid fa-store"></i> Seller Onboarding (Demo)</span>
+      <h1 style="font-size:1.85rem;">Register Your Patola Atelier</h1>
+      <p class="text-muted" style="font-size:0.88rem;margin:0;">Create a demo seller storefront stored locally in your browser.</p>
+    </div>
+
+    <div class="alert alert-danger mb-4" ng-if="errorMsg">
+      <i class="fa-solid fa-triangle-exclamation"></i><span>{{errorMsg}}</span>
+    </div>
+
+    <form ng-submit="submitSellerRegister()">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="sel-shop">Shop / Atelier Name</label>
+          <input id="sel-shop" type="text" class="form-control" ng-model="sellerForm.shopName" placeholder="e.g. Navratna Handlooms" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sel-owner">Owner Name</label>
+          <input id="sel-owner" type="text" class="form-control" ng-model="sellerForm.ownerName" placeholder="e.g. Maheshbhai Patel" required>
+        </div>
+      </div>
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="sel-email">Business Email</label>
+          <input id="sel-email" type="email" class="form-control" ng-model="sellerForm.email" placeholder="atelier@example.demo" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sel-phone">Phone</label>
+          <input id="sel-phone" type="tel" class="form-control" ng-model="sellerForm.phone" placeholder="+91 98250 12345">
+        </div>
+      </div>
+      <div class="grid grid-3">
+        <div class="form-group">
+          <label class="form-label" for="sel-city">City</label>
+          <input id="sel-city" type="text" class="form-control" ng-model="sellerForm.city" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sel-state">State</label>
+          <input id="sel-state" type="text" class="form-control" ng-model="sellerForm.state">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sel-pin">Pincode</label>
+          <input id="sel-pin" type="text" class="form-control" ng-model="sellerForm.pincode">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sel-spec">Weaving Specialty</label>
+        <input id="sel-spec" type="text" class="form-control" ng-model="sellerForm.specialty">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sel-desc">Shop Description</label>
+        <textarea id="sel-desc" class="form-textarea" ng-model="sellerForm.description" placeholder="Describe your Patola weaves and heritage..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="sel-pass">Demo Password</label>
+        <input id="sel-pass" type="password" class="form-control" ng-model="sellerForm.password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Register Demo Seller Store</button>
+    </form>
+
+    <div class="text-center mt-5" style="font-size:0.88rem;">
+      Already registered? <a href="#!/login" class="text-wine fw-600">Sign In</a>
+    </div>
+  </div>
+</div>

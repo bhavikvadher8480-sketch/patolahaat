@@ -1,0 +1,173 @@
+<section class="section-sm" ng-if="notFound">
+  <div class="container empty-state">
+    <div class="empty-state-icon"><i class="fa-solid fa-box-open"></i></div>
+    <h2>Product Not Found</h2>
+    <p class="text-muted">The requested Patola listing could not be found in the current demo catalog.</p>
+    <a href="#!/shop" class="btn btn-primary">Return to Shop</a>
+  </div>
+</section>
+
+<section class="section-sm" ng-if="!notFound">
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="#!/">Home</a><span>/</span>
+      <a href="#!/shop">Shop</a><span>/</span>
+      <a href="#!/category/{{product.categorySlug}}">{{product.categoryName}}</a><span>/</span>
+      <span>{{product.name}}</span>
+    </div>
+
+    <div class="pdp-grid">
+      <!-- Image Gallery -->
+      <div>
+        <div class="pdp-main-img">
+          <img ng-src="{{activeImage}}" alt="{{product.name}}" img-fallback>
+        </div>
+        <div class="pdp-thumbs">
+          <button type="button" class="pdp-thumb" ng-repeat="img in gallery track by $index" ng-class="{active: activeImage === img}" ng-click="selectImage(img)" aria-label="Select image {{$index + 1}}">
+            <img ng-src="{{img}}" alt="{{product.name}} thumbnail {{$index + 1}}" img-fallback>
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Summary & Actions -->
+      <div>
+        <div class="flex items-center gap-2 mb-3 flex-wrap">
+          <span class="badge badge-gold">{{product.weavingType}}</span>
+          <span class="badge badge-wine">{{product.pattern}} Motif</span>
+          <span class="badge" ng-class="product.stock > 0 ? 'badge-success' : 'badge-danger'">
+            {{product.stock > 0 ? ('In Stock (' + product.stock + ' available)') : 'Out of Stock'}}
+          </span>
+        </div>
+
+        <h1 style="font-size:2.1rem;margin-bottom:8px;">{{product.name}}</h1>
+
+        <div class="flex items-center gap-4 flex-wrap mb-4" style="font-size:0.9rem;">
+          <span>Sold by <a href="#!/seller/{{product.sellerId}}" class="text-wine fw-600" style="text-decoration:underline;">{{seller.shopName || 'Verified Seller'}}</a> ({{seller.city}})</span>
+          <span><rating-stars value="product.rating"></rating-stars> <strong>{{product.rating | number:1}}</strong> ({{reviews.length}} reviews)</span>
+        </div>
+
+        <div class="flex items-baseline gap-3 mb-5">
+          <span style="font-size:2rem;font-weight:700;color:var(--color-wine);">{{effectivePrice() | inr}}</span>
+          <span class="price-original" style="font-size:1.1rem;" ng-if="product.discountPrice && product.discountPrice < product.price">{{product.price | inr}}</span>
+          <span class="badge badge-success" ng-if="(product | discountPct) > 0">Save {{product | discountPct}}%</span>
+        </div>
+
+        <p class="text-muted">{{product.description}}</p>
+
+        <!-- Quantity & Cart Actions -->
+        <div class="flex items-center gap-3 flex-wrap my-6" style="margin:24px 0;">
+          <div class="qty-stepper" aria-label="Quantity selector">
+            <button type="button" ng-click="changeQty(-1)" aria-label="Decrease quantity">-</button>
+            <span>{{qty}}</span>
+            <button type="button" ng-click="changeQty(1)" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg" ng-click="addToCart()" ng-disabled="product.stock <= 0">
+            <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+          </button>
+          <button type="button" class="btn btn-gold btn-lg" ng-click="buyNow()" ng-disabled="product.stock <= 0">
+            Buy Now
+          </button>
+          <button type="button" class="btn btn-secondary" ng-click="toggleWishlist()" aria-label="Save to wishlist">
+            <i ng-class="isWished() ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart'"></i>
+            {{isWished() ? 'Saved' : 'Wishlist'}}
+          </button>
+        </div>
+
+        <!-- Textile Specifications -->
+        <div class="card card-padded mb-4">
+          <h3 style="font-size:1.15rem;margin-bottom:12px;">Textile Specifications</h3>
+          <table class="spec-table">
+            <tr><td>SKU</td><td class="fw-500">{{product.sku}}</td></tr>
+            <tr><td>Fabric</td><td class="fw-500">{{product.fabric}}</td></tr>
+            <tr><td>Weaving Technique</td><td class="fw-500">{{product.weavingType}}</td></tr>
+            <tr><td>Pattern Motif</td><td class="fw-500">{{product.pattern}}</td></tr>
+            <tr><td>Measurements</td><td class="fw-500">{{product.sareeLength}}</td></tr>
+            <tr><td>Blouse Piece</td><td class="fw-500">{{product.blousePiece}}</td></tr>
+            <tr><td>Origin</td><td class="fw-500">{{product.origin}}</td></tr>
+            <tr><td>Craft &amp; Provenance Note</td><td>{{product.authenticityDetails}}</td></tr>
+            <tr><td>Shipping (Demo)</td><td>{{product.shippingInfo}}</td></tr>
+            <tr><td>Return Policy (Demo)</td><td>{{product.returnEligibility}}</td></tr>
+          </table>
+        </div>
+
+        <!-- Seller Info Box -->
+        <div class="card card-padded" ng-if="seller">
+          <div class="flex items-center justify-between gap-4 flex-wrap">
+            <div>
+              <div class="text-muted" style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;">Seller Atelier</div>
+              <h4 style="margin:4px 0;">{{seller.shopName}}</h4>
+              <div class="text-muted" style="font-size:0.85rem;">{{seller.city}}, {{seller.state}} &middot; {{seller.specialty}}</div>
+            </div>
+            <a href="#!/seller/{{seller.id}}" class="btn btn-outline btn-sm">Visit Store</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Reviews & Review Submission -->
+    <div class="mt-8" style="margin-top:56px;">
+      <div class="admin-split-grid">
+        <div class="card card-padded">
+          <h2 style="font-size:1.5rem;">Customer Reviews ({{reviews.length}})</h2>
+          <p class="text-muted" style="font-size:0.85rem;">Sample reviews stored locally in this prototype.</p>
+
+          <div class="empty-state" ng-if="reviews.length === 0">
+            <p class="text-muted">No reviews yet for this piece. Share a demo review on the right!</p>
+          </div>
+
+          <div ng-repeat="rev in reviews track by rev.id" style="padding:16px 0;border-bottom:1px solid var(--color-border);">
+            <div class="flex items-center justify-between mb-2">
+              <strong>{{rev.title}}</strong>
+              <rating-stars value="rev.rating"></rating-stars>
+            </div>
+            <p class="text-muted" style="font-size:0.9rem;margin-bottom:6px;">{{rev.comment}}</p>
+            <div style="font-size:0.78rem;color:var(--color-muted-grey);">{{rev.customerName}} &middot; {{rev.date}}</div>
+          </div>
+        </div>
+
+        <div class="card card-padded">
+          <h3 style="font-size:1.3rem;">Write a Demo Review</h3>
+          <form ng-submit="submitReview()">
+            <div class="form-group">
+              <label class="form-label" for="rev-name">Your Name</label>
+              <input id="rev-name" type="text" class="form-control" ng-model="reviewForm.customerName" placeholder="e.g. Kavita Mehta" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-rating">Rating</label>
+              <select id="rev-rating" class="form-select" ng-model="reviewForm.rating">
+                <option value="5">5 Stars – Exceptional</option>
+                <option value="4">4 Stars – Very Good</option>
+                <option value="3">3 Stars – Good</option>
+                <option value="2">2 Stars – Fair</option>
+                <option value="1">1 Star – Poor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-title">Review Headline</label>
+              <input id="rev-title" type="text" class="form-control" ng-model="reviewForm.title" placeholder="Summarize your impression" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="rev-comment">Review Details</label>
+              <textarea id="rev-comment" class="form-textarea" ng-model="reviewForm.comment" placeholder="Share thoughts on weave, drape, or packaging..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit Demo Review</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Similar Products -->
+    <div class="mt-8" style="margin-top:56px;" ng-if="similarProducts.length > 0">
+      <div class="section-head">
+        <div>
+          <span class="section-eyebrow">You May Also Admire</span>
+          <h2 class="section-title">Similar Patola Creations</h2>
+        </div>
+        <a href="#!/shop" class="btn btn-outline btn-sm">View More</a>
+      </div>
+      <div class="grid grid-4">
+        <product-card ng-repeat="sim in similarProducts track by sim.id" product="sim"></product-card>
+      </div>
+    </div>
+  </div>
+</section>

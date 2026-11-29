@@ -1,0 +1,91 @@
+<div class="mb-6">
+  <h1>Shop Profile</h1>
+  <p class="text-muted">Customize your public storefront details, logo, and cover image (saved locally).</p>
+</div>
+
+<form class="card card-padded" ng-submit="saveProfile()">
+  <div class="grid grid-2 mb-6">
+    <div>
+      <label class="form-label">Shop Logo Preview</label>
+      <div class="flex items-center gap-4">
+        <img ng-src="{{seller.logoImage}}" alt="Shop logo" img-fallback style="width:88px;height:88px;border-radius:12px;object-fit:cover;border:1px solid var(--color-border);">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          Upload Logo <input type="file" accept="image/*" style="display:none;" file-read="onLogoRead(files)">
+        </label>
+      </div>
+    </div>
+    <div>
+      <label class="form-label">Cover Banner Preview</label>
+      <div class="flex items-center gap-4">
+        <img ng-src="{{seller.bannerImage}}" alt="Shop banner" img-fallback style="width:140px;height:88px;border-radius:12px;object-fit:cover;border:1px solid var(--color-border);">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          Upload Cover <input type="file" accept="image/*" style="display:none;" file-read="onBannerRead(files)">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="form-group">
+      <label class="form-label" for="sp-name">Shop Name</label>
+      <input id="sp-name" type="text" class="form-control" ng-model="seller.shopName" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sp-owner">Owner Name</label>
+      <input id="sp-owner" type="text" class="form-control" ng-model="seller.ownerName" required>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="sp-desc">Shop Description</label>
+    <textarea id="sp-desc" class="form-textarea" ng-model="seller.description"></textarea>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="form-group">
+      <label class="form-label" for="sp-email">Contact Email</label>
+      <input id="sp-email" type="email" class="form-control" ng-model="seller.email">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sp-phone">Phone</label>
+      <input id="sp-phone" type="tel" class="form-control" ng-model="seller.phone">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sp-gst">Business / GST Details</label>
+      <input id="sp-gst" type="text" class="form-control" ng-model="seller.gstNumber">
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label" for="sp-addr">Street Address</label>
+    <input id="sp-addr" type="text" class="form-control" ng-model="seller.address">
+  </div>
+
+  <div class="grid grid-3">
+    <div class="form-group">
+      <label class="form-label" for="sp-city">City</label>
+      <input id="sp-city" type="text" class="form-control" ng-model="seller.city">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sp-state">State</label>
+      <input id="sp-state" type="text" class="form-control" ng-model="seller.state">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sp-pin">Pincode</label>
+      <input id="sp-pin" type="text" class="form-control" ng-model="seller.pincode">
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="form-group">
+      <label class="form-label" for="sp-ig">Instagram Handle</label>
+      <input id="sp-ig" type="text" class="form-control" ng-model="seller.socialLinks.instagram">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="sp-web">Website</label>
+      <input id="sp-web" type="text" class="form-control" ng-model="seller.socialLinks.website">
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-lg">Save Shop Profile</button>
+</form>

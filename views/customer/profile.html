@@ -1,0 +1,33 @@
+<div class="mb-6">
+  <h1>My Profile</h1>
+  <p class="text-muted">Update your simulated customer account information (saved in LocalStorage).</p>
+</div>
+
+<div class="card card-padded" style="max-width:640px;">
+  <form ng-submit="saveProfile()">
+    <div class="form-group">
+      <label class="form-label" for="cp-name">Full Name</label>
+      <input id="cp-name" type="text" class="form-control" ng-model="customer.name" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="cp-email">Email Address</label>
+      <input id="cp-email" type="email" class="form-control" ng-model="customer.email" disabled>
+      <div class="form-hint">Demo account identifier cannot be changed.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="cp-phone">Phone Number</label>
+      <input id="cp-phone" type="tel" class="form-control" ng-model="customer.phone">
+    </div>
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label class="form-label" for="cp-city">City</label>
+        <input id="cp-city" type="text" class="form-control" ng-model="customer.city">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="cp-state">State</label>
+        <input id="cp-state" type="text" class="form-control" ng-model="customer.state">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+  </form>
+</div>

@@ -1,0 +1,37 @@
+<div class="mb-6">
+  <h1>Earnings Overview</h1>
+  <p class="text-muted">All sales, commission deductions ({{earnings.commissionRate}}%), and payout summaries are simulated.</p>
+</div>
+
+<div class="alert alert-info mb-6">
+  <i class="fa-solid fa-circle-info"></i>
+  <span>Simulated Finance Notice: Figures below are calculated locally from mock &amp; demo orders using the configurable {{earnings.commissionRate}}% platform commission rate.</span>
+</div>
+
+<div class="grid grid-3 mb-6">
+  <div class="kpi-card">
+    <div><div class="kpi-label">Total Sales (Gross)</div><div class="kpi-value">{{earnings.totalSales | inr}}</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Platform Commission ({{earnings.commissionRate}}%)</div><div class="kpi-value text-danger">{{earnings.platformCommission | inr}}</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-percent"></i></div>
+  </div>
+  <div class="kpi-card">
+    <div><div class="kpi-label">Net Earnings</div><div class="kpi-value text-success">{{earnings.netEarnings | inr}}</div></div>
+    <div class="kpi-icon"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card card-padded">
+    <div class="kpi-label">Completed Payouts (Delivered Orders)</div>
+    <div class="kpi-value text-success mb-2">{{earnings.completedPayouts | inr}}</div>
+    <p class="text-muted" style="font-size:0.86rem;margin:0;">Orders marked Delivered are classified as settled in this demo ledger.</p>
+  </div>
+  <div class="card card-padded">
+    <div class="kpi-label">Pending Payouts (In-Progress Orders)</div>
+    <div class="kpi-value text-wine mb-2">{{earnings.pendingPayouts | inr}}</div>
+    <p class="text-muted" style="font-size:0.86rem;margin:0;">Includes New, Confirmed, Processing, and Shipped orders.</p>
+  </div>
+</div>

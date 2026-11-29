@@ -1,0 +1,20 @@
+<div class="mb-6">
+  <h1>Shop Settings</h1>
+  <p class="text-muted">Configure dispatch expectations and operational preferences for your demo storefront.</p>
+</div>
+
+<div class="card card-padded" style="max-width:640px;">
+  <form ng-submit="saveSettings()">
+    <div class="form-group">
+      <label class="form-label" for="ss-disp">Default Dispatch Window</label>
+      <input id="ss-disp" type="text" class="form-control" ng-model="settings.dispatchDays">
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="ss-ret">Default Return Policy Note</label>
+      <textarea id="ss-ret" class="form-textarea" ng-model="settings.defaultReturnPolicy"></textarea>
+    </div>
+    <label class="filter-option mb-3"><input type="checkbox" ng-model="settings.emailAlerts"> Receive simulated order notifications</label>
+    <label class="filter-option mb-5"><input type="checkbox" ng-model="settings.vacationMode"> Vacation / Hold New Orders Mode</label>
+    <button type="submit" class="btn btn-primary">Save Shop Settings</button>
+  </form>
+</div>

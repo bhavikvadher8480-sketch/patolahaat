@@ -1,0 +1,87 @@
+<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Shopping Cart</span></div>
+    <h1>Shopping Cart</h1>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="empty-state" ng-if="items().length === 0">
+      <div class="empty-state-icon"><i class="fa-solid fa-bag-shopping"></i></div>
+      <h2>Your shopping cart is empty</h2>
+      <p class="text-muted">Explore handcrafted Patan and Rajkot Patola textiles from independent sellers.</p>
+      <a href="#!/shop" class="btn btn-primary">Explore Collection</a>
+    </div>
+
+    <div class="cart-layout" ng-if="items().length > 0">
+      <div class="card">
+        <div class="card-header">
+          <h2 style="font-size:1.2rem;margin:0;">Cart Items ({{items().length}})</h2>
+          <a href="#!/shop" class="text-wine fw-500" style="font-size:0.88rem;">+ Add more items</a>
+        </div>
+        <div class="cart-item" ng-repeat="item in items() track by item.productId">
+          <div class="cart-item-img">
+            <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback>
+          </div>
+          <div>
+            <a href="#!/product/{{item.productId}}" class="font-heading fw-600" style="font-size:1.1rem;">{{item.productName}}</a>
+            <div class="text-muted" style="font-size:0.84rem;margin:4px 0 10px;">Seller: {{sellerName(item.sellerId)}}</div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <div class="qty-stepper">
+                <button type="button" ng-click="updateQty(item.productId, item.quantity - 1)" aria-label="Decrease quantity">-</button>
+                <span>{{item.quantity}}</span>
+                <button type="button" ng-click="updateQty(item.productId, item.quantity + 1)" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" ng-click="removeItem(item)">Remove</button>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="fw-700" style="font-size:1.1rem;">{{(item.price * item.quantity) | inr}}</div>
+            <div class="text-muted" style="font-size:0.78rem;">{{item.price | inr}} each</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary & Coupons -->
+      <div class="card card-padded">
+        <h2 style="font-size:1.3rem;">Order Summary</h2>
+        <div class="summary-row"><span>Subtotal</span><span>{{summary().subtotal | inr}}</span></div>
+        <div class="summary-row" ng-if="summary().discount > 0">
+          <span>Coupon ({{summary().coupon.code}})</span>
+          <span class="text-success">-{{summary().discount | inr}}</span>
+        </div>
+        <div class="summary-row">
+          <span>Estimated Shipping (Demo)</span>
+          <span>{{summary().shipping === 0 ? 'FREE' : (summary().shipping | inr)}}</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>Total</span>
+          <span class="text-wine">{{summary().total | inr}}</span>
+        </div>
+
+        <div class="mt-5 pt-4" style="border-top:1px solid var(--color-border);">
+          <label class="form-label" for="cart-coupon">Promo / Coupon Code</label>
+          <div class="flex gap-2">
+            <input id="cart-coupon" type="text" class="form-control" ng-model="couponInput" placeholder="e.g. HERITAGE10">
+            <button type="button" class="btn btn-secondary" ng-click="applyCoupon()">Apply</button>
+          </div>
+          <div class="form-error" ng-if="couponError">{{couponError}}</div>
+          <div class="flex items-center justify-between mt-2" ng-if="summary().coupon">
+            <span class="badge badge-success">Applied: {{summary().coupon.code}}</span>
+            <button type="button" class="btn btn-sm btn-secondary" ng-click="removeCoupon()">Remove</button>
+          </div>
+
+          <div class="mt-3 text-muted" style="font-size:0.78rem;">
+            Demo coupons:
+            <span ng-repeat="c in availableCoupons track by c.id">
+              <a href="" ng-click="applyCoupon(c.code)" style="text-decoration:underline;color:var(--color-wine);margin-right:8px;">{{c.code}}</a>
+            </span>
+          </div>
+        </div>
+
+        <a href="#!/checkout" class="btn btn-primary btn-lg mt-6" style="width:100%;">Proceed to Checkout (Demo)</a>
+      </div>
+    </div>
+  </div>
+</section>

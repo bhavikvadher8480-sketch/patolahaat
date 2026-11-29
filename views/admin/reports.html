@@ -1,0 +1,36 @@
+<div class="mb-6">
+  <h1>Reports &amp; Analytics (Mock Data)</h1>
+  <p class="text-muted">Simulated marketplace breakdown by order status and textile category.</p>
+</div>
+
+<div class="kpi-card mb-6">
+  <div>
+    <div class="kpi-label">Active Simulated Revenue (Non-Cancelled)</div>
+    <div class="kpi-value text-wine">{{totalRevenue | inr}}</div>
+  </div>
+  <div class="kpi-icon"><i class="fa-solid fa-chart-column"></i></div>
+</div>
+
+<div class="admin-split-grid">
+  <div class="card card-padded">
+    <h2 style="font-size:1.2rem;">Orders by Status</h2>
+    <div ng-repeat="row in statusCounts" class="mb-4">
+      <div class="flex justify-between mb-1" style="font-size:0.88rem;">
+        <span class="fw-500">{{row.status}}</span>
+        <span>{{row.count}} ({{row.pct}}%)</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:{{row.pct}}%;"></div></div>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <h2 style="font-size:1.2rem;">Catalog Share by Category</h2>
+    <div ng-repeat="cat in categoryReport" class="mb-4">
+      <div class="flex justify-between mb-1" style="font-size:0.88rem;">
+        <span class="fw-500">{{cat.name}}</span>
+        <span>{{cat.count}} items ({{cat.pct}}%)</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" style="width:{{cat.pct}}%;"></div></div>
+    </div>
+  </div>
+</div>

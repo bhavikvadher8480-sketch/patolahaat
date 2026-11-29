@@ -1,0 +1,46 @@
+<div class="mb-6">
+  <h1>Featured Listings &amp; Sellers</h1>
+  <p class="text-muted">Control which verified sellers and approved products appear in Homepage Featured sections.</p>
+</div>
+
+<div class="admin-split-grid">
+  <div class="card">
+    <div class="card-header"><h2 style="font-size:1.2rem;margin:0;">Featured Products</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Price</th><th>Featured</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="p in products | limitTo:14">
+            <td class="fw-500">{{p.name}}</td>
+            <td>{{(p.discountPrice || p.price) | inr}}</td>
+            <td>
+              <button type="button" class="btn btn-sm" ng-class="p.featured ? 'btn-gold' : 'btn-secondary'" ng-click="toggleProductFeatured(p)">
+                {{p.featured ? 'Featured' : 'Feature'}}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2 style="font-size:1.2rem;margin:0;">Featured Sellers</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Seller</th><th>City</th><th>Featured</th></tr></thead>
+        <tbody>
+          <tr ng-repeat="s in sellers">
+            <td class="fw-500">{{s.shopName}}</td>
+            <td>{{s.city}}</td>
+            <td>
+              <button type="button" class="btn btn-sm" ng-class="s.featured ? 'btn-gold' : 'btn-secondary'" ng-click="toggleSellerFeatured(s)">
+                {{s.featured ? 'Featured' : 'Feature'}}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+/* ==========================================================================
+   PatolaHaat Admin Portal Styles
+   ========================================================================== */
+
+.admin-split-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--space-6);
+}
+
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--color-ivory);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-wine), var(--color-antique-gold));
+  border-radius: var(--radius-full);
+}
+
+.danger-zone-box {
+  border: 1px solid rgba(180, 35, 24, 0.35);
+  background: var(--color-danger-bg);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+}

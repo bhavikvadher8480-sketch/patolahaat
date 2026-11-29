@@ -1,0 +1,44 @@
+<div class="mb-6">
+  <h1>Manage Sellers ({{sellers.length}})</h1>
+  <p class="text-muted">Approve, inspect, or reject independent Patola seller applications.</p>
+</div>
+
+<div class="shop-toolbar mb-6">
+  <div class="flex items-center gap-3 flex-wrap" style="flex:1;">
+    <input type="search" class="form-control" style="max-width:280px;" ng-model="searchText" placeholder="Search shop, owner, city...">
+    <select class="form-select" style="width:auto;" ng-model="statusFilter">
+      <option value="">All Statuses</option>
+      <option value="approved">Approved</option>
+      <option value="pending">Pending</option>
+      <option value="rejected">Rejected</option>
+    </select>
+  </div>
+  <span class="text-muted" style="font-size:0.88rem;">{{filtered().length}} seller(s)</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Shop</th><th>Owner</th><th>City</th><th>Products</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="s in filtered() track by s.id">
+          <td>
+            <a href="#!/admin/sellers/{{s.id}}" class="fw-600 text-wine">{{s.shopName}}</a>
+            <div class="text-muted" style="font-size:0.78rem;">{{s.specialty}}</div>
+          </td>
+          <td>{{s.ownerName}}</td>
+          <td>{{s.city}}</td>
+          <td>{{productCount(s.id)}}</td>
+          <td><span class="badge" ng-class="s.status | statusBadgeClass">{{s.status | uppercase}}</span></td>
+          <td>
+            <div class="flex gap-2 flex-wrap">
+              <a href="#!/admin/sellers/{{s.id}}" class="btn btn-secondary btn-sm">Details</a>
+              <button type="button" class="btn btn-success btn-sm" ng-if="s.status !== 'approved'" ng-click="approve(s)">Approve</button>
+              <button type="button" class="btn btn-danger btn-sm" ng-if="s.status !== 'rejected'" ng-click="reject(s)">Reject</button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

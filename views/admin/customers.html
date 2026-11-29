@@ -1,0 +1,27 @@
+<div class="mb-6">
+  <h1>Manage Customers ({{customers.length}})</h1>
+  <p class="text-muted">View demo customer accounts and order participation.</p>
+</div>
+
+<div class="shop-toolbar mb-6">
+  <input type="search" class="form-control" style="max-width:300px;" ng-model="searchText" placeholder="Search customer name, email, city...">
+  <span class="text-muted">{{filtered().length}} customer(s)</span>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>City</th><th>Joined</th><th>Orders</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="c in filtered() track by c.id">
+          <td class="fw-600">{{c.name}}</td>
+          <td>{{c.email}}</td>
+          <td>{{c.city}}, {{c.state}}</td>
+          <td>{{c.joinedDate}}</td>
+          <td>{{orderCount(c.id)}}</td>
+          <td><a href="#!/admin/customers/{{c.id}}" class="btn btn-secondary btn-sm">Details</a></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
