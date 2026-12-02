@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="en" ng-app="patolaApp">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PatolaHaat – Connecting Tradition with the World</title>
-  <meta name="description" content="PatolaHaat is a multi-vendor Patola saree and textile marketplace frontend prototype connecting Gujarat ateliers with collectors worldwide.">
+  <meta name="description"
+    content="PatolaHaat is a multi-vendor Patola saree and textile marketplace frontend prototype connecting Gujarat ateliers with collectors worldwide.">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-patolahaat.svg">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet">
 
   <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous" referrerpolicy="no-referrer">
 
   <!-- PatolaHaat Design System & Styles -->
   <link rel="stylesheet" href="css/variables.css">
@@ -25,6 +30,7 @@
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/responsive.css">
 </head>
+
 <body ng-controller="MainCtrl">
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -68,15 +74,19 @@
 
         <nav class="main-nav" aria-label="Primary navigation">
           <a href="#!/" class="main-nav-link" ng-class="{active: isActiveRoute('/', true)}">Home</a>
-          <a href="#!/shop" class="main-nav-link" ng-class="{active: isActiveRoute('/shop') || isActiveRoute('/product')}">Shop</a>
-          <a href="#!/categories" class="main-nav-link" ng-class="{active: isActiveRoute('/categories') || isActiveRoute('/category')}">Categories</a>
-          <a href="#!/sellers" class="main-nav-link" ng-class="{active: isActiveRoute('/sellers') || isActiveRoute('/seller/')}">Sellers</a>
+          <a href="#!/shop" class="main-nav-link"
+            ng-class="{active: isActiveRoute('/shop') || isActiveRoute('/product')}">Shop</a>
+          <a href="#!/categories" class="main-nav-link"
+            ng-class="{active: isActiveRoute('/categories') || isActiveRoute('/category')}">Categories</a>
+          <a href="#!/sellers" class="main-nav-link"
+            ng-class="{active: isActiveRoute('/sellers') || isActiveRoute('/seller/')}">Sellers</a>
           <a href="#!/about" class="main-nav-link" ng-class="{active: isActiveRoute('/about')}">About</a>
         </nav>
 
         <form class="header-search" ng-submit="submitGlobalSearch()" role="search">
           <label for="header-search-input" class="sr-only">Search Patola sarees and textiles</label>
-          <input id="header-search-input" type="search" ng-model="globalSearch" placeholder="Search Patan, Navratna, silk...">
+          <input id="header-search-input" type="search" ng-model="globalSearch"
+            placeholder="Search Patan, Navratna, silk...">
           <button type="submit" aria-label="Search"><i class="fa-solid fa-magnifying-glass"></i></button>
         </form>
 
@@ -86,9 +96,11 @@
             <span class="hide-sm">Wishlist</span>
             <span class="icon-count-badge" ng-if="wishlistCount() > 0">{{wishlistCount()}}</span>
           </a>
-          <button type="button" class="header-icon-btn" style="background:none;border:none;cursor:pointer;" ng-click="goToAccount()" aria-label="Account">
+          <button type="button" class="header-icon-btn" style="background:none;border:none;cursor:pointer;"
+            ng-click="goToAccount()" aria-label="Account">
             <i class="fa-regular fa-user"></i>
-            <span class="hide-sm">{{currentUser() ? (currentUser().role === 'admin' ? 'Admin' : currentUser().role === 'seller' ? 'Seller' : 'Account') : 'Account'}}</span>
+            <span class="hide-sm">{{currentUser() ? (currentUser().role === 'admin' ? 'Admin' : currentUser().role ===
+              'seller' ? 'Seller' : 'Account') : 'Account'}}</span>
           </button>
           <a href="#!/cart" class="header-icon-btn" aria-label="Shopping Cart">
             <i class="fa-solid fa-bag-shopping"></i>
@@ -107,14 +119,16 @@
           <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
           <span class="brand-name">PatolaHaat</span>
         </a>
-        <button type="button" class="btn btn-icon btn-secondary" ng-click="toggleMobileDrawer(false)" aria-label="Close menu">
+        <button type="button" class="btn btn-icon btn-secondary" ng-click="toggleMobileDrawer(false)"
+          aria-label="Close menu">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <form ng-submit="submitGlobalSearch()" class="mb-4">
         <div class="flex gap-2">
           <input type="search" class="form-control" ng-model="globalSearch" placeholder="Search Patola...">
-          <button type="submit" class="btn btn-primary btn-sm" aria-label="Submit search"><i class="fa-solid fa-magnifying-glass"></i></button>
+          <button type="submit" class="btn btn-primary btn-sm" aria-label="Submit search"><i
+              class="fa-solid fa-magnifying-glass"></i></button>
         </div>
       </form>
       <nav class="mobile-drawer-links">
@@ -136,10 +150,12 @@
 
   <!-- UNIFIED SHELL WITH SINGLE ng-view -->
   <div ng-class="{'portal-shell': layoutMode() !== 'public'}">
-    <div class="portal-sidebar-backdrop" ng-if="layoutMode() !== 'public'" ng-class="{open: portalSidebarOpen}" ng-click="togglePortalSidebar(false)"></div>
+    <div class="portal-sidebar-backdrop" ng-if="layoutMode() !== 'public'" ng-class="{open: portalSidebarOpen}"
+      ng-click="togglePortalSidebar(false)"></div>
 
     <!-- CUSTOMER SIDEBAR -->
-    <aside class="portal-sidebar" ng-show="layoutMode() === 'customer'" ng-class="{open: portalSidebarOpen}" aria-label="Customer Portal Navigation">
+    <aside class="portal-sidebar" ng-show="layoutMode() === 'customer'" ng-class="{open: portalSidebarOpen}"
+      aria-label="Customer Portal Navigation">
       <div class="portal-brand">
         <a href="#!/" class="brand-logo">
           <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
@@ -148,29 +164,40 @@
             <span class="brand-tagline">Customer Account</span>
           </span>
         </a>
-        <button type="button" class="btn btn-icon btn-secondary mobile-only" ng-click="togglePortalSidebar(false)" aria-label="Close customer sidebar">
+        <button type="button" class="btn btn-icon btn-secondary mobile-only" ng-click="togglePortalSidebar(false)"
+          aria-label="Close customer sidebar">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <nav class="portal-nav">
         <div class="portal-nav-group">My Account</div>
-        <a href="#!/account" class="portal-nav-link" ng-class="{active: isActiveRoute('/account', true)}"><i class="fa-solid fa-gauge"></i> Overview</a>
-        <a href="#!/account/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/profile')}"><i class="fa-regular fa-id-card"></i> My Profile</a>
-        <a href="#!/account/addresses" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/addresses')}"><i class="fa-solid fa-location-dot"></i> My Addresses</a>
-        <a href="#!/account/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/orders')}"><i class="fa-solid fa-box"></i> My Orders</a>
-        <a href="#!/account/wishlist" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/wishlist')}"><i class="fa-regular fa-heart"></i> Wishlist ({{wishlistCount()}})</a>
-        <a href="#!/account/reviews" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/reviews')}"><i class="fa-regular fa-star"></i> Product Reviews</a>
-        <a href="#!/account/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/settings')}"><i class="fa-solid fa-gear"></i> Account Settings</a>
+        <a href="#!/account" class="portal-nav-link" ng-class="{active: isActiveRoute('/account', true)}"><i
+            class="fa-solid fa-gauge"></i> Overview</a>
+        <a href="#!/account/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/profile')}"><i
+            class="fa-regular fa-id-card"></i> My Profile</a>
+        <a href="#!/account/addresses" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/account/addresses')}"><i class="fa-solid fa-location-dot"></i> My
+          Addresses</a>
+        <a href="#!/account/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/orders')}"><i
+            class="fa-solid fa-box"></i> My Orders</a>
+        <a href="#!/account/wishlist" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/wishlist')}"><i
+            class="fa-regular fa-heart"></i> Wishlist ({{wishlistCount()}})</a>
+        <a href="#!/account/reviews" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/reviews')}"><i
+            class="fa-regular fa-star"></i> Product Reviews</a>
+        <a href="#!/account/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/account/settings')}"><i
+            class="fa-solid fa-gear"></i> Account Settings</a>
 
         <div class="portal-nav-group">Storefront</div>
         <a href="#!/shop" class="portal-nav-link"><i class="fa-solid fa-store"></i> Explore Shop</a>
-        <a href="#!/cart" class="portal-nav-link"><i class="fa-solid fa-bag-shopping"></i> Shopping Cart ({{cartCount()}})</a>
+        <a href="#!/cart" class="portal-nav-link"><i class="fa-solid fa-bag-shopping"></i> Shopping Cart
+          ({{cartCount()}})</a>
         <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
       </nav>
     </aside>
 
     <!-- SELLER SIDEBAR -->
-    <aside class="portal-sidebar portal-sidebar--seller" ng-show="layoutMode() === 'seller'" ng-class="{open: portalSidebarOpen}" aria-label="Seller Portal Navigation">
+    <aside class="portal-sidebar portal-sidebar--seller" ng-show="layoutMode() === 'seller'"
+      ng-class="{open: portalSidebarOpen}" aria-label="Seller Portal Navigation">
       <div class="portal-brand">
         <a href="#!/seller-dashboard" class="brand-logo">
           <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
@@ -179,33 +206,58 @@
             <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Seller Studio</span>
           </span>
         </a>
-        <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)" aria-label="Close seller sidebar">
+        <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)"
+          aria-label="Close seller sidebar">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <nav class="portal-nav">
         <div class="portal-nav-group">Atelier Overview</div>
-        <a href="#!/seller-dashboard" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard', true)}"><i class="fa-solid fa-chart-line"></i> Dashboard</a>
-        <a href="#!/seller-dashboard/products" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/products') && !isActiveRoute('/seller-dashboard/products/add')}"><i class="fa-solid fa-shirt"></i> My Products</a>
-        <a href="#!/seller-dashboard/products/add" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/products/add')}"><i class="fa-solid fa-circle-plus"></i> Add Product</a>
-        <a href="#!/seller-dashboard/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/orders')}"><i class="fa-solid fa-truck-fast"></i> Manage Orders</a>
+        <a href="#!/seller-dashboard" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard', true)}"><i class="fa-solid fa-chart-line"></i>
+          Dashboard</a>
+        <a href="#!/seller-dashboard/products" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/products') && !isActiveRoute('/seller-dashboard/products/add')}"><i
+            class="fa-solid fa-shirt"></i> My Products</a>
+        <a href="#!/seller-dashboard/products/add" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/products/add')}"><i class="fa-solid fa-circle-plus"></i>
+          Add Product</a>
+        <a href="#!/seller-dashboard/orders" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/orders')}"><i class="fa-solid fa-truck-fast"></i> Manage
+          Orders</a>
 
         <div class="portal-nav-group">Finance &amp; Growth</div>
-        <a href="#!/seller-dashboard/earnings" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/earnings')}"><i class="fa-solid fa-indian-rupee-sign"></i> Earnings</a>
-        <a href="#!/seller-dashboard/transactions" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/transactions')}"><i class="fa-solid fa-receipt"></i> Transactions</a>
-        <a href="#!/seller-dashboard/promotions" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/promotions')}"><i class="fa-solid fa-bullhorn"></i> Promotions</a>
-        <a href="#!/seller-dashboard/reviews" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/reviews')}"><i class="fa-regular fa-comments"></i> Customer Reviews</a>
+        <a href="#!/seller-dashboard/earnings" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/earnings')}"><i class="fa-solid fa-indian-rupee-sign"></i>
+          Earnings</a>
+        <a href="#!/seller-dashboard/transactions" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/transactions')}"><i class="fa-solid fa-receipt"></i>
+          Transactions</a>
+        <a href="#!/seller-dashboard/promotions" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/promotions')}"><i class="fa-solid fa-bullhorn"></i>
+          Promotions</a>
+        <a href="#!/seller-dashboard/reviews" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/reviews')}"><i class="fa-regular fa-comments"></i>
+          Customer Reviews</a>
 
         <div class="portal-nav-group">Shop Settings</div>
-        <a href="#!/seller-dashboard/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/profile')}"><i class="fa-solid fa-store"></i> Shop Profile</a>
-        <a href="#!/seller-dashboard/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/settings')}"><i class="fa-solid fa-sliders"></i> Shop Settings</a>
-        <a href="#!/seller-dashboard/help" class="portal-nav-link" ng-class="{active: isActiveRoute('/seller-dashboard/help')}"><i class="fa-regular fa-circle-question"></i> Seller Help Center</a>
-        <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public Storefront</a>
+        <a href="#!/seller-dashboard/profile" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/profile')}"><i class="fa-solid fa-store"></i> Shop
+          Profile</a>
+        <a href="#!/seller-dashboard/settings" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/settings')}"><i class="fa-solid fa-sliders"></i> Shop
+          Settings</a>
+        <a href="#!/seller-dashboard/help" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/seller-dashboard/help')}"><i class="fa-regular fa-circle-question"></i>
+          Seller Help Center</a>
+        <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public
+          Storefront</a>
       </nav>
     </aside>
 
     <!-- ADMIN SIDEBAR -->
-    <aside class="portal-sidebar portal-sidebar--admin" ng-show="layoutMode() === 'admin'" ng-class="{open: portalSidebarOpen}" aria-label="Admin Portal Navigation">
+    <aside class="portal-sidebar portal-sidebar--admin" ng-show="layoutMode() === 'admin'"
+      ng-class="{open: portalSidebarOpen}" aria-label="Admin Portal Navigation">
       <div class="portal-brand">
         <a href="#!/admin" class="brand-logo">
           <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
@@ -214,28 +266,41 @@
             <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Admin Console</span>
           </span>
         </a>
-        <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)" aria-label="Close admin sidebar">
+        <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)"
+          aria-label="Close admin sidebar">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <nav class="portal-nav">
         <div class="portal-nav-group">Marketplace Control</div>
-        <a href="#!/admin" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin', true)}"><i class="fa-solid fa-chart-pie"></i> Dashboard</a>
-        <a href="#!/admin/sellers" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/sellers')}"><i class="fa-solid fa-shop"></i> Manage Sellers</a>
-        <a href="#!/admin/products" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/products')}"><i class="fa-solid fa-boxes-stacked"></i> Manage Products</a>
-        <a href="#!/admin/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/orders')}"><i class="fa-solid fa-cart-flatbed"></i> Manage Orders</a>
-        <a href="#!/admin/customers" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/customers')}"><i class="fa-solid fa-users"></i> Manage Customers</a>
+        <a href="#!/admin" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin', true)}"><i
+            class="fa-solid fa-chart-pie"></i> Dashboard</a>
+        <a href="#!/admin/sellers" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/sellers')}"><i
+            class="fa-solid fa-shop"></i> Manage Sellers</a>
+        <a href="#!/admin/products" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/products')}"><i
+            class="fa-solid fa-boxes-stacked"></i> Manage Products</a>
+        <a href="#!/admin/orders" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/orders')}"><i
+            class="fa-solid fa-cart-flatbed"></i> Manage Orders</a>
+        <a href="#!/admin/customers" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/customers')}"><i
+            class="fa-solid fa-users"></i> Manage Customers</a>
 
         <div class="portal-nav-group">Commercials &amp; Catalog</div>
-        <a href="#!/admin/commissions" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/commissions')}"><i class="fa-solid fa-percent"></i> Commissions</a>
-        <a href="#!/admin/promotions" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/promotions')}"><i class="fa-solid fa-star"></i> Featured Listings</a>
-        <a href="#!/admin/categories" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/categories')}"><i class="fa-solid fa-tags"></i> Categories</a>
-        <a href="#!/admin/coupons" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/coupons')}"><i class="fa-solid fa-ticket"></i> Coupons</a>
-        <a href="#!/admin/reports" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/reports')}"><i class="fa-solid fa-file-chart-column"></i> Reports &amp; Analytics</a>
+        <a href="#!/admin/commissions" class="portal-nav-link"
+          ng-class="{active: isActiveRoute('/admin/commissions')}"><i class="fa-solid fa-percent"></i> Commissions</a>
+        <a href="#!/admin/promotions" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/promotions')}"><i
+            class="fa-solid fa-star"></i> Featured Listings</a>
+        <a href="#!/admin/categories" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/categories')}"><i
+            class="fa-solid fa-tags"></i> Categories</a>
+        <a href="#!/admin/coupons" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/coupons')}"><i
+            class="fa-solid fa-ticket"></i> Coupons</a>
+        <a href="#!/admin/reports" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/reports')}"><i
+            class="fa-solid fa-file-chart-column"></i> Reports &amp; Analytics</a>
 
         <div class="portal-nav-group">System</div>
-        <a href="#!/admin/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/settings')}"><i class="fa-solid fa-gear"></i> Platform Settings</a>
-        <a href="#!/admin/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/profile')}"><i class="fa-solid fa-user-shield"></i> Admin Profile</a>
+        <a href="#!/admin/settings" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/settings')}"><i
+            class="fa-solid fa-gear"></i> Platform Settings</a>
+        <a href="#!/admin/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/profile')}"><i
+            class="fa-solid fa-user-shield"></i> Admin Profile</a>
         <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public Website</a>
       </nav>
     </aside>
@@ -245,18 +310,23 @@
       <!-- Portal Topbar -->
       <header class="portal-topbar" ng-show="layoutMode() !== 'public'">
         <div class="flex items-center gap-3">
-          <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="togglePortalSidebar(true)" aria-label="Open portal sidebar">
+          <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="togglePortalSidebar(true)"
+            aria-label="Open portal sidebar">
             <i class="fa-solid fa-bars"></i>
           </button>
           <span class="fw-600" ng-if="layoutMode() === 'customer'">Customer Portal</span>
-          <span class="fw-600" ng-if="layoutMode() === 'seller'">Seller Portal &middot; {{currentUser().shopName || currentUser().name}}</span>
+          <span class="fw-600" ng-if="layoutMode() === 'seller'">Seller Portal &middot; {{currentUser().shopName ||
+            currentUser().name}}</span>
           <span class="fw-600" ng-if="layoutMode() === 'admin'">Platform Administration</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <a href="#!/shop" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'customer'">Continue Shopping</a>
-          <a href="#!/cart" class="btn btn-secondary btn-sm" ng-if="layoutMode() === 'customer'"><i class="fa-solid fa-bag-shopping"></i> Cart ({{cartCount()}})</a>
-          <a href="#!/seller/{{currentUser().sellerId}}" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'seller'">View Public Store</a>
-          <a href="#!/seller-dashboard/products/add" class="btn btn-primary btn-sm" ng-if="layoutMode() === 'seller'">+ Add Product</a>
+          <a href="#!/cart" class="btn btn-secondary btn-sm" ng-if="layoutMode() === 'customer'"><i
+              class="fa-solid fa-bag-shopping"></i> Cart ({{cartCount()}})</a>
+          <a href="#!/seller/{{currentUser().sellerId}}" class="btn btn-outline btn-sm"
+            ng-if="layoutMode() === 'seller'">View Public Store</a>
+          <a href="#!/seller-dashboard/products/add" class="btn btn-primary btn-sm" ng-if="layoutMode() === 'seller'">+
+            Add Product</a>
           <a href="#!/" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'admin'">Storefront</a>
           <button type="button" class="btn btn-secondary btn-sm" ng-click="logout()">Sign Out</button>
         </div>
@@ -276,17 +346,23 @@
             <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
             <div class="brand-wordmark">
               <span class="brand-name" style="color:var(--color-warm-white);">PatolaHaat</span>
-              <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Connecting Tradition with the World</span>
+              <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Connecting Tradition with the
+                World</span>
             </div>
           </div>
           <p style="font-size:0.875rem;max-width:340px;">
-            A curated multi-vendor marketplace prototype uniting independent Patola weavers, textile houses, and collectors around the globe.
+            A curated multi-vendor marketplace prototype uniting independent Patola weavers, textile houses, and
+            collectors around the globe.
           </p>
           <div class="flex gap-3 mt-4">
-            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Pinterest"><i class="fa-brands fa-pinterest-p"></i></a>
-            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Instagram"><i
+                class="fa-brands fa-instagram"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Facebook"><i
+                class="fa-brands fa-facebook-f"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Pinterest"><i
+                class="fa-brands fa-pinterest-p"></i></a>
+            <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="YouTube"><i
+                class="fa-brands fa-youtube"></i></a>
           </div>
         </div>
 
@@ -348,18 +424,22 @@
   </div>
 
   <!-- Global Confirmation Modal -->
-  <div class="modal-backdrop" ng-if="modalState.open" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+  <div class="modal-backdrop" ng-if="modalState.open" role="dialog" aria-modal="true"
+    aria-labelledby="confirm-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <h3 id="confirm-modal-title" style="margin:0;">{{modalState.title}}</h3>
-        <button type="button" class="btn btn-icon btn-secondary" ng-click="confirmModal(false)" aria-label="Close modal">
+        <button type="button" class="btn btn-icon btn-secondary" ng-click="confirmModal(false)"
+          aria-label="Close modal">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       <p class="text-muted">{{modalState.message}}</p>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" ng-click="confirmModal(false)">{{modalState.cancelText}}</button>
-        <button type="button" class="btn" ng-class="modalState.danger ? 'btn-danger' : 'btn-primary'" ng-click="confirmModal(true)">{{modalState.confirmText}}</button>
+        <button type="button" class="btn btn-secondary"
+          ng-click="confirmModal(false)">{{modalState.cancelText}}</button>
+        <button type="button" class="btn" ng-class="modalState.danger ? 'btn-danger' : 'btn-primary'"
+          ng-click="confirmModal(true)">{{modalState.confirmText}}</button>
       </div>
     </div>
   </div>
@@ -407,4 +487,5 @@
   <script src="js/controllers/sellerControllers.js"></script>
   <script src="js/controllers/adminControllers.js"></script>
 </body>
+
 </html>
