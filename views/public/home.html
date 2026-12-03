@@ -1,48 +1,75 @@
-<!-- Section 3: Hero Section -->
-<section class="hero-section">
-  <div class="container hero-grid">
-    <div>
-      <span class="hero-eyebrow"><i class="fa-solid fa-sparkles"></i> Curated Multi-Vendor Patola Marketplace</span>
-      <h1 class="hero-title">The Art of Patola, Delivered to Your Door.</h1>
+<!-- Section 3: Interactive 3D WebGL Silk Hero Stage -->
+<section class="hero-3d-section">
+  <div class="hero-3d-canvas-wrap" patola-hero-3d active-motif="activeMotif" wireframe-mode="wireframeMode" data-cursor="3D Drag"></div>
+  <div class="hero-3d-vignette"></div>
+
+  <div class="container hero-3d-content">
+    <div class="hero-3d-copy">
+      <span class="hero-eyebrow"><i class="fa-solid fa-cube"></i> Interactive 3D Silk Atelier &middot; Multi-Vendor Marketplace</span>
+      <h1 class="hero-3d-title">
+        The Art of <span class="accent-italic">Patola</span>, Delivered to Your Door.
+      </h1>
       <p class="hero-subtitle">
         Explore handcrafted traditions, discover independent sellers and find the perfect Patola for every occasion.
       </p>
       <div class="hero-cta-group">
-        <a href="#!/shop" class="btn btn-gold btn-lg">Explore Collection <i class="fa-solid fa-arrow-right"></i></a>
-        <a href="#!/become-a-seller" class="btn btn-outline-light btn-lg">Become a Seller</a>
+        <a href="#!/shop" class="btn btn-gold btn-lg" magnetic-btn>Explore Collection <i class="fa-solid fa-arrow-right"></i></a>
+        <a href="#!/become-a-seller" class="btn btn-outline-light btn-lg" magnetic-btn>Become a Seller</a>
       </div>
     </div>
-    <div class="hero-visual">
-      <img src="assets/images/hero-patola.svg" alt="Handcrafted Patola Double Ikat Silk Saree Illustration" img-fallback>
+
+    <div class="hero-3d-controls">
+      <div class="flex items-center justify-between gap-2">
+        <span style="font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--color-antique-gold-light);font-weight:600;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Live 3D Weave Simulator
+        </span>
+        <span class="badge badge-gold" style="font-size:10px;">WebGL</span>
+      </div>
+      <div class="motif-pill-row">
+        <button type="button" class="motif-pill" ng-repeat="m in heroMotifs" ng-class="{active: activeMotif === m.key}" ng-click="setHeroMotif(m.key)">
+          {{m.label}}
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2" style="border-top:1px solid rgba(246,240,230,0.14);font-size:12px;">
+        <span style="color:rgba(246,240,230,0.78);"><i class="fa-solid fa-hand-pointer"></i> Drag canvas to rotate silk</span>
+        <button type="button" class="motif-pill" ng-class="{active: wireframeMode}" ng-click="toggleWireframe()">
+          <i class="fa-solid fa-border-all"></i> Mesh
+        </button>
+      </div>
     </div>
+  </div>
+
+  <div class="hero-scroll-cue">
+    <span>Scroll to Unweave</span>
+    <div class="hero-scroll-line"></div>
   </div>
 </section>
 
 <!-- Section 4: Trust Highlights -->
-<section class="trust-strip">
+<section class="trust-strip" reveal-group>
   <div class="container trust-grid">
-    <div class="trust-item">
+    <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-store"></i></div>
       <div>
         <div class="fw-600" style="font-size:0.95rem;">Multiple Independent Sellers</div>
         <div class="text-muted" style="font-size:0.8rem;">10+ Gujarat ateliers in one catalog</div>
       </div>
     </div>
-    <div class="trust-item">
+    <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-file-lines"></i></div>
       <div>
         <div class="fw-600" style="font-size:0.95rem;">Transparent Product Details</div>
         <div class="text-muted" style="font-size:0.8rem;">Clear fabric, weave &amp; dimensions</div>
       </div>
     </div>
-    <div class="trust-item">
+    <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-shield-halved"></i></div>
       <div>
         <div class="fw-600" style="font-size:0.95rem;">Structured Shopping UI</div>
         <div class="text-muted" style="font-size:0.8rem;">Interactive prototype checkout flow</div>
       </div>
     </div>
-    <div class="trust-item">
+    <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-swatchbook"></i></div>
       <div>
         <div class="fw-600" style="font-size:0.95rem;">Traditional Craftsmanship</div>
@@ -53,25 +80,25 @@
 </section>
 
 <!-- Section 5: Shop by Categories -->
-<section class="section">
+<section class="section" reveal-group>
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <div>
         <span class="section-eyebrow">Curated Collections</span>
         <h2 class="section-title">Shop by Categories</h2>
         <p class="section-subtitle">Browse Patan Double Ikat heirlooms, Rajkot Single Ikat drapes, silk dupattas, and ceremonial textiles.</p>
       </div>
-      <a href="#!/categories" class="btn btn-outline">View All Categories</a>
+      <a href="#!/categories" class="btn btn-outline" magnetic-btn>View All Categories</a>
     </div>
 
     <div class="grid grid-4">
-      <a href="#!/category/{{cat.slug}}" class="category-card" ng-repeat="cat in categories track by cat.id">
+      <a href="#!/category/{{cat.slug}}" class="category-card" tilt-3d data-cursor="Explore" data-reveal ng-repeat="cat in categories track by cat.id">
         <div class="category-card-img">
           <img ng-src="{{cat.image}}" alt="{{cat.name}}" img-fallback loading="lazy">
         </div>
         <div class="category-card-body">
           <div class="flex items-center justify-between mb-2">
-            <h3 style="font-size:1.1rem;margin:0;">{{cat.name}}</h3>
+            <h3 style="font-size:1.15rem;margin:0;">{{cat.name}}</h3>
             <span class="badge badge-wine">{{categoryProductCount(cat.slug)}}</span>
           </div>
           <p class="text-muted" style="font-size:0.82rem;margin:0;">{{cat.description}}</p>
@@ -82,37 +109,79 @@
 </section>
 
 <!-- Section 6: Featured Products -->
-<section class="section bg-ivory">
+<section class="section bg-ivory" reveal-group>
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <div>
         <span class="section-eyebrow">Editor's Selection</span>
         <h2 class="section-title">Featured Patola Creations</h2>
         <p class="section-subtitle">Discover sought-after silk sarees, dupattas, and collector weaves from independent sellers.</p>
       </div>
-      <a href="#!/shop" class="btn btn-primary">Explore Full Shop <i class="fa-solid fa-arrow-right"></i></a>
+      <a href="#!/shop" class="btn btn-primary" magnetic-btn>Explore Full Shop <i class="fa-solid fa-arrow-right"></i></a>
     </div>
 
     <div class="grid grid-4">
-      <product-card ng-repeat="prod in featuredProducts track by prod.id" product="prod"></product-card>
+      <product-card data-reveal ng-repeat="prod in featuredProducts track by prod.id" product="prod"></product-card>
+    </div>
+  </div>
+</section>
+
+<!-- Section 8 (Elevated): Interactive Warp & Weft Odyssey -->
+<section class="odyssey-section">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:36px;">
+      <div>
+        <span class="section-eyebrow">Craftsmanship Story</span>
+        <h2 class="section-title" style="color:var(--color-warm-white);">The Warp &amp; Weft Odyssey</h2>
+        <p class="section-subtitle" style="color:rgba(246,240,230,0.78);">
+          Step through the four stages of Double-Ikat geometry—hover or select each chapter to watch the digital loom interlace threads in real time.
+        </p>
+      </div>
+      <a href="#!/shop?category=double-ikat" class="btn btn-gold" magnetic-btn>Browse Double Ikat</a>
+    </div>
+
+    <div class="odyssey-grid">
+      <div class="odyssey-sticky-visual">
+        <div class="flex items-center justify-between mb-3">
+          <span class="badge badge-gold">Chapter {{odysseyChapters[odysseyChapter].step}}</span>
+          <span style="font-size:12px;color:rgba(246,240,230,0.72);">{{odysseyChapters[odysseyChapter].title}}</span>
+        </div>
+        <canvas class="odyssey-canvas" odyssey-loom-canvas active-chapter="odysseyChapter"></canvas>
+        <div class="flex justify-between gap-2 mt-4 flex-wrap">
+          <button type="button" class="motif-pill" ng-repeat="ch in odysseyChapters" ng-class="{active: odysseyChapter === $index}" ng-click="setOdysseyChapter($index)">
+            {{ch.step}} &middot; {{ch.title.split(' ')[0]}}
+          </button>
+        </div>
+      </div>
+
+      <div class="odyssey-chapters">
+        <article class="odyssey-chapter" ng-repeat="ch in odysseyChapters" ng-class="{active: odysseyChapter === $index}" ng-mouseenter="setOdysseyChapter($index)" ng-click="setOdysseyChapter($index)" style="cursor:pointer;">
+          <div class="flex items-center justify-between mb-2">
+            <span class="badge badge-gold">Stage {{ch.step}}</span>
+            <i class="fa-solid fa-diamond text-gold" ng-if="odysseyChapter === $index"></i>
+          </div>
+          <h3 style="color:var(--color-warm-white);font-size:1.45rem;">{{ch.title}}</h3>
+          <p style="color:rgba(246,240,230,0.82);margin:0;">{{ch.summary}}</p>
+        </article>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- Section 7: Featured Sellers -->
-<section class="section">
+<section class="section" reveal-group>
   <div class="container">
-    <div class="section-head">
+    <div class="section-head" data-reveal>
       <div>
         <span class="section-eyebrow">Independent Textile Houses</span>
         <h2 class="section-title">Featured Sellers</h2>
         <p class="section-subtitle">Verified demo storefronts from Patan, Rajkot, Ahmedabad, Surat, Vadodara, and Jamnagar.</p>
       </div>
-      <a href="#!/sellers" class="btn btn-outline">Explore All Sellers</a>
+      <a href="#!/sellers" class="btn btn-outline" magnetic-btn>Explore All Sellers</a>
     </div>
 
     <div class="grid grid-3">
-      <article class="seller-card" ng-repeat="s in featuredSellers track by s.id">
+      <article class="seller-card" tilt-3d data-cursor="Atelier" data-reveal ng-repeat="s in featuredSellers track by s.id">
         <div class="seller-card-banner">
           <img ng-src="{{s.bannerImage}}" alt="{{s.shopName}}" img-fallback loading="lazy">
         </div>
@@ -121,7 +190,7 @@
             <span class="badge badge-gold"><i class="fa-solid fa-circle-check"></i> Verified Demo</span>
             <span style="font-size:0.8rem;"><i class="fa-solid fa-star text-gold"></i> {{s.rating | number:1}} ({{s.reviewCount}})</span>
           </div>
-          <h3 style="font-size:1.25rem;margin-bottom:4px;">{{s.shopName}}</h3>
+          <h3 style="font-size:1.3rem;margin-bottom:4px;">{{s.shopName}}</h3>
           <p class="text-wine fw-500" style="font-size:0.85rem;margin-bottom:8px;"><i class="fa-solid fa-location-dot"></i> {{s.city}}, {{s.state}} &middot; {{s.specialty}}</p>
           <p class="text-muted" style="font-size:0.85rem;margin-bottom:16px;">{{s.description}}</p>
           <a href="#!/seller/{{s.id}}" class="btn btn-secondary btn-sm">Visit Storefront <i class="fa-solid fa-arrow-right"></i></a>
@@ -131,52 +200,29 @@
   </div>
 </section>
 
-<!-- Section 8: Craftsmanship Story -->
-<section class="section bg-alt">
-  <div class="container craft-grid">
-    <div class="craft-media">
-      <img src="assets/images/craft-story.svg" alt="Traditional Patola Warp and Weft Double Ikat Diagram" img-fallback>
-    </div>
-    <div>
-      <span class="section-eyebrow">Heritage Technique</span>
-      <h2 class="section-title">Precision of Resist-Dyed Warp &amp; Weft</h2>
-      <p class="text-muted">
-        Patola weaving is renowned for geometric discipline and enduring colour vibrancy. Before a single shuttle passes across the loom, threads are meticulously bound and dyed in sequence so that the motif emerges cleanly as the fabric takes form.
-      </p>
-      <p class="text-muted">
-        PatolaHaat organizes this rich ecosystem into a transparent digital marketplace—giving collectors clear information on weaving method (Double Ikat vs. Single Ikat), silk grade, measurements, and seller origin.
-      </p>
-      <div class="flex gap-3 flex-wrap mt-6">
-        <a href="#!/about" class="btn btn-primary">Read Our Story</a>
-        <a href="#!/shop?category=double-ikat" class="btn btn-outline">Browse Double Ikat</a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- Section 9: How It Works -->
-<section class="section">
+<section class="section bg-alt" reveal-group>
   <div class="container">
-    <div class="text-center mb-8">
+    <div class="text-center mb-8" data-reveal>
       <span class="section-eyebrow">Marketplace Process</span>
       <h2 class="section-title">How PatolaHaat Works</h2>
       <p class="section-subtitle" style="margin:0 auto;">Designed to replace fragmented chat-based selling with a structured multi-vendor experience.</p>
     </div>
 
     <div class="grid grid-3">
-      <div class="card card-padded">
+      <div class="card card-padded" tilt-3d data-reveal>
         <span class="badge badge-wine mb-4">Step 01 &middot; Discover</span>
-        <h3 style="font-size:1.25rem;">Compare Across Sellers</h3>
+        <h3 style="font-size:1.3rem;">Compare Across Sellers</h3>
         <p class="text-muted" style="margin:0;">Filter by Patan or Rajkot origin, fabric grade, ikat pattern, and price range across independent seller catalogs.</p>
       </div>
-      <div class="card card-padded">
+      <div class="card card-padded" tilt-3d data-reveal>
         <span class="badge badge-gold mb-4">Step 02 &middot; Order</span>
-        <h3 style="font-size:1.25rem;">Transparent Checkout Demo</h3>
+        <h3 style="font-size:1.3rem;">Transparent Checkout Demo</h3>
         <p class="text-muted" style="margin:0;">Save favourites to your wishlist, apply festive promo codes, and complete a simulated checkout with live order tracking.</p>
       </div>
-      <div class="card card-padded">
+      <div class="card card-padded" tilt-3d data-reveal>
         <span class="badge badge-success mb-4">Step 03 &middot; Empower</span>
-        <h3 style="font-size:1.25rem;">Dedicated Seller Studio</h3>
+        <h3 style="font-size:1.3rem;">Dedicated Seller Studio</h3>
         <p class="text-muted" style="margin:0;">Sellers manage inventory, upload local previews, fulfil orders, and monitor commission-adjusted earnings in one portal.</p>
       </div>
     </div>
@@ -184,34 +230,34 @@
 </section>
 
 <!-- Section 10: Become a Seller CTA -->
-<section class="section-sm">
+<section class="section-sm" reveal-group>
   <div class="container">
-    <div class="seller-cta-box">
+    <div class="seller-cta-box" data-reveal>
       <div style="max-width:620px;">
         <span class="section-eyebrow" style="color:var(--color-antique-gold-light);">For Textile Houses &amp; Weavers</span>
-        <h2 style="color:var(--color-warm-white);font-size:2rem;">Bring Your Patola Atelier Online with PatolaHaat</h2>
+        <h2 style="color:var(--color-warm-white);font-size:2.1rem;">Bring Your Patola Atelier Online with PatolaHaat</h2>
         <p style="color:rgba(246,240,230,0.88);margin:0;">
           Move beyond scattered messaging threads. Launch a branded store profile, publish detailed weave specifications, and reach buyers worldwide with a transparent 5% demo platform fee.
         </p>
       </div>
       <div class="flex gap-3 flex-wrap">
-        <a href="#!/seller-register" class="btn btn-gold btn-lg">Register as a Seller</a>
-        <a href="#!/become-a-seller" class="btn btn-outline-light btn-lg">Learn More</a>
+        <a href="#!/seller-register" class="btn btn-gold btn-lg" magnetic-btn>Register as a Seller</a>
+        <a href="#!/become-a-seller" class="btn btn-outline-light btn-lg" magnetic-btn>Learn More</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- Section 11: Sample Testimonials -->
-<section class="section">
+<section class="section" reveal-group>
   <div class="container">
-    <div class="text-center mb-8">
+    <div class="text-center mb-8" data-reveal>
       <span class="section-eyebrow">Community Voices (Sample Data)</span>
       <h2 class="section-title">Demo Testimonials</h2>
       <p class="section-subtitle" style="margin:0 auto;">Illustrative sample feedback showcasing the buyer and seller marketplace experience.</p>
     </div>
     <div class="grid grid-3">
-      <div class="card card-padded" ng-repeat="t in testimonials">
+      <div class="card card-padded" tilt-3d data-reveal ng-repeat="t in testimonials">
         <div class="rating-stars mb-3">
           <i class="fa-solid fa-star" ng-repeat="n in [1,2,3,4,5]"></i>
         </div>
@@ -226,9 +272,9 @@
 </section>
 
 <!-- Section 12: Newsletter UI -->
-<section class="section-sm mb-8">
+<section class="section-sm mb-8" reveal-group>
   <div class="container">
-    <div class="newsletter-box">
+    <div class="newsletter-box" data-reveal>
       <span class="section-eyebrow">Stay Informed</span>
       <h2 class="section-title">Join the PatolaHaat Journal</h2>
       <p class="text-muted" style="max-width:520px;margin:0 auto;">
@@ -237,7 +283,7 @@
       <form class="newsletter-form" ng-submit="subscribeNewsletter()">
         <label for="newsletter-email" class="sr-only">Email address</label>
         <input id="newsletter-email" type="email" class="form-control" ng-model="newsletterEmail" placeholder="Enter your email address" required>
-        <button type="submit" class="btn btn-primary">Subscribe</button>
+        <button type="submit" class="btn btn-primary" magnetic-btn>Subscribe</button>
       </form>
       <div class="alert alert-success mt-4" style="max-width:480px;margin:16px auto 0;" ng-if="newsletterSuccess">
         <i class="fa-solid fa-circle-check"></i>

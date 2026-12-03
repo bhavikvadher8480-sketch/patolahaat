@@ -12,6 +12,7 @@ PatolaHaat is a complete, responsive, frontend-only multi-vendor ecommerce marke
 
 - **HTML5 & CSS3** (Custom design system using CSS Variables, CSS Grid, Flexbox, responsive breakpoints)
 - **Vanilla JavaScript & AngularJS 1.8.3** (`ngRoute`, `ngAnimate` via CDN)
+- **3D & Motion:** Three.js (`r128`) interactive WebGL silk drapes & Gujarat craft constellation, GSAP (`3.12.5`) + ScrollTrigger choreography, HTML5 Canvas Warp & Weft visualizer
 - **Typography:** Google Fonts (`Cormorant Garamond` for headings & `Lora` / `Lora Medium` for body and buttons)
 - **Icons:** Font Awesome 6 (CDN)
 - **Visual Assets:** Custom local SVG textile patterns, hero artwork, category visuals, and seller emblems (`assets/images/`)

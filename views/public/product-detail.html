@@ -17,15 +17,38 @@
     </div>
 
     <div class="pdp-grid">
-      <!-- Image Gallery -->
+      <!-- Image Gallery + Interactive 3D Silk Drape Toggle -->
       <div>
-        <div class="pdp-main-img">
-          <img ng-src="{{activeImage}}" alt="{{product.name}}" img-fallback>
-        </div>
-        <div class="pdp-thumbs">
-          <button type="button" class="pdp-thumb" ng-repeat="img in gallery track by $index" ng-class="{active: activeImage === img}" ng-click="selectImage(img)" aria-label="Select image {{$index + 1}}">
-            <img ng-src="{{img}}" alt="{{product.name}} thumbnail {{$index + 1}}" img-fallback>
+        <div class="pdp-mode-tabs" role="tablist" aria-label="Product inspection mode">
+          <button type="button" class="pdp-mode-tab" ng-class="{active: galleryMode === 'photos'}" ng-click="galleryMode = 'photos'">
+            <i class="fa-regular fa-images"></i> Editorial Photos
           </button>
+          <button type="button" class="pdp-mode-tab" ng-class="{active: galleryMode === '3d'}" ng-click="galleryMode = '3d'">
+            <i class="fa-solid fa-cube"></i> 3D Silk Drape
+          </button>
+        </div>
+
+        <div ng-if="galleryMode === 'photos'">
+          <div class="pdp-main-img">
+            <img ng-src="{{activeImage}}" alt="{{product.name}}" img-fallback>
+          </div>
+          <div class="pdp-thumbs">
+            <button type="button" class="pdp-thumb" ng-repeat="img in gallery track by $index" ng-class="{active: activeImage === img}" ng-click="selectImage(img)" aria-label="Select image {{$index + 1}}">
+              <img ng-src="{{img}}" alt="{{product.name}} thumbnail {{$index + 1}}" img-fallback>
+            </button>
+          </div>
+        </div>
+
+        <div ng-if="galleryMode === '3d'">
+          <div class="pdp-3d-stage" patola-product-3d pattern-name="product.pattern" wireframe="pdpWireframe" wind-speed="pdpWindSpeed" data-cursor="3D Drag">
+            <div class="pdp-3d-overlay">
+              <span class="badge badge-gold"><i class="fa-solid fa-hand-pointer"></i> Drag to rotate {{product.pattern}} drape</span>
+              <div class="flex gap-2">
+                <button type="button" class="motif-pill" ng-class="{active: pdpWireframe}" ng-click="pdpWireframe = !pdpWireframe">Mesh</button>
+                <button type="button" class="motif-pill" ng-click="pdpWindSpeed = (pdpWindSpeed === 1.5 ? 2.8 : 1.5)">Breeze</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 

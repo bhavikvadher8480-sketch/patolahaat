@@ -8,6 +8,22 @@
 
 <section class="section">
   <div class="container">
+    <!-- Interactive 3D Gujarat Craft Constellation -->
+    <div class="constellation-wrap">
+      <div class="constellation-canvas-box" patola-constellation-3d active-city="cityFilter" data-cursor="Orbit"></div>
+      <div class="constellation-panel">
+        <span class="badge badge-gold mb-3" style="align-self:flex-start;"><i class="fa-solid fa-globe"></i> 3D Gujarat Loom Constellation</span>
+        <h2 style="color:var(--color-warm-white);font-size:1.65rem;">Explore Craft Clusters</h2>
+        <p style="color:rgba(246,240,230,0.82);font-size:0.9rem;">
+          Drag the 3D ikat globe or select a weaving hub below to spotlight and filter its independent textile ateliers.
+        </p>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <button type="button" class="city-node-pill" ng-class="{active: cityFilter === ''}" ng-click="selectCity('')">All Cities</button>
+          <button type="button" class="city-node-pill" ng-repeat="c in cities" ng-class="{active: cityFilter === c}" ng-click="selectCity(c)">{{c}}</button>
+        </div>
+      </div>
+    </div>
+
     <div class="shop-toolbar mb-6">
       <div class="flex items-center gap-3 flex-wrap" style="flex:1;">
         <input type="search" class="form-control" style="max-width:300px;" ng-model="searchText" placeholder="Search seller name or specialty...">
@@ -20,7 +36,7 @@
     </div>
 
     <div class="grid grid-3">
-      <article class="seller-card" ng-repeat="s in filteredSellers() track by s.id">
+      <article class="seller-card" tilt-3d data-cursor="Atelier" ng-repeat="s in filteredSellers() track by s.id">
         <div class="seller-card-banner">
           <img ng-src="{{s.bannerImage}}" alt="{{s.shopName}}" img-fallback>
         </div>

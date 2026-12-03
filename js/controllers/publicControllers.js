@@ -12,6 +12,50 @@
       $scope.newsletterEmail = '';
       $scope.newsletterSuccess = false;
 
+      // Interactive 3D Hero Controls
+      $scope.activeMotif = 'navratna';
+      $scope.wireframeMode = false;
+      $scope.heroMotifs = [
+        { key: 'navratna', label: 'Navratna' },
+        { key: 'fulvali', label: 'Fulvali' },
+        { key: 'panbhat', label: 'Pan Bhat' },
+        { key: 'rattanchok', label: 'Rattan Chok' }
+      ];
+      $scope.setHeroMotif = function (key) {
+        $scope.activeMotif = key;
+      };
+      $scope.toggleWireframe = function () {
+        $scope.wireframeMode = !$scope.wireframeMode;
+      };
+
+      // Scroll-Triggered & Interactive Warp-Weft Odyssey
+      $scope.odysseyChapter = 0;
+      $scope.odysseyChapters = [
+        {
+          step: '01',
+          title: 'Tensioned Silk Warp',
+          summary: 'Hundreds of pure mulberry silk warp threads are mapped and stretched with mathematical discipline before a single drop of dye touches the yarn.'
+        },
+        {
+          step: '02',
+          title: 'Sequential Resist Binding',
+          summary: 'Sections of warp and weft bundles are hand-tied in precise intervals so each immersion dyes only the intended geometric colour band.'
+        },
+        {
+          step: '03',
+          title: 'Double-Ikat Alignment',
+          summary: 'During weaving, each dyed weft thread interlocks with the dyed warp to form crisp, reversible motifs on both faces of the cloth.'
+        },
+        {
+          step: '04',
+          title: 'Luminous Heirloom Drape',
+          summary: 'Finished with zari borders and hand-knotted tassels, every piece enters PatolaHaat with clear measurements, fabric grade, and seller origin.'
+        }
+      ];
+      $scope.setOdysseyChapter = function (idx) {
+        $scope.odysseyChapter = idx;
+      };
+
       $scope.testimonials = [
         {
           quote: 'Discovering independent Patan and Rajkot weavers in one organized marketplace made comparing patterns and prices effortless.',
@@ -181,6 +225,9 @@
       $scope.seller = SellerService.getById($scope.product.sellerId);
       $scope.gallery = ($scope.product.images && $scope.product.images.length) ? $scope.product.images : [$scope.product.image];
       $scope.activeImage = $scope.gallery[0];
+      $scope.galleryMode = 'photos';
+      $scope.pdpWireframe = false;
+      $scope.pdpWindSpeed = 1.5;
       $scope.qty = 1;
       $scope.reviews = ProductService.getReviewsForProduct($scope.product.id);
       $scope.similarProducts = ProductService.getAll(false).filter(function (p) {
@@ -269,6 +316,10 @@
     $scope.cityFilter = '';
     $scope.searchText = '';
     $scope.cities = ['Patan', 'Rajkot', 'Ahmedabad', 'Surat', 'Vadodara', 'Jamnagar'];
+
+    $scope.selectCity = function (city) {
+      $scope.cityFilter = ($scope.cityFilter === city) ? '' : city;
+    };
 
     $scope.filteredSellers = function () {
       var q = ($scope.searchText || '').trim().toLowerCase();

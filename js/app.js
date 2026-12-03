@@ -32,13 +32,79 @@
   ]);
 
   app.controller('MainCtrl', [
-    '$scope', '$location', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'NotificationService',
-    function ($scope, $location, AuthService, CartService, WishlistService, DataService, NotificationService) {
+    '$scope', '$location', '$timeout', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'NotificationService',
+    function ($scope, $location, $timeout, AuthService, CartService, WishlistService, DataService, NotificationService) {
       $scope.mobileDrawerOpen = false;
       $scope.portalSidebarOpen = false;
       $scope.globalSearch = '';
       $scope.toasts = NotificationService.toasts;
       $scope.modalState = NotificationService.modalState;
+
+      // Session-once cinematic preloader
+      var seenPreloader = false;
+      try { seenPreloader = !!window.sessionStorage.getItem('patolahaat_preloader_seen'); } catch (e) { /* ignore */ }
+      $scope.showPreloader = !seenPreloader;
+      $scope.preloaderClosing = false;
+
+      $scope.skipPreloader = function () {
+        if (!$scope.showPreloader || $scope.preloaderClosing) return;
+        $scope.preloaderClosing = true;
+        try { window.sessionStorage.setItem('patolahaat_preloader_seen', '1'); } catch (e) { /* ignore */ }
+        $timeout(function () {
+          $scope.showPreloader = false;
+        }, 620);
+      };
+
+      if ($scope.showPreloader) {
+        $timeout(function () {
+          $scope.skipPreloader();
+        }, 1250);
+      }
+
+      // Golden thread scroll progress bar
+      var progressEl = document.getElementById('scroll-progress-thread');
+      function updateScrollProgress() {
+        if (!progressEl) return;
+        var docH = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
+        progressEl.style.width = pct.toFixed(2) + '%';
+      }
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+
+      // Ambient luxury cursor (fine pointers only)
+      var dot = document.getElementById('cursor-dot');
+      var ring = document.getElementById('cursor-ring');
+      if (dot && ring && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+        var mx = -100, my = -100, rx = -100, ry = -100;
+        var cursorVisible = false;
+
+        window.addEventListener('pointermove', function (e) {
+          mx = e.clientX;
+          my = e.clientY;
+          if (!cursorVisible) {
+            cursorVisible = true;
+            dot.classList.add('active');
+            ring.classList.add('active');
+          }
+          dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
+
+          var target = e.target && e.target.closest ? e.target.closest('[data-cursor]') : null;
+          if (target) {
+            ring.classList.add('expanded');
+            ring.textContent = target.getAttribute('data-cursor') || '';
+          } else {
+            ring.classList.remove('expanded');
+            ring.textContent = '';
+          }
+        }, { passive: true });
+
+        (function followRing() {
+          rx += (mx - rx) * 0.16;
+          ry += (my - ry) * 0.16;
+          ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
+          window.requestAnimationFrame(followRing);
+        })();
+      }
 
       $scope.dismissToast = function (id) {
         NotificationService.dismiss(id);
@@ -127,6 +193,12 @@
 
       $scope.$on('$routeChangeSuccess', function () {
         $scope.closeAllMenus();
+        $timeout(function () {
+          updateScrollProgress();
+          if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+          }
+        }, 120);
       });
     }
   ]);

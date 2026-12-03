@@ -68,7 +68,7 @@
             product: '='
           },
           template:
-            '<article class="product-card">' +
+            '<article class="product-card" tilt-3d data-cursor="Inspect">' +
               '<div class="product-card-media">' +
                 '<a href="#!/product/{{product.id}}">' +
                   '<img ng-src="{{product.image}}" alt="{{product.name}}" img-fallback loading="lazy">' +
