@@ -36,8 +36,30 @@
       </div>
 
       <div class="filter-section">
-        <label class="filter-heading" for="price-range">Max Price: <strong>{{filters.maxPrice | inr}}</strong></label>
-        <input id="price-range" type="range" min="10000" max="200000" step="5000" ng-model="filters.maxPrice" ng-change="currentPage = 1" style="width:100%;accent-color:var(--color-wine);">
+        <div class="filter-heading">Price Range</div>
+        <div class="price-range-inputs">
+          <label for="price-min-input">Minimum
+            <input id="price-min-input" class="form-control" type="number" min="10000" max="200000" step="5000"
+              ng-model="filters.minPrice" ng-change="currentPage = 1" ng-blur="updatePriceRange('min')">
+          </label>
+          <label for="price-max-input">Maximum
+            <input id="price-max-input" class="form-control" type="number" min="10000" max="200000" step="5000"
+              ng-model="filters.maxPrice" ng-change="currentPage = 1" ng-blur="updatePriceRange('max')">
+          </label>
+        </div>
+        <div class="price-range-slider" role="group" aria-label="Select minimum and maximum price">
+          <div class="price-range-slider__selection"
+            ng-style="{'left': ((filters.minPrice - 10000) / 190000 * 100) + '%', 'width': ((filters.maxPrice - filters.minPrice) / 190000 * 100) + '%'}">
+          </div>
+          <label class="sr-only" for="price-min-range">Minimum price</label>
+          <input id="price-min-range" class="price-range-slider__thumb price-range-slider__thumb--min"
+            type="range" min="10000" max="200000" step="5000"
+            ng-model="filters.minPrice" ng-change="updatePriceRange('min')">
+          <label class="sr-only" for="price-max-range">Maximum price</label>
+          <input id="price-max-range" class="price-range-slider__thumb price-range-slider__thumb--max"
+            type="range" min="10000" max="200000" step="5000"
+            ng-model="filters.maxPrice" ng-change="updatePriceRange('max')">
+        </div>
         <div class="flex justify-between text-muted" style="font-size:0.75rem;">
           <span>₹10,000</span><span>₹2,00,000</span>
         </div>
@@ -120,7 +142,7 @@
       <div class="empty-state" ng-if="filteredProducts().length === 0">
         <div class="empty-state-icon"><i class="fa-solid fa-magnifying-glass"></i></div>
         <h3>No Patola items match these filters</h3>
-        <p class="text-muted">Try adjusting your price slider, motif selection, or search keyword.</p>
+        <p class="text-muted">Try adjusting your price range, motif selection, or search keyword.</p>
         <button type="button" class="btn btn-primary" ng-click="clearFilters()">Reset All Filters</button>
       </div>
 

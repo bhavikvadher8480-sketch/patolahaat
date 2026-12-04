@@ -34,9 +34,9 @@
   --color-info-bg: #EFF6FF;
 
   /* Typography */
-  --font-heading: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-body: 'Lora', Georgia, 'Times New Roman', serif;
-  --font-button: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-body: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-button: 'Source Serif 4', Georgia, 'Times New Roman', serif;
 
   /* Type Scale */
   --text-xs: 0.75rem;      /* 12px */

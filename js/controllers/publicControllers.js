@@ -145,8 +145,32 @@
         sellers: searchParams.seller ? [searchParams.seller] : [],
         fabrics: [],
         patterns: [],
+        minPrice: 10000,
         maxPrice: 200000,
         minRating: 0
+      };
+
+      $scope.updatePriceRange = function (side) {
+        var minValue = $scope.filters.minPrice;
+        var maxValue = $scope.filters.maxPrice;
+        var minPrice = minValue === null || minValue === undefined || minValue === ''
+          ? 10000
+          : Number(minValue);
+        var maxPrice = maxValue === null || maxValue === undefined || maxValue === ''
+          ? 200000
+          : Number(maxValue);
+
+        if (!isFinite(minPrice)) minPrice = 10000;
+        if (!isFinite(maxPrice)) maxPrice = 200000;
+        minPrice = Math.max(10000, Math.min(200000, minPrice));
+        maxPrice = Math.max(10000, Math.min(200000, maxPrice));
+
+        if (side === 'min' && minPrice > maxPrice) maxPrice = minPrice;
+        if (side === 'max' && maxPrice < minPrice) minPrice = maxPrice;
+
+        $scope.filters.minPrice = minPrice;
+        $scope.filters.maxPrice = maxPrice;
+        $scope.currentPage = 1;
       };
 
       $scope.toggleArrayFilter = function (arr, val) {
@@ -190,6 +214,7 @@
           sellers: [],
           fabrics: [],
           patterns: [],
+          minPrice: 10000,
           maxPrice: 200000,
           minRating: 0
         };
@@ -204,6 +229,7 @@
 
         var results = $scope.allProducts.filter(function (p) {
           var price = ProductService.effectivePrice(p);
+          if (price < Number(f.minPrice || 10000)) return false;
           if (price > Number(f.maxPrice || 200000)) return false;
           if (f.minRating && Number(p.rating) < Number(f.minRating)) return false;
           if (f.categories.length && f.categories.indexOf(p.categorySlug) === -1) return false;
