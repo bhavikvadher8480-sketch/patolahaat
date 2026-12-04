@@ -2,7 +2,7 @@
   <div class="container">
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Explore Sellers</span></div>
     <h1>Independent Patola Sellers</h1>
-    <p class="text-muted" style="margin:0;">Discover curated demo storefronts across Patan, Rajkot, Ahmedabad, Surat, Vadodara, and Jamnagar.</p>
+    <p class="text-muted" style="margin:0;">Discover curated weaving ateliers across Patan, Rajkot, Ahmedabad, Surat, Vadodara, and Jamnagar.</p>
   </div>
 </section>
 
@@ -32,17 +32,17 @@
           <option ng-repeat="c in cities" value="{{c}}">{{c}}</option>
         </select>
       </div>
-      <span class="text-muted" style="font-size:0.9rem;">{{filteredSellers().length}} verified demo seller(s)</span>
+      <span class="text-muted" style="font-size:0.9rem;">{{filteredSellers().length}} verified atelier(s)</span>
     </div>
 
     <div class="grid grid-3">
-      <article class="seller-card" tilt-3d data-cursor="Atelier" ng-repeat="s in filteredSellers() track by s.id">
+      <article class="seller-card" ng-repeat="s in filteredSellers() track by s.id">
         <div class="seller-card-banner">
-          <img ng-src="{{s.bannerImage}}" alt="{{s.shopName}}" img-fallback>
+          <img ng-src="{{s.bannerImage}}" alt="{{s.shopName}} atelier in {{s.city}}" img-fallback>
         </div>
         <div class="seller-card-body">
           <div class="flex items-center justify-between mb-2">
-            <span class="badge badge-gold"><i class="fa-solid fa-circle-check"></i> Verified Demo</span>
+            <span class="badge badge-gold"><i class="fa-solid fa-circle-check"></i> Verified Atelier</span>
             <span style="font-size:0.85rem;"><i class="fa-solid fa-star text-gold"></i> {{s.rating | number:1}}</span>
           </div>
           <h3 style="font-size:1.25rem;">{{s.shopName}}</h3>

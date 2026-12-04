@@ -60,26 +60,32 @@
         }
       };
     })
-    .directive('productCard', ['SellerService', 'WishlistService', 'CartService', 'NotificationService', '$location',
-      function (SellerService, WishlistService, CartService, NotificationService, $location) {
+    .directive('productCard', ['$rootScope', 'SellerService', 'WishlistService', 'CartService', 'NotificationService', '$location',
+      function ($rootScope, SellerService, WishlistService, CartService, NotificationService, $location) {
         return {
           restrict: 'E',
           scope: {
             product: '='
           },
           template:
-            '<article class="product-card" tilt-3d data-cursor="Inspect">' +
+            '<article class="product-card">' +
               '<div class="product-card-media">' +
                 '<a href="#!/product/{{product.id}}">' +
-                  '<img ng-src="{{product.image}}" alt="{{product.name}}" img-fallback loading="lazy">' +
+                  '<img ng-src="{{product.image}}" alt="{{product.name}} – {{product.weavingType}} from {{product.origin}}" img-fallback loading="lazy">' +
                 '</a>' +
                 '<div class="product-card-badges">' +
                   '<span class="badge badge-gold" ng-if="product.weavingType">{{product.weavingType}}</span>' +
                   '<span class="badge badge-success" ng-if="(product | discountPct) > 0">{{product | discountPct}}% OFF</span>' +
                 '</div>' +
-                '<button type="button" class="product-card-wishlist" ng-class="{active: isWished()}" ng-click="toggleWish()" aria-label="Toggle wishlist for {{product.name}}">' +
+                '<button type="button" class="product-card-wishlist" ng-class="{active: isWished()}" ng-click="toggleWish($event)" aria-label="Toggle wishlist for {{product.name}}">' +
                   '<i ng-class="isWished() ? \'fa-solid fa-heart\' : \'fa-regular fa-heart\'"></i>' +
                 '</button>' +
+                '<div class="product-card-overlay">' +
+                  '<button type="button" class="quickview-trigger" ng-click="openQuickView($event)">' +
+                    '<i class="fa-regular fa-eye"></i> Quick View' +
+                  '</button>' +
+                  '<span class="overlay-stock-tag">{{stockLabel()}}</span>' +
+                '</div>' +
               '</div>' +
               '<div class="product-card-body">' +
                 '<div class="product-card-meta">' +
@@ -87,39 +93,61 @@
                   '<span><i class="fa-solid fa-star text-gold"></i> {{product.rating | number:1}}</span>' +
                 '</div>' +
                 '<h3 class="product-card-title"><a href="#!/product/{{product.id}}">{{product.name}}</a></h3>' +
-                '<a class="product-card-seller" href="#!/seller/{{product.sellerId}}">{{sellerName()}}</a>' +
+                '<a class="product-card-seller" href="#!/seller/{{product.sellerId}}">' +
+                  '<i class="fa-solid fa-certificate text-gold" style="font-size:10px;"></i> {{sellerName()}} &middot; {{product.origin}}' +
+                '</a>' +
                 '<div class="product-card-price-row">' +
                   '<span class="price-current">{{effectivePrice() | inr}}</span>' +
                   '<span class="price-original" ng-if="product.discountPrice && product.discountPrice < product.price">{{product.price | inr}}</span>' +
                 '</div>' +
                 '<div class="product-card-actions">' +
-                  '<a href="#!/product/{{product.id}}" class="btn btn-secondary btn-sm" style="flex:1;">View Details</a>' +
-                  '<button type="button" class="btn btn-primary btn-sm" ng-click="quickAdd()" ng-disabled="product.stock <= 0" aria-label="Add {{product.name}} to cart">' +
-                    '<i class="fa-solid fa-bag-shopping"></i>' +
+                  '<button type="button" class="btn btn-primary btn-sm" style="flex:1;" ng-click="quickAdd()" ng-disabled="product.stock <= 0">' +
+                    '<i class="fa-solid fa-bag-shopping"></i> {{product.stock > 0 ? "Add to Cart" : "Sold Out"}}' +
                   '</button>' +
+                  '<a href="#!/product/{{product.id}}" class="btn btn-secondary btn-sm" aria-label="View details for {{product.name}}">Details</a>' +
                 '</div>' +
               '</div>' +
             '</article>',
           link: function (scope) {
             scope.sellerName = function () {
               var s = SellerService.getById(scope.product.sellerId);
-              return s ? s.shopName : 'Verified Seller';
+              return s ? s.shopName : 'Verified Atelier';
             };
             scope.effectivePrice = function () {
               return (scope.product.discountPrice && scope.product.discountPrice > 0)
                 ? scope.product.discountPrice
                 : scope.product.price;
             };
+            scope.stockLabel = function () {
+              var st = Number(scope.product.stock || 0);
+              if (st <= 0) return 'Out of Stock';
+              if (st <= 2) return 'Only ' + st + ' Left';
+              return 'Authentic · In Stock';
+            };
             scope.isWished = function () {
               return WishlistService.contains(scope.product.id);
             };
-            scope.toggleWish = function () {
+            scope.toggleWish = function (event) {
+              if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
               var added = WishlistService.toggle(scope.product.id);
-              NotificationService.success(added ? 'Added to wishlist.' : 'Removed from wishlist.');
+              NotificationService.success(added ? 'Saved to your wishlist.' : 'Removed from wishlist.');
+            };
+            scope.openQuickView = function (event) {
+              if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+              }
+              if ($rootScope.openQuickView) {
+                $rootScope.openQuickView(scope.product);
+              }
             };
             scope.quickAdd = function () {
+              if (scope.product.stock <= 0) return;
               CartService.addItem(scope.product, 1);
-              NotificationService.success('Added "' + scope.product.name + '" to cart.');
+              NotificationService.success('Added "' + scope.product.name + '" to your cart.');
             };
             scope.goDetail = function () {
               $location.path('/product/' + scope.product.id);

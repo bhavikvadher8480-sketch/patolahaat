@@ -142,8 +142,14 @@
       $scope.couponError = '';
       $scope.availableCoupons = DataService.get('coupons', []).filter(function (c) { return c.active; });
 
-      $scope.items = function () { return CartService.getItems(); };
-      $scope.summary = function () { return CartService.getSummary(); };
+      function refreshCart() {
+        $scope.cartItems = CartService.getItems();
+        $scope.cartSummary = CartService.getSummary();
+      }
+      refreshCart();
+
+      $scope.items = function () { return $scope.cartItems; };
+      $scope.summary = function () { return $scope.cartSummary; };
 
       $scope.sellerName = function (id) {
         var s = SellerService.getById(id);
@@ -152,6 +158,7 @@
 
       $scope.updateQty = function (productId, nextQty) {
         CartService.updateQty(productId, nextQty);
+        refreshCart();
       };
 
       $scope.removeItem = function (item) {
@@ -162,6 +169,7 @@
           danger: true
         }).then(function () {
           CartService.removeItem(item.productId);
+          refreshCart();
           NotificationService.info('Item removed from cart.');
         });
       };
@@ -179,11 +187,13 @@
           return;
         }
         $scope.couponInput = '';
+        refreshCart();
         NotificationService.success('Coupon ' + res.coupon.code + ' applied!');
       };
 
       $scope.removeCoupon = function () {
         CartService.removeCoupon();
+        refreshCart();
         NotificationService.info('Coupon removed.');
       };
     }

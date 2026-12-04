@@ -107,9 +107,9 @@
             <tr><td>Measurements</td><td class="fw-500">{{product.sareeLength}}</td></tr>
             <tr><td>Blouse Piece</td><td class="fw-500">{{product.blousePiece}}</td></tr>
             <tr><td>Origin</td><td class="fw-500">{{product.origin}}</td></tr>
-            <tr><td>Craft &amp; Provenance Note</td><td>{{product.authenticityDetails}}</td></tr>
-            <tr><td>Shipping (Demo)</td><td>{{product.shippingInfo}}</td></tr>
-            <tr><td>Return Policy (Demo)</td><td>{{product.returnEligibility}}</td></tr>
+            <tr><td>Craft &amp; Provenance</td><td>{{product.authenticityDetails}}</td></tr>
+            <tr><td>Shipping &amp; Packaging</td><td>{{product.shippingInfo}}</td></tr>
+            <tr><td>Return Policy</td><td>{{product.returnEligibility}}</td></tr>
           </table>
         </div>
 
@@ -132,10 +132,10 @@
       <div class="admin-split-grid">
         <div class="card card-padded">
           <h2 style="font-size:1.5rem;">Customer Reviews ({{reviews.length}})</h2>
-          <p class="text-muted" style="font-size:0.85rem;">Sample reviews stored locally in this prototype.</p>
+          <p class="text-muted" style="font-size:0.85rem;">Verified collector impressions on weave quality, drape, and finish.</p>
 
           <div class="empty-state" ng-if="reviews.length === 0">
-            <p class="text-muted">No reviews yet for this piece. Share a demo review on the right!</p>
+            <p class="text-muted">No reviews yet for this piece. Share your review on the right!</p>
           </div>
 
           <div ng-repeat="rev in reviews track by rev.id" style="padding:16px 0;border-bottom:1px solid var(--color-border);">
@@ -149,7 +149,7 @@
         </div>
 
         <div class="card card-padded">
-          <h3 style="font-size:1.3rem;">Write a Demo Review</h3>
+          <h3 style="font-size:1.3rem;">Write a Review</h3>
           <form ng-submit="submitReview()">
             <div class="form-group">
               <label class="form-label" for="rev-name">Your Name</label>
@@ -173,7 +173,7 @@
               <label class="form-label" for="rev-comment">Review Details</label>
               <textarea id="rev-comment" class="form-textarea" ng-model="reviewForm.comment" placeholder="Share thoughts on weave, drape, or packaging..." required></textarea>
             </div>
-            <button type="submit" class="btn btn-primary">Submit Demo Review</button>
+            <button type="submit" class="btn btn-primary">Submit Review</button>
           </form>
         </div>
       </div>

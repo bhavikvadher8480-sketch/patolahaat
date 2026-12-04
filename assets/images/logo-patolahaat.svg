@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="PatolaHaat Emblem">
-  <rect width="64" height="64" rx="14" fill="#651C32"/>
-  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#C69B43" stroke-width="1.5"/>
+  <rect width="64" height="64" rx="14" fill="#581C32"/>
+  <rect x="4" y="4" width="56" height="56" rx="11" fill="none" stroke="#C6A15B" stroke-width="1.5"/>
   <g transform="translate(32,32)">
-    <polygon points="0,-20 20,0 0,20 -20,0" fill="none" stroke="#C69B43" stroke-width="2"/>
-    <polygon points="0,-13 13,0 0,13 -13,0" fill="#A83232" stroke="#F6F0E6" stroke-width="1.2"/>
-    <polygon points="0,-6 6,0 0,6 -6,0" fill="#C69B43"/>
-    <circle cx="0" cy="-16.5" r="1.5" fill="#F6F0E6"/>
-    <circle cx="16.5" cy="0" r="1.5" fill="#F6F0E6"/>
-    <circle cx="0" cy="16.5" r="1.5" fill="#F6F0E6"/>
-    <circle cx="-16.5" cy="0" r="1.5" fill="#F6F0E6"/>
+    <polygon points="0,-20 20,0 0,20 -20,0" fill="none" stroke="#C6A15B" stroke-width="2"/>
+    <polygon points="0,-13 13,0 0,13 -13,0" fill="#8B2635" stroke="#F8F5EF" stroke-width="1.2"/>
+    <polygon points="0,-6 6,0 0,6 -6,0" fill="#C6A15B"/>
+    <circle cx="0" cy="-16.5" r="1.5" fill="#F8F5EF"/>
+    <circle cx="16.5" cy="0" r="1.5" fill="#F8F5EF"/>
+    <circle cx="0" cy="16.5" r="1.5" fill="#F8F5EF"/>
+    <circle cx="-16.5" cy="0" r="1.5" fill="#F8F5EF"/>
   </g>
 </svg>

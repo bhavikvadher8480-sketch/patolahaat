@@ -1,27 +1,28 @@
-<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+<section class="category-hero">
   <div class="container">
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Categories</span></div>
-    <h1>Patola Textile Categories</h1>
-    <p class="text-muted" style="margin:0;">Explore weaving styles, ceremonial sarees, dupattas, and bespoke unstitched yardage.</p>
+    <span class="section-eyebrow">The PatolaHaat Edit</span>
+    <h1>Six Expressions of Patola</h1>
+    <p>Discover the artistry, weave lineage, and heritage colour stories of Gujarat through our six signature collections.</p>
   </div>
 </section>
 
-<section class="section">
+<section class="section category-catalog" reveal-group>
   <div class="container">
-    <div class="grid grid-4">
-      <a href="#!/category/{{cat.slug}}" class="category-card" ng-repeat="cat in categories track by cat.id">
-        <div class="category-card-img">
-          <img ng-src="{{cat.image}}" alt="{{cat.name}}" img-fallback>
-        </div>
-        <div class="category-card-body">
-          <div class="flex items-center justify-between mb-2">
-            <h3 style="font-size:1.15rem;margin:0;">{{cat.name}}</h3>
-            <span class="badge badge-wine">{{countFor(cat.slug)}} items</span>
+    <div class="category-collection-grid">
+      <article class="category-collection-card" data-reveal ng-repeat="cat in categories track by cat.id">
+        <a href="#!/category/{{cat.slug}}" class="category-collection-main">
+          <div class="category-collection-image">
+            <img ng-src="{{cat.image}}" alt="{{cat.name}} authentic Patola saree collection" img-fallback loading="lazy">
+            <span class="category-collection-count">{{countFor(cat.slug)}} pieces</span>
           </div>
-          <p class="text-muted" style="font-size:0.85rem;">{{cat.description}}</p>
-          <span class="text-wine fw-600" style="font-size:0.85rem;">Browse Collection <i class="fa-solid fa-arrow-right"></i></span>
-        </div>
-      </a>
+          <div class="category-collection-content">
+            <h2>{{cat.name}}</h2>
+            <p>{{cat.description}}</p>
+            <span class="btn btn-gold category-collection-action">Explore Collection <i class="fa-solid fa-arrow-right"></i></span>
+          </div>
+        </a>
+      </article>
     </div>
   </div>
 </section>

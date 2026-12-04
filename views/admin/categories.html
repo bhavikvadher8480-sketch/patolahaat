@@ -1,41 +1,19 @@
 <div class="mb-6">
-  <h1>Manage Categories ({{categories.length}})</h1>
-  <p class="text-muted">Add or remove storefront textile categories stored in LocalStorage.</p>
+  <h1>Patola Categories ({{categories.length}})</h1>
+  <p class="text-muted">The storefront uses a fixed set of six categories to keep seller listings and customer filters consistent.</p>
 </div>
 
-<div class="admin-split-grid">
-  <div class="card">
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead><tr><th>Category</th><th>Slug</th><th>Products</th><th>Action</th></tr></thead>
-        <tbody>
-          <tr ng-repeat="cat in categories track by cat.id">
-            <td class="fw-600">{{cat.name}}</td>
-            <td><code>{{cat.slug}}</code></td>
-            <td>{{countFor(cat.slug)}}</td>
-            <td><button type="button" class="btn btn-danger btn-sm" ng-click="deleteCategory(cat)">Delete</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="card card-padded">
-    <h2 style="font-size:1.25rem;">Add Category</h2>
-    <form ng-submit="addCategory()">
-      <div class="form-group">
-        <label class="form-label" for="ac-name">Category Name</label>
-        <input id="ac-name" type="text" class="form-control" ng-model="form.name" placeholder="e.g. Bridal Patola" required>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="ac-slug">URL Slug (Optional)</label>
-        <input id="ac-slug" type="text" class="form-control" ng-model="form.slug" placeholder="bridal-patola">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="ac-desc">Description</label>
-        <textarea id="ac-desc" class="form-textarea" ng-model="form.description"></textarea>
-      </div>
-      <button type="submit" class="btn btn-primary">Add Category</button>
-    </form>
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Category</th><th>Slug</th><th>Approved Products</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="cat in categories track by cat.id">
+          <td class="fw-600">{{cat.name}}</td>
+          <td><code>{{cat.slug}}</code></td>
+          <td>{{countFor(cat.slug)}}</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 </div>

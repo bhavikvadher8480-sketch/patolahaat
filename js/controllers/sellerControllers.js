@@ -102,7 +102,7 @@
         $scope.form = {
           name: '',
           description: '',
-          categorySlug: $scope.categories.length ? $scope.categories[0].slug : 'patan-patola',
+          categorySlug: $scope.categories.length ? $scope.categories[0].slug : 'double-ikat-patola',
           price: '',
           discountPrice: '',
           stock: 3,
@@ -114,7 +114,7 @@
           blousePiece: 'Included (Unstitched)',
           origin: seller ? (seller.city + ', ' + seller.state) : 'Patan, Gujarat',
           authenticityDetails: 'Handloom woven with documented motif lineage and fiber transparency.',
-          images: ['assets/images/products/prod-1.svg'],
+          images: ['assets/images/products/prod-1.webp'],
           videoUrl: '',
           shippingInfo: 'Dispatched within 3-5 business days in protective muslin packaging (demo).',
           returnEligibility: '7-day return eligibility for unused items with intact tags (demo).',
@@ -141,13 +141,17 @@
           return;
         }
         var cat = $scope.categories.filter(function (c) { return c.slug === $scope.form.categorySlug; })[0];
-        $scope.form.categoryName = cat ? cat.name : 'Patola Textile';
+        if (!cat) {
+          NotificationService.error('Please select one of the six Patola product categories.');
+          return;
+        }
+        $scope.form.categoryName = cat.name;
         $scope.form.sellerId = $scope.form.sellerId || sid;
         $scope.form.price = Number($scope.form.price);
         $scope.form.discountPrice = $scope.form.discountPrice ? Number($scope.form.discountPrice) : null;
         $scope.form.stock = Number($scope.form.stock || 0);
         if (!$scope.form.images || !$scope.form.images.length) {
-          $scope.form.images = ['assets/images/products/prod-1.svg'];
+          $scope.form.images = ['assets/images/products/prod-1.webp'];
         }
         $scope.form.image = $scope.form.images[0];
 

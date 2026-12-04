@@ -336,49 +336,12 @@
   ]);
 
   app.controller('AdminCategoriesCtrl', [
-    '$scope', 'DataService', 'ProductService', 'NotificationService',
-    function ($scope, DataService, ProductService, NotificationService) {
-      $scope.form = { name: '', slug: '', description: '' };
-
-      $scope.reload = function () {
-        $scope.categories = DataService.get('categories', []);
-      };
-      $scope.reload();
+    '$scope', 'DataService', 'ProductService',
+    function ($scope, DataService, ProductService) {
+      $scope.categories = DataService.get('categories', []);
 
       $scope.countFor = function (slug) {
         return ProductService.getByCategory(slug).length;
-      };
-
-      $scope.addCategory = function () {
-        if (!$scope.form.name) return;
-        var list = DataService.get('categories', []);
-        var slug = $scope.form.slug ? window.PatolaUtils.slugify($scope.form.slug) : window.PatolaUtils.slugify($scope.form.name);
-        list.push({
-          id: window.PatolaUtils.uid('cat'),
-          name: $scope.form.name,
-          slug: slug,
-          description: $scope.form.description || 'Curated Patola category.',
-          image: 'assets/images/categories/cat-1.svg',
-          featured: true
-        });
-        DataService.set('categories', list);
-        $scope.form = { name: '', slug: '', description: '' };
-        $scope.reload();
-        NotificationService.success('Category added.');
-      };
-
-      $scope.deleteCategory = function (cat) {
-        NotificationService.confirm({
-          title: 'Delete Category',
-          message: 'Delete category "' + cat.name + '"?',
-          confirmText: 'Delete',
-          danger: true
-        }).then(function () {
-          var list = DataService.get('categories', []).filter(function (c) { return c.id !== cat.id; });
-          DataService.set('categories', list);
-          $scope.reload();
-          NotificationService.info('Category deleted.');
-        });
       };
     }
   ]);

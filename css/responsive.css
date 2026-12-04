@@ -5,10 +5,12 @@
 
 .mobile-only { display: none !important; }
 
-@media (max-width: 1199px) {
+@media (max-width: 1239px) {
   .grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .header-search { max-width: 210px; }
-  .main-nav { gap: var(--space-4); }
+  .header-search { max-width: 170px; }
+  .main-nav { gap: var(--space-3); }
+  .main-nav-link { font-size: 0.82rem; }
+  .header-icon-btn span.hide-sm { display: none; }
 }
 
 @media (max-width: 1023px) {
@@ -24,19 +26,27 @@
     display: inline-flex;
   }
 
-  .hero-grid,
+  .hero-editorial-grid,
+  .heritage-grid,
   .craft-grid,
   .pdp-grid,
   .cart-layout,
   .checkout-layout,
-  .admin-split-grid {
-    grid-template-columns: 1fr;
+  .admin-split-grid,
+  .quickview-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .trust-grid {
+  .hero-showcase-frame {
+    max-width: 360px;
+    justify-self: start;
+  }
+
+  .category-collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .trust-grid,
   .footer-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -87,9 +97,15 @@
     padding: var(--space-10) 0;
   }
 
+  .hero-editorial {
+    min-height: auto;
+    padding: var(--space-10) 0;
+  }
+
   .grid-4,
   .grid-3,
-  .grid-2 {
+  .grid-2,
+  .category-collection-grid {
     grid-template-columns: 1fr;
   }
 
@@ -98,7 +114,8 @@
     grid-template-columns: 1fr;
   }
 
-  .product-list-item {
+  .product-list-item,
+  .seller-store-banner-card {
     grid-template-columns: 1fr;
   }
 
@@ -127,7 +144,60 @@
     padding: var(--space-3) var(--space-4);
   }
 
+  .header-inner {
+    gap: var(--space-2);
+    height: 68px;
+  }
+
+  .brand-logo {
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .brand-logo img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .brand-name {
+    font-size: 1.18rem;
+  }
+
+  .brand-tagline {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 2px;
+    flex-shrink: 0;
+  }
+
+  .header-icon-btn {
+    padding: 6px 8px;
+    gap: 4px;
+  }
+
   .header-icon-btn span.hide-sm {
     display: none;
+  }
+
+  .hero-showcase-frame {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .toast-container {
+    right: var(--space-3);
+    left: var(--space-3);
+    bottom: var(--space-3);
+    width: auto;
+    max-width: none;
+  }
+
+  /* Always show Quick View trigger on touch / small screens */
+  .product-card-overlay {
+    opacity: 1;
+    transform: translateY(0);
+    padding: 18px var(--space-3) var(--space-3);
   }
 }

@@ -35,16 +35,26 @@
       }
     ];
 
+    var sessionUser;
+    var sessionSnapshot;
+
     function getRegisteredUsers() {
       return StorageService.get('registeredUsers', []);
     }
 
     function saveSession(user) {
+      sessionUser = user;
+      sessionSnapshot = angular.copy(user);
       StorageService.set('sessionUser', user);
     }
 
     function getSession() {
-      return StorageService.get('sessionUser', null);
+      var storedUser = StorageService.get('sessionUser', null);
+      if (!angular.equals(storedUser, sessionSnapshot)) {
+        sessionUser = storedUser;
+        sessionSnapshot = angular.copy(storedUser);
+      }
+      return sessionUser;
     }
 
     function findAccount(email, password) {
@@ -153,8 +163,8 @@
           pincode: payload.pincode || '384265',
           address: payload.address || '',
           description: payload.description || 'Independent Patola artisan collective.',
-          bannerImage: 'assets/images/sellers/seller-1.svg',
-          logoImage: 'assets/images/sellers/seller-1.svg',
+          bannerImage: 'assets/images/sellers/seller-1.webp',
+          logoImage: 'assets/images/sellers/seller-1.webp',
           rating: 5.0,
           reviewCount: 0,
           status: status,
@@ -193,6 +203,8 @@
         saveSession(s);
       },
       logout: function () {
+        sessionUser = null;
+        sessionSnapshot = null;
         StorageService.remove('sessionUser');
         $location.path('/login');
       },

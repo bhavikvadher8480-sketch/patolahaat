@@ -14,7 +14,7 @@
           var user = AuthService.getCurrentUser();
           if (!user || user.role !== requiredRole) {
             event.preventDefault();
-            NotificationService.warning('Please sign in with a ' + requiredRole + ' demo account to access that portal.', 'Simulated Role Guard');
+            NotificationService.warning('Please sign in with a ' + requiredRole + ' account to access that portal.', 'Account Access');
             $location.path('/login').search({ role: requiredRole, next: $location.path() });
           }
         }
@@ -24,7 +24,7 @@
         if (current && current.$$route && current.$$route.title) {
           document.title = current.$$route.title + ' | PatolaHaat';
         } else {
-          document.title = 'PatolaHaat – Connecting Tradition with the World';
+          document.title = 'PatolaHaat – India\'s Patola Marketplace';
         }
         window.scrollTo(0, 0);
       });
@@ -32,36 +32,61 @@
   ]);
 
   app.controller('MainCtrl', [
-    '$scope', '$location', '$timeout', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'NotificationService',
-    function ($scope, $location, $timeout, AuthService, CartService, WishlistService, DataService, NotificationService) {
+    '$rootScope', '$scope', '$location', '$timeout', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'SellerService', 'ProductService', 'NotificationService',
+    function ($rootScope, $scope, $location, $timeout, AuthService, CartService, WishlistService, DataService, SellerService, ProductService, NotificationService) {
       $scope.mobileDrawerOpen = false;
       $scope.portalSidebarOpen = false;
+      $scope.openDropdown = '';
       $scope.globalSearch = '';
       $scope.toasts = NotificationService.toasts;
       $scope.modalState = NotificationService.modalState;
 
-      // Session-once cinematic preloader
-      var seenPreloader = false;
-      try { seenPreloader = !!window.sessionStorage.getItem('patolahaat_preloader_seen'); } catch (e) { /* ignore */ }
-      $scope.showPreloader = !seenPreloader;
-      $scope.preloaderClosing = false;
-
-      $scope.skipPreloader = function () {
-        if (!$scope.showPreloader || $scope.preloaderClosing) return;
-        $scope.preloaderClosing = true;
-        try { window.sessionStorage.setItem('patolahaat_preloader_seen', '1'); } catch (e) { /* ignore */ }
-        $timeout(function () {
-          $scope.showPreloader = false;
-        }, 620);
+      // Global Quick View Modal State
+      $scope.quickView = {
+        open: false,
+        product: null,
+        seller: null
       };
 
-      if ($scope.showPreloader) {
-        $timeout(function () {
-          $scope.skipPreloader();
-        }, 1250);
-      }
+      $scope.openQuickView = function (product) {
+        if (!product) return;
+        $scope.quickView.product = product;
+        $scope.quickView.seller = SellerService.getById(product.sellerId);
+        $scope.quickView.open = true;
+      };
+      $rootScope.openQuickView = $scope.openQuickView;
 
-      // Golden thread scroll progress bar
+      $scope.closeQuickView = function () {
+        $scope.quickView.open = false;
+      };
+
+      $scope.quickViewEffectivePrice = function (p) {
+        return p ? ProductService.effectivePrice(p) : 0;
+      };
+
+      $scope.quickViewIsWished = function (p) {
+        return p ? WishlistService.contains(p.id) : false;
+      };
+
+      $scope.quickViewToggleWish = function (p) {
+        if (!p) return;
+        var added = WishlistService.toggle(p.id);
+        NotificationService.success(added ? 'Saved to your wishlist.' : 'Removed from wishlist.');
+      };
+
+      $scope.quickViewAddToCart = function (p) {
+        if (!p || p.stock <= 0) return;
+        CartService.addItem(p, 1);
+        NotificationService.success('Added "' + p.name + '" to your cart.');
+      };
+
+      $scope.quickViewGoToProduct = function (p) {
+        if (!p) return;
+        $scope.closeQuickView();
+        $location.path('/product/' + p.id);
+      };
+
+      // Subtle Antique Gold Scroll Progress Thread
       var progressEl = document.getElementById('scroll-progress-thread');
       function updateScrollProgress() {
         if (!progressEl) return;
@@ -71,40 +96,43 @@
       }
       window.addEventListener('scroll', updateScrollProgress, { passive: true });
 
-      // Ambient luxury cursor (fine pointers only)
-      var dot = document.getElementById('cursor-dot');
-      var ring = document.getElementById('cursor-ring');
-      if (dot && ring && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
-        var mx = -100, my = -100, rx = -100, ry = -100;
-        var cursorVisible = false;
-
-        window.addEventListener('pointermove', function (e) {
-          mx = e.clientX;
-          my = e.clientY;
-          if (!cursorVisible) {
-            cursorVisible = true;
-            dot.classList.add('active');
-            ring.classList.add('active');
-          }
-          dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
-
-          var target = e.target && e.target.closest ? e.target.closest('[data-cursor]') : null;
-          if (target) {
-            ring.classList.add('expanded');
-            ring.textContent = target.getAttribute('data-cursor') || '';
-          } else {
-            ring.classList.remove('expanded');
-            ring.textContent = '';
-          }
-        }, { passive: true });
-
-        (function followRing() {
-          rx += (mx - rx) * 0.16;
-          ry += (my - ry) * 0.16;
-          ring.style.transform = 'translate3d(' + rx.toFixed(1) + 'px,' + ry.toFixed(1) + 'px,0)';
-          window.requestAnimationFrame(followRing);
-        })();
+      // Close dropdowns or modals on Escape / outside click
+      function handleKeyDown(e) {
+        if (e.key === 'Escape') {
+          $scope.$applyAsync(function () {
+            $scope.openDropdown = '';
+            $scope.mobileDrawerOpen = false;
+            $scope.quickView.open = false;
+          });
+        }
       }
+      function handleDocClick(e) {
+        if ($scope.openDropdown && e.target && e.target.closest && !e.target.closest('.nav-dropdown-wrap')) {
+          $scope.$applyAsync(function () {
+            $scope.openDropdown = '';
+          });
+        }
+      }
+      window.addEventListener('keydown', handleKeyDown);
+      document.addEventListener('click', handleDocClick);
+      $scope.$on('$destroy', function () {
+        window.removeEventListener('scroll', updateScrollProgress);
+        window.removeEventListener('keydown', handleKeyDown);
+        document.removeEventListener('click', handleDocClick);
+      });
+
+      $scope.toggleDropdown = function (name, event) {
+        if (event) {
+          event.stopPropagation();
+        }
+        $scope.openDropdown = ($scope.openDropdown === name) ? '' : name;
+      };
+
+      $scope.closeDropdowns = function () {
+        $scope.openDropdown = '';
+      };
+
+      $scope.navCategories = DataService.get('categories', []);
 
       $scope.dismissToast = function (id) {
         NotificationService.dismiss(id);
@@ -159,6 +187,8 @@
       $scope.closeAllMenus = function () {
         $scope.mobileDrawerOpen = false;
         $scope.portalSidebarOpen = false;
+        $scope.openDropdown = '';
+        $scope.quickView.open = false;
       };
 
       $scope.submitGlobalSearch = function () {
@@ -171,7 +201,7 @@
         var user = AuthService.quickDemoLogin(role);
         if (user) {
           $scope.closeAllMenus();
-          NotificationService.success('Signed in as Demo ' + role.charAt(0).toUpperCase() + role.slice(1) + ' (' + user.name + ').');
+          NotificationService.success('Signed in as ' + role.charAt(0).toUpperCase() + role.slice(1) + ' (' + user.name + ').');
           $location.path(AuthService.redirectForRole(role)).search({});
         }
       };
@@ -179,7 +209,7 @@
       $scope.logout = function () {
         $scope.closeAllMenus();
         AuthService.logout();
-        NotificationService.info('You have been signed out of the demo session.');
+        NotificationService.info('You have been signed out.');
       };
 
       $scope.goToAccount = function () {
@@ -193,12 +223,10 @@
 
       $scope.$on('$routeChangeSuccess', function () {
         $scope.closeAllMenus();
+        $scope.navCategories = DataService.get('categories', []);
         $timeout(function () {
           updateScrollProgress();
-          if (window.ScrollTrigger) {
-            window.ScrollTrigger.refresh();
-          }
-        }, 120);
+        }, 80);
       });
     }
   ]);

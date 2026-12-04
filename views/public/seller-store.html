@@ -1,13 +1,13 @@
 <section class="section-sm bg-ivory" ng-if="seller" style="border-bottom:1px solid var(--color-border);">
   <div class="container">
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><a href="#!/sellers">Sellers</a><span>/</span><span>{{seller.shopName}}</span></div>
-    <div class="card" style="display:grid;grid-template-columns:280px minmax(0,1fr);">
-      <div style="background:var(--color-deep-maroon);min-height:180px;">
-        <img ng-src="{{seller.bannerImage}}" alt="{{seller.shopName}}" img-fallback style="width:100%;height:100%;object-fit:cover;">
+    <div class="card seller-store-banner-card">
+      <div class="seller-store-banner-media">
+        <img ng-src="{{seller.bannerImage}}" alt="{{seller.shopName}} atelier banner" img-fallback>
       </div>
       <div class="card-padded">
         <div class="flex items-center gap-2 flex-wrap mb-2">
-          <span class="badge badge-gold"><i class="fa-solid fa-circle-check"></i> Verified Demo Seller</span>
+          <span class="badge badge-gold"><i class="fa-solid fa-circle-check"></i> Verified Atelier</span>
           <span class="badge badge-wine">{{seller.specialty}}</span>
         </div>
         <h1 style="font-size:2rem;margin-bottom:6px;">{{seller.shopName}}</h1>

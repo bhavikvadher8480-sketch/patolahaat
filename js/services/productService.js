@@ -36,6 +36,25 @@
       return all.filter(function (p) { return p.featured; }).slice(0, 8);
     }
 
+    function getBestSellers(limit) {
+      var all = getAll(false).slice();
+      all.sort(function (a, b) {
+        return (b.popularity || 0) - (a.popularity || 0);
+      });
+      return all.slice(0, limit || 4);
+    }
+
+    function getNewArrivals(limit, excludeIds) {
+      var exclude = excludeIds || [];
+      var all = getAll(false).filter(function (p) {
+        return exclude.indexOf(p.id) === -1;
+      });
+      all.sort(function (a, b) {
+        return String(b.createdAt).localeCompare(String(a.createdAt));
+      });
+      return all.slice(0, limit || 4);
+    }
+
     function effectivePrice(p) {
       return (p.discountPrice && p.discountPrice > 0) ? p.discountPrice : p.price;
     }
@@ -52,7 +71,7 @@
         prod.createdAt = new Date().toISOString().slice(0, 10);
         prod.status = settings.autoApproveProducts ? 'approved' : 'pending';
         if (!prod.images || !prod.images.length) {
-          prod.images = [prod.image || 'assets/images/products/prod-1.svg'];
+          prod.images = [prod.image || 'assets/images/products/prod-1.webp'];
         }
         prod.image = prod.images[0];
         list.unshift(prod);
@@ -139,6 +158,8 @@
       getBySeller: getBySeller,
       getByCategory: getByCategory,
       getFeatured: getFeatured,
+      getBestSellers: getBestSellers,
+      getNewArrivals: getNewArrivals,
       effectivePrice: effectivePrice,
       saveProduct: saveProduct,
       deleteProduct: deleteProduct,

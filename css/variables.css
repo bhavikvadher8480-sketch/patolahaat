@@ -1,33 +1,35 @@
 /* ==========================================================================
    PatolaHaat Design System - CSS Variables
-   Brand: PatolaHaat ("Connecting Tradition with the World.")
+   Brand: PatolaHaat ("India's Patola Marketplace")
+   Palette: Deep Charcoal (#111827), Royal Burgundy (#581C32),
+            Antique Gold (#C6A15B), Ivory (#F8F5EF), White (#FFFFFF)
    ========================================================================== */
 
 :root {
-  /* Core Brand Colors */
-  --color-wine: #651C32;
-  --color-deep-maroon: #451322;
-  --color-patola-red: #A83232;
-  --color-antique-gold: #C69B43;
-  --color-antique-gold-light: #DFBD72;
-  --color-antique-gold-soft: #F7EFE0;
+  /* Core Indian Heritage Brand Colors */
+  --color-wine: #581C32;               /* Royal Burgundy */
+  --color-deep-maroon: #3D1121;        /* Deep Burgundy Shadow */
+  --color-patola-red: #8B2635;         /* Patola Crimson Accent */
+  --color-antique-gold: #C6A15B;       /* Antique Gold */
+  --color-antique-gold-light: #DEC28A; /* Soft Champagne Gold */
+  --color-antique-gold-soft: #F6EFE0;  /* Warm Gold Tint */
 
   /* Neutrals */
-  --color-ivory: #F6F0E6;
-  --color-warm-white: #FFFCF8;
-  --color-surface-alt: #FAF5EC;
-  --color-charcoal: #292524;
-  --color-muted-grey: #78716C;
-  --color-border: #E8DFD4;
-  --color-border-strong: #D5C8B8;
+  --color-ivory: #F8F5EF;              /* Ivory Canvas */
+  --color-warm-white: #FFFFFF;         /* Pure White */
+  --color-surface-alt: #FBF9F5;        /* Soft Ivory Surface */
+  --color-charcoal: #111827;           /* Deep Charcoal */
+  --color-muted-grey: #525B6B;         /* Refined Slate Grey */
+  --color-border: #E8E0D2;             /* Warm Hairline Border */
+  --color-border-strong: #D5C9B6;      /* Emphasized Border */
 
   /* Semantic Status Colors */
-  --color-success: #26734D;
-  --color-success-bg: #EAF5EF;
+  --color-success: #1F6E4A;
+  --color-success-bg: #ECF6F0;
   --color-danger: #B42318;
   --color-danger-bg: #FDECEC;
-  --color-warning: #B45309;
-  --color-warning-bg: #FEF3C7;
+  --color-warning: #A16207;
+  --color-warning-bg: #FEF6E0;
   --color-info: #1E40AF;
   --color-info-bg: #EFF6FF;
 
@@ -43,9 +45,9 @@
   --text-lg: 1.125rem;     /* 18px */
   --text-xl: 1.25rem;      /* 20px */
   --text-2xl: 1.5rem;      /* 24px */
-  --text-3xl: 1.875rem;    /* 30px */
-  --text-4xl: 2.375rem;    /* 38px */
-  --text-5xl: 3rem;        /* 48px */
+  --text-3xl: 2rem;        /* 32px */
+  --text-4xl: 2.5rem;      /* 40px */
+  --text-5xl: 3.25rem;     /* 52px */
 
   /* Spacing Scale */
   --space-1: 0.25rem;
@@ -57,30 +59,31 @@
   --space-8: 2rem;
   --space-10: 2.5rem;
   --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
+  --space-16: 4.5rem;
+  --space-20: 5.5rem;
 
   /* Radii */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-xl: 18px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-xs: 0 1px 2px rgba(41, 37, 36, 0.05);
-  --shadow-sm: 0 2px 8px rgba(41, 37, 36, 0.06);
-  --shadow-md: 0 8px 24px rgba(69, 19, 34, 0.08);
-  --shadow-lg: 0 16px 40px rgba(69, 19, 34, 0.12);
+  --shadow-xs: 0 1px 2px rgba(17, 24, 39, 0.04);
+  --shadow-sm: 0 4px 12px rgba(17, 24, 39, 0.06);
+  --shadow-md: 0 12px 28px rgba(17, 24, 39, 0.09);
+  --shadow-lg: 0 22px 48px rgba(17, 24, 39, 0.14);
 
   /* Transitions */
-  --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
-  --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-base: 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-slow: 550ms cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Layout */
   --container-max: 1320px;
   --sidebar-width: 268px;
-  --header-height: 76px;
+  --header-height: 78px;
   --z-header: 90;
   --z-drawer: 120;
   --z-modal: 150;

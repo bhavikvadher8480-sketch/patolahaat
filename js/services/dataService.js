@@ -8,24 +8,101 @@
       commissionRate: 5,
       supportEmail: 'support@patolahaat.demo',
       supportPhone: '+91 79 4000 8820',
-      announcementText: 'Discover the timeless beauty of Patola – Explore collections from independent sellers.',
+      announcementText: 'Complimentary Insured Shipping Across India Above ₹15,000 · Direct from Gujarat Master Looms',
       freeShippingThreshold: 15000,
       standardShippingFee: 250,
       autoApproveSellers: false,
       autoApproveProducts: false
     };
 
-    var DEFAULT_FEATURED_IDS = ['prod-1', 'prod-2', 'prod-3', 'prod-4', 'prod-5', 'prod-6'];
+    var DEFAULT_FEATURED_IDS = ['prod-1', 'prod-2', 'prod-3', 'prod-4', 'prod-5', 'prod-6', 'prod-11', 'prod-13'];
 
     function clone(obj) {
       return JSON.parse(JSON.stringify(obj));
     }
 
+    function upgradeImagePath(path) {
+      if (!path || typeof path !== 'string') return path;
+      return path.replace(/^(assets\/images\/(?:categories\/cat|products\/prod|products\/detail|sellers\/seller|craft-|hero-)[^.]*)\.svg$/i, '$1.webp');
+    }
+
+    function syncCategoryCatalog(mock) {
+      var categories = clone(mock.categories || []);
+      var categoryBySlug = {};
+      var legacyCategoryMap = {
+        'patan-patola': 'double-ikat-patola',
+        'double-ikat': 'double-ikat-patola',
+        'rajkot-patola': 'rajkot-single-ikat-patola',
+        'single-ikat': 'rajkot-single-ikat-patola',
+        'silk-sarees': 'traditional-patola-sarees',
+        'traditional-textiles': 'traditional-patola-sarees',
+        'dupattas': 'fancy-patola-sarees',
+        'dress-materials': 'fancy-patola-sarees'
+      };
+      categories.forEach(function (category) {
+        category.image = upgradeImagePath(category.image);
+        categoryBySlug[category.slug] = category;
+      });
+
+      var mockProductsById = {};
+      (mock.products || []).forEach(function (mp) {
+        mockProductsById[mp.id] = mp;
+      });
+
+      var products = StorageService.get('products', clone(mock.products || []));
+      products.forEach(function (product) {
+        product.image = upgradeImagePath(product.image);
+        if (Array.isArray(product.images)) {
+          product.images = product.images.map(upgradeImagePath);
+        }
+
+        // Upgrade legacy seeded items that still carry old categories/descriptions
+        var mockMatch = mockProductsById[product.id];
+        if (mockMatch && (product.categorySlug === 'dress-materials' || product.categorySlug === 'dupattas' || product.categorySlug === 'traditional-textiles')) {
+          product.name = mockMatch.name;
+          product.categorySlug = mockMatch.categorySlug;
+          product.categoryName = mockMatch.categoryName;
+          product.weavingType = mockMatch.weavingType;
+          product.fabric = mockMatch.fabric;
+          product.description = mockMatch.description;
+          product.sareeLength = mockMatch.sareeLength;
+          product.blousePiece = mockMatch.blousePiece;
+        }
+
+        var weave = String(product.weavingType || '').toLowerCase();
+        var categorySlug = categoryBySlug[product.categorySlug] ? product.categorySlug : legacyCategoryMap[product.categorySlug];
+        if (weave.indexOf('semi') !== -1) categorySlug = 'semi-ikat-patola';
+        else if (weave.indexOf('twill') !== -1) categorySlug = 'twill-ikat-sarees';
+        if (!categoryBySlug[categorySlug]) categorySlug = 'fancy-patola-sarees';
+        product.categorySlug = categorySlug;
+        product.categoryName = categoryBySlug[categorySlug].name;
+      });
+
+      var sellers = StorageService.get('sellers', clone(mock.sellers || []));
+      sellers.forEach(function (s) {
+        s.bannerImage = upgradeImagePath(s.bannerImage);
+        s.logoImage = upgradeImagePath(s.logoImage);
+      });
+
+      var cart = StorageService.get('cart', []);
+      cart.forEach(function (item) {
+        item.image = upgradeImagePath(item.image);
+      });
+
+      StorageService.set('categories', categories);
+      StorageService.set('products', products);
+      StorageService.set('sellers', sellers);
+      StorageService.set('cart', cart);
+    }
+
     function seedIfNeeded(force) {
       var seeded = StorageService.get('seeded', false);
-      if (seeded && !force) return;
-
       var mock = window.PATOLA_MOCK || {};
+      if (seeded && !force) {
+        syncCategoryCatalog(mock);
+        return;
+      }
+
       StorageService.set('categories', clone(mock.categories || []));
       StorageService.set('sellers', clone(mock.sellers || []));
       StorageService.set('products', clone(mock.products || []));
@@ -45,6 +122,7 @@
         { id: 'promo-1', sellerId: 'seller-1', title: 'Festive Patan Heritage Showcase', discountLabel: '10% Off Featured', productId: 'prod-1', active: true, views: 420 }
       ]);
       StorageService.set('seeded', true);
+      syncCategoryCatalog(mock);
     }
 
     seedIfNeeded(false);

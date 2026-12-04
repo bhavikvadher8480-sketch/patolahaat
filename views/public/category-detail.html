@@ -1,13 +1,24 @@
-<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+<section class="category-hero" ng-if="category">
   <div class="container">
     <div class="breadcrumbs">
       <a href="#!/">Home</a><span>/</span>
       <a href="#!/categories">Categories</a><span>/</span>
-      <span>{{category.name || 'Not Found'}}</span>
+      <span>{{category.name}}</span>
     </div>
-    <h1 ng-if="category">{{category.name}}</h1>
-    <h1 ng-if="!category">Category Not Found</h1>
-    <p class="text-muted" ng-if="category" style="max-width:680px;margin:0;">{{category.description}}</p>
+    <span class="section-eyebrow">{{products.length}} Curated Pieces</span>
+    <h1>{{category.name}}</h1>
+    <p>{{category.description}}</p>
+  </div>
+</section>
+
+<section class="section-sm bg-ivory" ng-if="!category" style="border-bottom:1px solid var(--color-border);">
+  <div class="container">
+    <div class="breadcrumbs">
+      <a href="#!/">Home</a><span>/</span>
+      <a href="#!/categories">Categories</a><span>/</span>
+      <span>Not Found</span>
+    </div>
+    <h1>Category Not Found</h1>
   </div>
 </section>
 

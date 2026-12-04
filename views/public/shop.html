@@ -29,11 +29,10 @@
       </div>
 
       <div class="filter-section">
-        <div class="filter-heading">Categories</div>
-        <label class="filter-option" ng-repeat="cat in categories track by cat.id">
-          <input type="checkbox" ng-checked="filters.categories.indexOf(cat.slug) !== -1" ng-click="toggleArrayFilter(filters.categories, cat.slug)">
-          <span>{{cat.name}}</span>
-        </label>
+        <label class="filter-heading" for="shop-category-filter">Category</label>
+        <select id="shop-category-filter" class="form-select" ng-model="categoryFilter" ng-options="cat.slug as cat.name for cat in categories" ng-change="setCategoryFilter(categoryFilter)">
+          <option value="">All six categories</option>
+        </select>
       </div>
 
       <div class="filter-section">
@@ -78,6 +77,15 @@
 
     <!-- Main Product Results -->
     <div>
+      <!-- Quick Category Filter Pills -->
+      <div class="shop-category-pills" role="group" aria-label="Quick category filter">
+        <button type="button" class="category-pill-btn" ng-class="{active: !categoryFilter}" ng-click="setCategoryFilter('')">All Collections</button>
+        <button type="button" class="category-pill-btn" ng-repeat="cat in categories track by cat.id"
+          ng-class="{active: categoryFilter === cat.slug}" ng-click="setCategoryFilter(cat.slug)">
+          {{cat.name}}
+        </button>
+      </div>
+
       <div class="shop-toolbar">
         <div class="flex items-center gap-3">
           <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="mobileFilterOpen = true">
@@ -125,24 +133,45 @@
       <div class="flex" style="flex-direction:column;gap:16px;" ng-if="viewMode === 'list' && filteredProducts().length > 0">
         <article class="product-list-item" ng-repeat="prod in paginatedProducts() track by prod.id">
           <a href="#!/product/{{prod.id}}" style="border-radius:10px;overflow:hidden;background:var(--color-ivory);">
-            <img ng-src="{{prod.image}}" alt="{{prod.name}}" img-fallback style="width:100%;height:240px;object-fit:cover;">
+            <img ng-src="{{prod.image}}" alt="{{prod.name}} – {{prod.weavingType}} from {{prod.origin}}" img-fallback style="width:100%;height:250px;object-fit:cover;">
           </a>
           <div class="flex" style="flex-direction:column;justify-content:space-between;">
             <div>
-              <div class="flex items-center justify-between gap-2 mb-2">
-                <span class="badge badge-gold">{{prod.weavingType}} &middot; {{prod.pattern}}</span>
+              <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="badge badge-gold">{{prod.weavingType}} &middot; {{prod.pattern}}</span>
+                  <span class="badge" ng-class="prod.stock > 0 ? 'badge-success' : 'badge-danger'">
+                    {{prod.stock > 0 ? ('In Stock (' + prod.stock + ')') : 'Out of Stock'}}
+                  </span>
+                </div>
                 <span><i class="fa-solid fa-star text-gold"></i> {{prod.rating | number:1}} ({{prod.reviewCount}})</span>
               </div>
               <h3 style="font-size:1.35rem;"><a href="#!/product/{{prod.id}}">{{prod.name}}</a></h3>
-              <p class="text-wine fw-500" style="font-size:0.88rem;">By <a href="#!/seller/{{prod.sellerId}}">{{sellerName(prod.sellerId)}}</a> &middot; {{prod.origin}}</p>
-              <p class="text-muted" style="font-size:0.9rem;">{{prod.description}}</p>
+              <p class="text-wine fw-500" style="font-size:0.88rem;margin-bottom:6px;">
+                By <a href="#!/seller/{{prod.sellerId}}" style="text-decoration:underline;">{{sellerName(prod.sellerId)}}</a> &middot; {{prod.origin}} &middot; {{prod.fabric}}
+              </p>
+              <p class="text-muted" style="font-size:0.9rem;margin-bottom:8px;">{{prod.description}}</p>
+              <p class="text-muted" style="font-size:0.78rem;margin-bottom:10px;">
+                <i class="fa-solid fa-certificate text-gold"></i> {{prod.authenticityDetails}}
+              </p>
             </div>
             <div class="flex items-center justify-between flex-wrap gap-3 pt-3" style="border-top:1px solid var(--color-border);">
               <div>
                 <span class="price-current">{{effectivePrice(prod) | inr}}</span>
                 <span class="price-original" ng-if="prod.discountPrice && prod.discountPrice < prod.price" style="margin-left:8px;">{{prod.price | inr}}</span>
               </div>
-              <a href="#!/product/{{prod.id}}" class="btn btn-primary btn-sm">View Product Details</a>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" class="btn btn-secondary btn-sm" ng-click="openQuickView(prod)">
+                  <i class="fa-regular fa-eye"></i> Quick View
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" ng-click="toggleWish(prod)" aria-label="Toggle wishlist">
+                  <i ng-class="isWished(prod) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart'"></i>
+                </button>
+                <button type="button" class="btn btn-primary btn-sm" ng-click="addToCart(prod)" ng-disabled="prod.stock <= 0">
+                  <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+                </button>
+                <a href="#!/product/{{prod.id}}" class="btn btn-outline btn-sm">Details</a>
+              </div>
             </div>
           </div>
         </article>

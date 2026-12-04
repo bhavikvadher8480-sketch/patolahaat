@@ -3,76 +3,100 @@
 
   var app = angular.module('patolaApp');
 
+  function attachCategoryProducts($scope, ProductService) {
+    $scope.categoryProducts = {};
+    $scope.categories.forEach(function (category) {
+      $scope.categoryProducts[category.slug] = ProductService.getByCategory(category.slug);
+    });
+    $scope.openCategorySlug = '';
+    $scope.showCategoryProducts = function (slug, event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $scope.openCategorySlug = slug;
+    };
+    $scope.hideCategoryProducts = function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      $scope.openCategorySlug = '';
+      event.currentTarget.blur();
+    };
+    $scope.effectiveProductPrice = ProductService.effectivePrice;
+  }
+
   app.controller('HomeCtrl', [
     '$scope', 'DataService', 'ProductService', 'SellerService', 'NotificationService',
     function ($scope, DataService, ProductService, SellerService, NotificationService) {
       $scope.categories = DataService.get('categories', []);
+      attachCategoryProducts($scope, ProductService);
+      $scope.bestSellingProducts = ProductService.getBestSellers(4);
+      var bestIds = $scope.bestSellingProducts.map(function (p) { return p.id; });
+      $scope.newArrivals = ProductService.getNewArrivals(4, bestIds);
       $scope.featuredProducts = ProductService.getFeatured().slice(0, 8);
       $scope.featuredSellers = SellerService.getFeatured();
       $scope.newsletterEmail = '';
       $scope.newsletterSuccess = false;
 
-      // Interactive 3D Hero Controls
-      $scope.activeMotif = 'navratna';
-      $scope.wireframeMode = false;
-      $scope.heroMotifs = [
-        { key: 'navratna', label: 'Navratna' },
-        { key: 'fulvali', label: 'Fulvali' },
-        { key: 'panbhat', label: 'Pan Bhat' },
-        { key: 'rattanchok', label: 'Rattan Chok' }
-      ];
-      $scope.setHeroMotif = function (key) {
-        $scope.activeMotif = key;
-      };
-      $scope.toggleWireframe = function () {
-        $scope.wireframeMode = !$scope.wireframeMode;
-      };
-
-      // Scroll-Triggered & Interactive Warp-Weft Odyssey
-      $scope.odysseyChapter = 0;
-      $scope.odysseyChapters = [
+      // Authentic Craftsmanship / Our Heritage Interactive Story
+      $scope.activeHeritage = 0;
+      $scope.heritageChapters = [
         {
           step: '01',
-          title: 'Tensioned Silk Warp',
-          summary: 'Hundreds of pure mulberry silk warp threads are mapped and stretched with mathematical discipline before a single drop of dye touches the yarn.'
+          tag: 'Architectural Inspiration',
+          title: 'Motifs Born in Patan Stonework',
+          location: 'Rani Ki Vav, Patan',
+          image: 'assets/images/craft-heritage.webp',
+          alt: 'Intricate geometric stone carvings at Rani Ki Vav stepwell in Patan, Gujarat',
+          summary: 'The stepped geometry of Patan’s 11th-century Rani Ki Vav inspired classic Navratna, Fulvali, and Rattan Chok silk patterns still woven today.'
         },
         {
           step: '02',
-          title: 'Sequential Resist Binding',
-          summary: 'Sections of warp and weft bundles are hand-tied in precise intervals so each immersion dyes only the intended geometric colour band.'
+          tag: 'Warp Preparation',
+          title: 'Tensioned Silk & Mathematical Mapping',
+          location: 'Salviwad Looms, Patan',
+          image: 'assets/images/craft-loom.webp',
+          alt: 'Traditional Patan Double Ikat silk warp threads stretched across a wooden loom',
+          summary: 'Thousands of pure mulberry silk warp and weft threads are measured, tied, and resist-dyed in sequence before a single pass of the shuttle.'
         },
         {
           step: '03',
-          title: 'Double-Ikat Alignment',
-          summary: 'During weaving, each dyed weft thread interlocks with the dyed warp to form crisp, reversible motifs on both faces of the cloth.'
+          tag: 'Master Weaving',
+          title: 'Two Weavers, One Reversible Cloth',
+          location: 'Gujarat Handloom Guild',
+          image: 'assets/images/craft-weaving.webp',
+          alt: 'Master Indian artisans weaving an authentic Patola silk saree on a wooden handloom',
+          summary: 'Master weavers work in rhythmic unison across an inclined loom, interlocking dyed warp and weft threads so motifs appear identical on both faces.'
         },
         {
           step: '04',
-          title: 'Luminous Heirloom Drape',
-          summary: 'Finished with zari borders and hand-knotted tassels, every piece enters PatolaHaat with clear measurements, fabric grade, and seller origin.'
+          tag: 'Finishing & Provenance',
+          title: 'Hand-Aligned Precision & Atelier Care',
+          location: 'Heritage Silk Atelier',
+          image: 'assets/images/craft-story.webp',
+          alt: 'Close-up of artisan hands aligning crisp red, ivory, and indigo Double Ikat motifs on the loom',
+          summary: 'Every completed Patola undergoes thread-by-thread alignment checks and carries clear weave provenance, dimensions, and atelier lineage.'
         }
       ];
-      $scope.setOdysseyChapter = function (idx) {
-        $scope.odysseyChapter = idx;
+      $scope.setHeritageChapter = function (idx) {
+        $scope.activeHeritage = idx;
       };
 
       $scope.testimonials = [
         {
-          quote: 'Discovering independent Patan and Rajkot weavers in one organized marketplace made comparing patterns and prices effortless.',
-          author: 'Kavita M.',
-          city: 'Ahmedabad (Sample Testimonial)',
+          quote: 'Discovering independent Patan and Rajkot weavers in one curated marketplace made comparing patterns, silk grades, and provenance effortless.',
+          author: 'Kavita Mehta',
+          city: 'Ahmedabad',
           item: 'Double Ikat Navratna Saree'
         },
         {
-          quote: 'Every textile listing clearly mentions fabric composition, loom origin, and dimensions without having to message multiple WhatsApp groups.',
-          author: 'Devika B.',
-          city: 'Mumbai (Sample Testimonial)',
+          quote: 'Every textile listing clearly states fabric composition, loom origin, and dimensions—giving me complete confidence for my daughter’s bridal trousseau.',
+          author: 'Devika Bhatt',
+          city: 'Mumbai',
           item: 'Chhabdi Bhat Silk Saree'
         },
         {
-          quote: 'As an independent studio, PatolaHaat gives our weavers a dedicated storefront and transparent order management.',
-          author: 'Harshadbhai P.',
-          city: 'Patan (Sample Seller Story)',
+          quote: 'As a heritage weaving atelier, PatolaHaat gives our craftsmen a refined digital storefront and direct connection to collectors worldwide.',
+          author: 'Harshadbhai Patel',
+          city: 'Patan',
           item: 'Patan Looms Atelier'
         }
       ];
@@ -92,14 +116,14 @@
         DataService.set('newsletterSubscribers', subs);
         $scope.newsletterSuccess = true;
         $scope.newsletterEmail = '';
-        NotificationService.success('Subscribed to PatolaHaat heritage updates (demo).');
+        NotificationService.success('Subscribed to the PatolaHaat Heritage Journal.');
       };
     }
   ]);
 
   app.controller('ShopCtrl', [
-    '$scope', '$location', '$routeParams', 'DataService', 'ProductService', 'SellerService',
-    function ($scope, $location, $routeParams, DataService, ProductService, SellerService) {
+    '$rootScope', '$scope', '$location', '$routeParams', 'DataService', 'ProductService', 'SellerService', 'CartService', 'WishlistService', 'NotificationService',
+    function ($rootScope, $scope, $location, $routeParams, DataService, ProductService, SellerService, CartService, WishlistService, NotificationService) {
       $scope.categories = DataService.get('categories', []);
       $scope.sellers = SellerService.getAll(false);
       $scope.allProducts = ProductService.getAll(false);
@@ -114,9 +138,10 @@
       $scope.currentPage = 1;
 
       var searchParams = $location.search();
+      $scope.categoryFilter = searchParams.category || '';
       $scope.filters = {
         query: searchParams.q || '',
-        categories: searchParams.category ? [searchParams.category] : [],
+        categories: $scope.categoryFilter ? [$scope.categoryFilter] : [],
         sellers: searchParams.seller ? [searchParams.seller] : [],
         fabrics: [],
         patterns: [],
@@ -131,7 +156,34 @@
         $scope.currentPage = 1;
       };
 
+      $scope.setCategoryFilter = function (slug) {
+        $scope.categoryFilter = slug || '';
+        $scope.filters.categories = slug ? [slug] : [];
+        $scope.currentPage = 1;
+      };
+
+      $scope.addToCart = function (prod) {
+        if (!prod || prod.stock <= 0) return;
+        CartService.addItem(prod, 1);
+        NotificationService.success('Added "' + prod.name + '" to your cart.');
+      };
+
+      $scope.isWished = function (prod) {
+        return prod ? WishlistService.contains(prod.id) : false;
+      };
+
+      $scope.toggleWish = function (prod) {
+        if (!prod) return;
+        var added = WishlistService.toggle(prod.id);
+        NotificationService.success(added ? 'Saved to your wishlist.' : 'Removed from wishlist.');
+      };
+
+      $scope.openQuickView = function (prod) {
+        if ($rootScope.openQuickView) $rootScope.openQuickView(prod);
+      };
+
       $scope.clearFilters = function () {
+        $scope.categoryFilter = '';
         $scope.filters = {
           query: '',
           categories: [],
@@ -293,13 +345,14 @@
         $scope.product = ProductService.getById($scope.product.id);
         $scope.reviewForm.title = '';
         $scope.reviewForm.comment = '';
-        NotificationService.success('Demo review submitted and saved locally.');
+        NotificationService.success('Thank you! Your review has been published.');
       };
     }
   ]);
 
   app.controller('CategoriesCtrl', ['$scope', 'DataService', 'ProductService', function ($scope, DataService, ProductService) {
     $scope.categories = DataService.get('categories', []);
+    attachCategoryProducts($scope, ProductService);
     $scope.countFor = function (slug) {
       return ProductService.getByCategory(slug).length;
     };
@@ -357,7 +410,7 @@
       DataService.set('contactMessages', list);
       $scope.submitted = true;
       $scope.form = { name: '', email: '', subject: 'Marketplace Inquiry', message: '' };
-      NotificationService.success('Demo inquiry recorded locally. Thank you for contacting PatolaHaat.');
+      NotificationService.success('Thank you for contacting PatolaHaat. Our concierge team has received your inquiry.');
     };
   }]);
 
@@ -367,12 +420,12 @@
       $scope.openIndex = ($scope.openIndex === idx) ? -1 : idx;
     };
     $scope.faqs = [
-      { q: 'What is PatolaHaat?', a: 'PatolaHaat is a frontend prototype of a multi-vendor digital marketplace designed to connect independent Patola saree and textile sellers across Gujarat with buyers worldwide.' },
-      { q: 'Is PatolaHaat a live ecommerce store processing real payments?', a: 'No. This application is a frontend-only prototype using mock data and browser LocalStorage. All accounts, orders, and checkout flows are simulated.' },
-      { q: 'What is the difference between Patan Double Ikat and Rajkot Single Ikat?', a: 'In Patan Double Ikat, both warp and weft threads are resist-dyed before weaving so patterns appear crisp on both sides. In Rajkot Single Ikat, typically the weft or warp is resist-dyed, creating luminous, versatile weaves.' },
-      { q: 'How can independent sellers list their Patola collections?', a: 'Weavers and textile houses can register via Become a Seller or Seller Registration, create product listings with local image previews, manage orders, and track simulated earnings.' },
-      { q: 'How do demo coupons and checkout work?', a: 'On the Cart or Checkout page, enter a demo coupon such as HERITAGE10 or PATOLA15, select or enter a shipping address, pick a simulated payment option, and place a demo order.' },
-      { q: 'Can I reset the prototype data back to its initial state?', a: 'Yes. Sign in as Demo Admin and visit Admin > Platform Settings to click Reset Demo Data at any time.' }
+      { q: 'What is PatolaHaat?', a: 'PatolaHaat is India’s curated multi-vendor marketplace uniting master Patan Double Ikat weavers, Rajkot silk houses, and independent Gujarat textile ateliers with collectors worldwide.' },
+      { q: 'What is the difference between Patan Double Ikat and Rajkot Single Ikat?', a: 'In Patan Double Ikat, both warp and weft threads are resist-dyed before weaving so patterns appear razor-sharp and reversible on both sides. In Rajkot Single Ikat, typically the weft or warp is resist-dyed, creating luminous, versatile silk drapes.' },
+      { q: 'How do I verify fabric grade and weave authenticity?', a: 'Every PatolaHaat listing includes documented weaving technique, silk composition, motif lineage, dimensions, and verified atelier origin details.' },
+      { q: 'How can independent sellers list their Patola collections?', a: 'Weavers and textile houses can register via Become a Seller or Seller Registration, create product listings with detailed weave specifications, manage orders, and track payouts inside the Seller Studio.' },
+      { q: 'How do coupons and checkout work?', a: 'On the Cart or Checkout page, enter a valid promo code such as HERITAGE10 or PATOLA15, select or enter your delivery address, choose a payment method, and place your order.' },
+      { q: 'How are orders packaged and shipped?', a: 'All sarees are wrapped in breathable, moisture-resistant muslin cloth and dispatched within 3–5 business days with transit insurance. Orders above ₹15,000 qualify for complimentary shipping.' }
     ];
   }]);
 

@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PatolaHaat – Connecting Tradition with the World</title>
+  <title>PatolaHaat – India's Patola Marketplace</title>
   <meta name="description"
-    content="PatolaHaat is a multi-vendor Patola saree and textile marketplace frontend prototype connecting Gujarat ateliers with collectors worldwide.">
+    content="PatolaHaat is India's curated Patola marketplace connecting master weavers and heritage silk houses of Gujarat with collectors worldwide.">
   <link rel="icon" type="image/svg+xml" href="assets/images/logo-patolahaat.svg">
 
   <!-- Google Fonts -->
@@ -34,46 +34,53 @@
 
 <body ng-controller="MainCtrl">
   <div class="scroll-progress-thread" id="scroll-progress-thread" aria-hidden="true"></div>
-  <div class="patola-cursor-dot" id="cursor-dot" aria-hidden="true"></div>
-  <div class="patola-cursor-ring" id="cursor-ring" aria-hidden="true"></div>
-
-  <!-- Session-Once Cinematic Loom Preloader -->
-  <div class="patola-preloader" id="patola-preloader" ng-if="showPreloader" ng-class="{closing: preloaderClosing}" ng-click="skipPreloader()" role="status" aria-label="Loading PatolaHaat Atelier">
-    <div class="preloader-threads"></div>
-    <div class="preloader-emblem">
-      <div class="preloader-diamond"><div class="preloader-diamond-inner"></div></div>
-      <div class="font-heading" style="font-size:2.1rem;letter-spacing:0.06em;">PATOLAHAAT</div>
-      <div style="font-size:0.78rem;letter-spacing:0.22em;text-transform:uppercase;color:var(--color-antique-gold-light);margin-top:4px;">Digital Loom &amp; Silk Atelier</div>
-      <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
-    </div>
-  </div>
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
-  <!-- Persistent Demo Environment Strip -->
-  <div class="demo-env-banner" role="region" aria-label="Demo environment controls">
-    <span class="demo-env-pill"><i class="fa-solid fa-flask"></i> Demo Environment</span>
-    <span>Frontend-only prototype using LocalStorage mock data.</span>
-    <span ng-if="currentUser()">
-      Signed in as <strong>{{currentUser().name}}</strong> ({{currentUser().role | uppercase}})
-    </span>
-    <div class="demo-env-actions">
-      <button type="button" class="demo-switch-btn" ng-click="quickSwitchRole('customer')">Demo Customer</button>
-      <button type="button" class="demo-switch-btn" ng-click="quickSwitchRole('seller')">Demo Seller</button>
-      <button type="button" class="demo-switch-btn" ng-click="quickSwitchRole('admin')">Demo Admin</button>
-      <button type="button" class="demo-switch-btn" ng-if="currentUser()" ng-click="logout()">Sign Out</button>
-    </div>
-  </div>
-
   <!-- PUBLIC HEADER (Shown only in Public Layout) -->
   <div ng-show="layoutMode() === 'public'">
-    <!-- Section 1: Announcement Bar -->
+    <!-- Heritage Announcement Bar -->
     <div class="announcement-bar">
-      <span>{{settings().announcementText}}</span>
-      <a href="#!/shop">Explore Collection</a>
+      <div class="container announcement-inner">
+        <div class="announcement-copy">
+          <i class="fa-solid fa-gem text-gold" aria-hidden="true"></i>
+          <span>{{settings().announcementText}}</span>
+          <a href="#!/shop">Shop Collection</a>
+        </div>
+
+        <div class="announcement-utility">
+          <div class="nav-dropdown-wrap" ng-class="{'is-open': openDropdown === 'portal-switch'}">
+            <button type="button" class="demo-pill-trigger" ng-click="toggleDropdown('portal-switch', $event)" aria-expanded="{{openDropdown === 'portal-switch'}}">
+              <i class="fa-solid fa-user-check"></i>
+              <span ng-if="!currentUser()">Quick Portal Access</span>
+              <span ng-if="currentUser()">{{currentUser().name}} ({{currentUser().role | uppercase}})</span>
+              <i class="fa-solid fa-chevron-down" style="font-size:9px;"></i>
+            </button>
+            <div class="nav-dropdown-menu nav-dropdown-menu--right" role="menu">
+              <div class="nav-dropdown-heading">Switch Portal Role</div>
+              <button type="button" class="nav-dropdown-link" ng-click="quickSwitchRole('customer')">
+                <span><i class="fa-regular fa-user text-wine"></i> Customer Account</span>
+                <span class="badge badge-neutral">Buyer</span>
+              </button>
+              <button type="button" class="nav-dropdown-link" ng-click="quickSwitchRole('seller')">
+                <span><i class="fa-solid fa-store text-wine"></i> Seller Studio</span>
+                <span class="badge badge-gold">Atelier</span>
+              </button>
+              <button type="button" class="nav-dropdown-link" ng-click="quickSwitchRole('admin')">
+                <span><i class="fa-solid fa-shield-halved text-wine"></i> Admin Console</span>
+                <span class="badge badge-wine">Admin</span>
+              </button>
+              <div class="nav-dropdown-divider" ng-if="currentUser()"></div>
+              <button type="button" class="nav-dropdown-link text-danger" ng-if="currentUser()" ng-click="logout()">
+                <span><i class="fa-solid fa-right-from-bracket"></i> Sign Out</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Section 2: Main Navigation -->
+    <!-- Main Navigation Header -->
     <header class="site-header">
       <div class="container header-inner">
         <button type="button" class="mobile-menu-toggle" ng-click="toggleMobileDrawer(true)" aria-label="Open menu">
@@ -81,10 +88,10 @@
         </button>
 
         <a href="#!/" class="brand-logo" aria-label="PatolaHaat Home">
-          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat Logo">
+          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat Heritage Emblem">
           <span class="brand-wordmark">
             <span class="brand-name">PatolaHaat</span>
-            <span class="brand-tagline">Connecting Tradition with the World</span>
+            <span class="brand-tagline">India's Patola Marketplace</span>
           </span>
         </a>
 
@@ -92,11 +99,32 @@
           <a href="#!/" class="main-nav-link" ng-class="{active: isActiveRoute('/', true)}">Home</a>
           <a href="#!/shop" class="main-nav-link"
             ng-class="{active: isActiveRoute('/shop') || isActiveRoute('/product')}">Shop</a>
-          <a href="#!/categories" class="main-nav-link"
-            ng-class="{active: isActiveRoute('/categories') || isActiveRoute('/category')}">Categories</a>
+
+          <!-- Animated Categories Dropdown -->
+          <div class="main-nav-item nav-dropdown-wrap" ng-class="{'is-open': openDropdown === 'categories'}">
+            <a href="#!/categories" class="main-nav-link"
+              ng-class="{active: isActiveRoute('/categories') || isActiveRoute('/category')}">
+              Categories <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i>
+            </a>
+            <div class="nav-dropdown-menu" role="menu">
+              <div class="nav-dropdown-heading">Six Patola Collections</div>
+              <a class="nav-dropdown-link" ng-repeat="cat in navCategories track by cat.id"
+                href="#!/category/{{cat.slug}}" ng-click="closeDropdowns()">
+                <span>{{cat.name}}</span>
+                <i class="fa-solid fa-arrow-right" style="font-size:10px;opacity:0.55;"></i>
+              </a>
+              <div class="nav-dropdown-divider"></div>
+              <a class="nav-dropdown-link fw-600 text-wine" href="#!/categories" ng-click="closeDropdowns()">
+                <span>View All Categories</span>
+                <i class="fa-solid fa-layer-group" style="font-size:11px;"></i>
+              </a>
+            </div>
+          </div>
+
           <a href="#!/sellers" class="main-nav-link"
             ng-class="{active: isActiveRoute('/sellers') || isActiveRoute('/seller/')}">Sellers</a>
-          <a href="#!/about" class="main-nav-link" ng-class="{active: isActiveRoute('/about')}">About</a>
+          <a href="#!/about" class="main-nav-link" ng-class="{active: isActiveRoute('/about')}">About Us</a>
+          <a href="#!/contact" class="main-nav-link" ng-class="{active: isActiveRoute('/contact')}">Contact</a>
         </nav>
 
         <form class="header-search" ng-submit="submitGlobalSearch()" role="search">
@@ -112,12 +140,45 @@
             <span class="hide-sm">Wishlist</span>
             <span class="icon-count-badge" ng-if="wishlistCount() > 0">{{wishlistCount()}}</span>
           </a>
-          <button type="button" class="header-icon-btn" style="background:none;border:none;cursor:pointer;"
-            ng-click="goToAccount()" aria-label="Account">
-            <i class="fa-regular fa-user"></i>
-            <span class="hide-sm">{{currentUser() ? (currentUser().role === 'admin' ? 'Admin' : currentUser().role ===
-              'seller' ? 'Seller' : 'Account') : 'Account'}}</span>
-          </button>
+
+          <!-- Account / Login / Seller Dashboard Dropdown -->
+          <div class="nav-dropdown-wrap" ng-class="{'is-open': openDropdown === 'account'}">
+            <button type="button" class="header-icon-btn" ng-click="toggleDropdown('account', $event)"
+              aria-label="Account and Portals" aria-expanded="{{openDropdown === 'account'}}">
+              <i class="fa-regular fa-user"></i>
+              <span class="hide-sm">{{currentUser() ? (currentUser().role === 'admin' ? 'Admin' : currentUser().role === 'seller' ? 'Seller' : 'Account') : 'Login'}}</span>
+              <i class="fa-solid fa-chevron-down" style="font-size:9px;"></i>
+            </button>
+            <div class="nav-dropdown-menu nav-dropdown-menu--right" role="menu">
+              <div class="nav-dropdown-heading" ng-if="currentUser()">Signed in as {{currentUser().name}}</div>
+              <div class="nav-dropdown-heading" ng-if="!currentUser()">Account &amp; Seller Access</div>
+
+              <a class="nav-dropdown-link" href="#!/login" ng-if="!currentUser()" ng-click="closeDropdowns()">
+                <span><i class="fa-solid fa-right-to-bracket text-wine"></i> Sign In / Register</span>
+              </a>
+              <a class="nav-dropdown-link" href="#!/seller-dashboard" ng-if="currentUser() && currentUser().role === 'seller'" ng-click="closeDropdowns()">
+                <span><i class="fa-solid fa-chart-line text-wine"></i> Seller Dashboard</span>
+              </a>
+              <a class="nav-dropdown-link" href="#!/account" ng-if="currentUser() && currentUser().role === 'customer'" ng-click="closeDropdowns()">
+                <span><i class="fa-regular fa-id-card text-wine"></i> My Account</span>
+              </a>
+              <a class="nav-dropdown-link" href="#!/admin" ng-if="currentUser() && currentUser().role === 'admin'" ng-click="closeDropdowns()">
+                <span><i class="fa-solid fa-user-shield text-wine"></i> Admin Console</span>
+              </a>
+              <button type="button" class="nav-dropdown-link" ng-if="!currentUser() || currentUser().role !== 'seller'" ng-click="quickSwitchRole('seller')">
+                <span><i class="fa-solid fa-store text-wine"></i> Seller Dashboard</span>
+                <span class="badge badge-gold">Studio</span>
+              </button>
+              <a class="nav-dropdown-link" href="#!/become-a-seller" ng-click="closeDropdowns()">
+                <span><i class="fa-solid fa-handshake text-wine"></i> Become a Seller</span>
+              </a>
+              <div class="nav-dropdown-divider" ng-if="currentUser()"></div>
+              <button type="button" class="nav-dropdown-link text-danger" ng-if="currentUser()" ng-click="logout()">
+                <span><i class="fa-solid fa-right-from-bracket"></i> Sign Out</span>
+              </button>
+            </div>
+          </div>
+
           <a href="#!/cart" class="header-icon-btn" aria-label="Shopping Cart">
             <i class="fa-solid fa-bag-shopping"></i>
             <span class="hide-sm">Cart</span>
@@ -152,14 +213,16 @@
         <a href="#!/shop"><i class="fa-solid fa-store"></i> Shop All Patola</a>
         <a href="#!/categories"><i class="fa-solid fa-layer-group"></i> Categories</a>
         <a href="#!/sellers"><i class="fa-solid fa-shop"></i> Explore Sellers</a>
-        <a href="#!/how-it-works"><i class="fa-solid fa-compass"></i> How It Works</a>
-        <a href="#!/become-a-seller"><i class="fa-solid fa-handshake"></i> Become a Seller</a>
         <a href="#!/about"><i class="fa-solid fa-circle-info"></i> About Us</a>
         <a href="#!/contact"><i class="fa-solid fa-envelope"></i> Contact Us</a>
+        <a href="#!/how-it-works"><i class="fa-solid fa-compass"></i> How It Works</a>
+        <a href="#!/become-a-seller"><i class="fa-solid fa-handshake"></i> Become a Seller</a>
         <a href="#!/faq"><i class="fa-solid fa-circle-question"></i> FAQ</a>
         <a href="#!/cart"><i class="fa-solid fa-bag-shopping"></i> Cart ({{cartCount()}})</a>
         <a href="#!/account/wishlist"><i class="fa-regular fa-heart"></i> Wishlist ({{wishlistCount()}})</a>
+        <a href="#!/seller-dashboard" ng-if="currentUser() && currentUser().role === 'seller'"><i class="fa-solid fa-chart-line"></i> Seller Dashboard</a>
         <a href="#!/login" ng-if="!currentUser()"><i class="fa-solid fa-right-to-bracket"></i> Sign In / Register</a>
+        <a href="" ng-if="!currentUser() || currentUser().role !== 'seller'" ng-click="quickSwitchRole('seller')"><i class="fa-solid fa-chart-line"></i> Open Seller Dashboard</a>
       </nav>
     </aside>
   </div>
@@ -331,7 +394,7 @@
             <i class="fa-solid fa-bars"></i>
           </button>
           <span class="fw-600" ng-if="layoutMode() === 'customer'">Customer Portal</span>
-          <span class="fw-600" ng-if="layoutMode() === 'seller'">Seller Portal &middot; {{currentUser().shopName ||
+          <span class="fw-600" ng-if="layoutMode() === 'seller'">Seller Studio &middot; {{currentUser().shopName ||
             currentUser().name}}</span>
           <span class="fw-600" ng-if="layoutMode() === 'admin'">Platform Administration</span>
         </div>
@@ -362,13 +425,11 @@
             <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
             <div class="brand-wordmark">
               <span class="brand-name" style="color:var(--color-warm-white);">PatolaHaat</span>
-              <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Connecting Tradition with the
-                World</span>
+              <span class="brand-tagline" style="color:var(--color-antique-gold-light);">India's Patola Marketplace</span>
             </div>
           </div>
           <p style="font-size:0.875rem;max-width:340px;">
-            A curated multi-vendor marketplace prototype uniting independent Patola weavers, textile houses, and
-            collectors around the globe.
+            Uniting master Patan Double Ikat weavers, Rajkot silk ateliers, and discerning textile collectors across the world.
           </p>
           <div class="flex gap-3 mt-4">
             <a href="#!/contact" class="btn btn-icon btn-outline-light" aria-label="Instagram"><i
@@ -383,24 +444,24 @@
         </div>
 
         <div>
-          <h4 class="footer-title">Marketplace</h4>
+          <h4 class="footer-title">Collections &amp; Market</h4>
           <ul class="footer-links">
             <li><a href="#!/shop">Explore All Patola</a></li>
-            <li><a href="#!/categories">Browse Categories</a></li>
-            <li><a href="#!/sellers">Independent Sellers</a></li>
-            <li><a href="#!/how-it-works">How It Works</a></li>
-            <li><a href="#!/about">About PatolaHaat</a></li>
+            <li><a href="#!/categories">Six Craft Collections</a></li>
+            <li><a href="#!/sellers">Verified Gujarat Ateliers</a></li>
+            <li><a href="#!/how-it-works">How PatolaHaat Works</a></li>
+            <li><a href="#!/about">Our Heritage &amp; Story</a></li>
           </ul>
         </div>
 
         <div>
           <h4 class="footer-title">Sellers &amp; Support</h4>
           <ul class="footer-links">
-            <li><a href="#!/become-a-seller">Become a Seller</a></li>
+            <li><a href="#!/become-a-seller">Partner as a Seller</a></li>
             <li><a href="#!/seller-register">Seller Registration</a></li>
-            <li><a href="#!/login">Portal Sign In</a></li>
+            <li><a href="#!/login">Sign In / Account</a></li>
             <li><a href="#!/faq">Frequently Asked Questions</a></li>
-            <li><a href="#!/contact">Customer Support</a></li>
+            <li><a href="#!/contact">Concierge &amp; Support</a></li>
           </ul>
         </div>
 
@@ -410,18 +471,18 @@
             <li><a href="#!/privacy-policy">Privacy Policy</a></li>
             <li><a href="#!/terms">Terms &amp; Conditions</a></li>
             <li><a href="#!/refund-policy">Return &amp; Refund Policy</a></li>
-            <li><a href="#!/shipping-policy">Shipping Policy</a></li>
+            <li><a href="#!/shipping-policy">Shipping &amp; Packaging</a></li>
             <li class="mt-2" style="color:var(--color-antique-gold-light);">
               <i class="fa-solid fa-envelope"></i> {{settings().supportEmail}}<br>
-              <i class="fa-solid fa-location-dot"></i> Ahmedabad, Gujarat (Demo)
+              <i class="fa-solid fa-location-dot"></i> Navrangpura, Ahmedabad, Gujarat
             </li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2026 PatolaHaat. Frontend-Only Interactive Prototype. No real payments processed.</span>
-        <span>Crafted with <span class="text-gold">Heritage &amp; Precision</span></span>
+        <span>&copy; 2026 PatolaHaat. Preserving Gujarat's Authentic Ikat Heritage.</span>
+        <span>Handwoven in Gujarat &middot; <span class="text-gold">Curated with Pride</span></span>
       </div>
     </div>
   </footer>
@@ -436,6 +497,73 @@
       <button type="button" class="toast-close" ng-click="dismissToast(t.id)" aria-label="Dismiss notification">
         <i class="fa-solid fa-xmark"></i>
       </button>
+    </div>
+  </div>
+
+  <!-- Product Quick View Modal -->
+  <div class="modal-backdrop" ng-if="quickView.open" ng-click="closeQuickView()" role="dialog" aria-modal="true"
+    aria-labelledby="quickview-title">
+    <div class="modal-card modal-card--wide" ng-click="$event.stopPropagation()" ng-if="quickView.product">
+      <div class="modal-header">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="badge badge-gold">{{quickView.product.weavingType}}</span>
+          <span class="badge badge-wine">{{quickView.product.pattern}} Motif</span>
+        </div>
+        <button type="button" class="btn btn-icon btn-secondary" ng-click="closeQuickView()"
+          aria-label="Close quick view">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="quickview-grid">
+        <div class="quickview-media">
+          <img ng-src="{{quickView.product.image}}" alt="{{quickView.product.name}}" img-fallback>
+        </div>
+
+        <div>
+          <div class="text-muted mb-1" style="font-size:0.8rem;">{{quickView.product.categoryName}}</div>
+          <h2 id="quickview-title" style="font-size:1.75rem;margin-bottom:8px;">{{quickView.product.name}}</h2>
+
+          <div class="flex items-center gap-3 flex-wrap mb-4" style="font-size:0.86rem;">
+            <span ng-if="quickView.seller">By <a href="#!/seller/{{quickView.seller.id}}" ng-click="closeQuickView()" class="text-wine fw-600" style="text-decoration:underline;">{{quickView.seller.shopName}}</a></span>
+            <span><i class="fa-solid fa-star text-gold"></i> {{quickView.product.rating | number:1}} ({{quickView.product.reviewCount}} reviews)</span>
+          </div>
+
+          <div class="flex items-baseline gap-3 mb-4">
+            <span style="font-size:1.7rem;font-weight:700;color:var(--color-wine);">{{quickViewEffectivePrice(quickView.product) | inr}}</span>
+            <span class="price-original" ng-if="quickView.product.discountPrice && quickView.product.discountPrice < quickView.product.price">{{quickView.product.price | inr}}</span>
+            <span class="badge" ng-class="quickView.product.stock > 0 ? 'badge-success' : 'badge-danger'">
+              {{quickView.product.stock > 0 ? ('In Stock (' + quickView.product.stock + ' left)') : 'Out of Stock'}}
+            </span>
+          </div>
+
+          <p class="text-muted" style="font-size:0.92rem;">{{quickView.product.description}}</p>
+
+          <div class="quickview-specs">
+            <div><span class="text-muted">Fabric:</span> <strong>{{quickView.product.fabric}}</strong></div>
+            <div><span class="text-muted">Origin:</span> <strong>{{quickView.product.origin}}</strong></div>
+            <div><span class="text-muted">Length:</span> <strong>{{quickView.product.sareeLength}}</strong></div>
+            <div><span class="text-muted">Blouse:</span> <strong>{{quickView.product.blousePiece}}</strong></div>
+          </div>
+
+          <p class="text-muted mb-5" style="font-size:0.8rem;">
+            <i class="fa-solid fa-certificate text-gold"></i> {{quickView.product.authenticityDetails}}
+          </p>
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <button type="button" class="btn btn-primary" ng-click="quickViewAddToCart(quickView.product)" ng-disabled="quickView.product.stock <= 0">
+              <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+            </button>
+            <button type="button" class="btn btn-secondary" ng-click="quickViewToggleWish(quickView.product)">
+              <i ng-class="quickViewIsWished(quickView.product) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart'"></i>
+              {{quickViewIsWished(quickView.product) ? 'Saved' : 'Wishlist'}}
+            </button>
+            <button type="button" class="btn btn-outline" ng-click="quickViewGoToProduct(quickView.product)">
+              Full Details <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -460,10 +588,8 @@
     </div>
   </div>
 
-  <!-- 3D WebGL & Physics Motion Libraries (CDN) -->
+  <!-- 3D WebGL Libraries (used on PDP 3D Drape & Sellers Constellation) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
   <!-- AngularJS 1.8.3 CDN -->
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>

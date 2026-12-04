@@ -2,7 +2,7 @@
 
 **Tagline:** *"Connecting Tradition with the World."*
 
-PatolaHaat is a complete, responsive, frontend-only multi-vendor ecommerce marketplace prototype built with **AngularJS 1.x**, **HTML5**, **CSS3**, and **browser LocalStorage**. It demonstrates how independent Patola weavers and textile houses across Gujarat can showcase and sell Patan Double Ikat, Rajkot Single Ikat, Silk Sarees, Dupattas, and Dress Materials in an organized online marketplace instead of fragmented chat-based selling.
+PatolaHaat is a complete, responsive, frontend-only multi-vendor ecommerce marketplace prototype built with **AngularJS 1.x**, **HTML5**, **CSS3**, and **browser LocalStorage**. It demonstrates how independent Patola weavers and textile houses across Gujarat can showcase and sell through six fixed collections: Double Ikat Patola, Rajkot Single Ikat Patola, Semi Ikat Patola, Traditional Patola Sarees, Fancy Patola Sarees, and Twill Ikat Sarees.
 
 > **Prototype Disclaimer:** This is a frontend-only prototype. There is no backend server, database, real authentication, or real payment gateway. All data and actions run locally in your browser using mock datasets and `localStorage`.
 
@@ -119,6 +119,7 @@ You can sign in via `#!/login` or use the 1-click role switcher buttons in the t
 
 ## Prototype Limitations
 
-- All data is seeded into browser `localStorage` on first load; clearing browser storage or clicking **Reset Demo Data** in Admin Settings restores defaults.
+- Product category selections and seller listings are persisted in browser `localStorage` (`patolahaat_v1_*`); the shop filters that catalog by category. Existing demo products are migrated from legacy category slugs into the six fixed categories on load.
+- This prototype has no server-side database; clearing browser storage or clicking **Reset Demo Data** in Admin Settings restores defaults.
 - Image uploads inside the Seller Portal use browser `FileReader` to store base64 previews locally (large images are subject to browser `localStorage` quota limits).
 - Authentication and role protection are client-side UI simulations only.
