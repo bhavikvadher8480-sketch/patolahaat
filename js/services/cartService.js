@@ -10,14 +10,15 @@
       DataService.set('cart', items);
     }
 
-    function addItem(product, qty) {
+    function addItem(product, qty, size) {
       if (!product) return;
       var quantity = Math.max(1, parseInt(qty || 1, 10));
       var items = getItems();
       var unitPrice = ProductService.effectivePrice(product);
+      var sizeLabel = size ? String(size) : null;
       var existing = null;
       for (var i = 0; i < items.length; i++) {
-        if (items[i].productId === product.id) {
+        if (items[i].productId === product.id && (items[i].size || null) === sizeLabel) {
           existing = items[i];
           break;
         }
@@ -33,6 +34,7 @@
           price: unitPrice,
           originalPrice: product.price,
           image: product.image,
+          size: sizeLabel,
           quantity: Math.min((product.stock || 10), quantity),
           maxStock: product.stock || 10
         });

@@ -1,77 +1,102 @@
-<!-- Section 1: Cinematic Editorial Patola Hero Banner -->
-<section class="hero-editorial">
-  <div class="hero-editorial-bg">
-    <img src="assets/images/hero-patola.webp" alt="Authentic Patan Double Ikat silk weave texture in crimson, ivory, and gold">
+<!-- =========================================================================
+     SECTION 3: HERO — WELCOME TO PATOLAHAAT (Full-Screen Showroom)
+     ========================================================================= -->
+<section class="hero-luxury">
+  <div class="hero-luxury-bg">
+    <img src="assets/images/craft-atelier.webp" class="hero-bg-ambient" alt="PatolaHaat luxury showroom displaying authentic Patola sarees on wooden hangers and draped mannequins">
+    <div class="hero-luxury-weave-veil" aria-hidden="true"></div>
   </div>
-  <div class="hero-editorial-overlay"></div>
+  <div class="hero-luxury-overlay" aria-hidden="true"></div>
 
-  <div class="container hero-editorial-grid">
-    <div>
-      <span class="hero-eyebrow"><i class="fa-solid fa-gem"></i> Gujarat Handloom Heritage</span>
-      <h1 class="hero-title">India's <span class="accent-gold">Patola</span> Marketplace</h1>
-      <p class="hero-subtitle">
-        Discover authentic Patan Double Ikat, luminous Rajkot Single Ikat, and heirloom handwoven silk sarees sourced directly from Gujarat's master weaving ateliers.
+  <div class="container hero-luxury-grid">
+    <div class="hero-luxury-copy">
+      <span class="hero-eyebrow hero-stagger-1">
+        <i class="fa-solid fa-gem"></i> Gujarat Handloom Showroom &middot; Patan &amp; Rajkot
+      </span>
+      <h1 class="hero-luxury-title hero-stagger-2">
+        Woven Through <span class="accent-gold">Generations.</span>
+      </h1>
+      <p class="hero-luxury-subtitle hero-stagger-3">
+        Discover the timeless artistry of India's Patola heritage.
       </p>
-      <div class="hero-cta-group">
-        <a href="#!/shop" class="btn btn-gold btn-lg">Shop Now <i class="fa-solid fa-arrow-right"></i></a>
-        <a href="#!/categories" class="btn btn-outline-light btn-lg">Explore Collection</a>
+      <div class="hero-cta-group hero-stagger-4">
+        <a href="#!/shop" class="btn btn-gold btn-lg" magnetic-btn>
+          Explore Collection <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <a href="#!/about" class="btn btn-outline-light btn-lg">
+          Discover Our Heritage
+        </a>
       </div>
 
-      <div class="hero-metrics-row">
+      <div class="hero-metrics-row hero-stagger-4">
         <div>
           <div class="hero-metric-val">6</div>
-          <div class="hero-metric-label">Curated Weave Collections</div>
+          <div class="hero-metric-label">Heritage Weave Archives</div>
+        </div>
+        <div>
+          <div class="hero-metric-val">{{allSarees.length}}</div>
+          <div class="hero-metric-label">Curated Showroom Pieces</div>
         </div>
         <div>
           <div class="hero-metric-val">10+</div>
           <div class="hero-metric-label">Verified Gujarat Ateliers</div>
         </div>
-        <div>
-          <div class="hero-metric-val">100%</div>
-          <div class="hero-metric-label">Documented Craft Provenance</div>
-        </div>
       </div>
     </div>
 
-    <div class="hero-showcase-frame">
-      <img src="assets/images/products/prod-1.webp" alt="Navratna Nine-Gem Patan Double Ikat Silk Saree crafted in Gujarat">
-      <div class="hero-showcase-caption">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="badge badge-gold">Patan Heirloom</span>
-          <span style="font-size:11px;color:var(--color-antique-gold-light);letter-spacing:0.06em;text-transform:uppercase;">Double Ikat</span>
+    <div class="hero-showroom-vignette hero-stagger-3">
+      <div class="hero-arch-frame">
+        <img src="assets/images/products/prod-1.webp" alt="Navratna Nine-Gem Patan Double Ikat Silk Saree crafted in Gujarat">
+        <div class="hero-arch-caption">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="badge badge-gold">Double Ikat Heirloom</span>
+            <span class="hero-arch-origin">Patan, Gujarat</span>
+          </div>
+          <div class="font-heading" style="font-size:1.35rem;color:var(--color-warm-white);font-weight:600;">
+            Navratna Nine-Gem Silk Saree
+          </div>
+          <div style="font-size:0.8rem;color:rgba(248,245,239,0.78);">
+            Pure reversible mulberry silk &middot; Hand-tied resist weave
+          </div>
         </div>
-        <div class="font-heading" style="font-size:1.25rem;color:var(--color-warm-white);font-weight:600;">
-          Navratna Nine-Gem Silk Saree
-        </div>
-        <div style="font-size:0.8rem;color:rgba(248,245,239,0.78);">
-          Handwoven reversible mulberry silk &middot; Patan, Gujarat
-        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Horizontal Animated Announcement Ticker -->
+  <div class="hero-ticker" aria-label="Patola Heritage Highlights">
+    <div class="hero-ticker-track">
+      <div class="hero-ticker-group" ng-repeat="pass in [1,2] track by $index">
+        <span class="hero-ticker-item" ng-repeat="label in heroTickerItems track by $index">
+          <span class="ticker-diamond" aria-hidden="true"></span>
+          <span>{{label}}</span>
+        </span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Section 2: Trust Highlights -->
+<!-- Trust Provenance Strip -->
 <section class="trust-strip" reveal-group>
   <div class="container trust-grid">
     <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-store"></i></div>
       <div>
         <div class="fw-600" style="font-size:0.95rem;">Direct from Master Ateliers</div>
-        <div class="text-muted" style="font-size:0.8rem;">Sourced from Patan, Rajkot &amp; Surat</div>
+        <div class="text-muted" style="font-size:0.8rem;">Patan, Rajkot, Surat &amp; Ahmedabad</div>
       </div>
     </div>
     <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-certificate"></i></div>
       <div>
-        <div class="fw-600" style="font-size:0.95rem;">Verified Weave Provenance</div>
-        <div class="text-muted" style="font-size:0.8rem;">Clear fabric, motif &amp; loom origin</div>
+        <div class="fw-600" style="font-size:0.95rem;">Documented Weave Lineage</div>
+        <div class="text-muted" style="font-size:0.8rem;">Silk grade, motif &amp; loom origin</div>
       </div>
     </div>
     <div class="trust-item" data-reveal>
       <div class="trust-icon"><i class="fa-solid fa-swatchbook"></i></div>
       <div>
-        <div class="fw-600" style="font-size:0.95rem;">Six Heritage Categories</div>
+        <div class="fw-600" style="font-size:0.95rem;">Six Signature Archives</div>
         <div class="text-muted" style="font-size:0.8rem;">Double, Single, Semi &amp; Twill Ikat</div>
       </div>
     </div>
@@ -85,121 +110,596 @@
   </div>
 </section>
 
-<!-- Section 3: Featured Categories (Exact 6 Collections) -->
-<section class="section" reveal-group>
+<!-- =========================================================================
+     SECTION 4: THE PATOLA ARCHIVE — SIX MOODS
+     ========================================================================= -->
+<section class="section archive-section" reveal-group>
   <div class="container">
-    <div class="section-head" data-reveal>
+    <div class="section-head archive-head" data-reveal>
       <div>
-        <span class="section-eyebrow">Six Signature Collections</span>
-        <h2 class="section-title">Featured Patola Categories</h2>
-        <p class="section-subtitle">Explore six authentic expressions of Gujarat's resist-dyed silk tradition, each photographed and curated by weave lineage.</p>
+        <span class="section-eyebrow"><i class="fa-solid fa-archway"></i> The Patola Archive</span>
+        <h2 class="section-title">Six Moods of Patola Craft</h2>
+        <p class="section-subtitle">Step inside six architectural arches celebrating Gujarat's distinct resist-dyed silk traditions.</p>
       </div>
-      <a href="#!/categories" class="btn btn-outline">View All Categories <i class="fa-solid fa-arrow-right"></i></a>
+      <a href="#!/categories" class="btn btn-outline">View All Archives <i class="fa-solid fa-arrow-right"></i></a>
     </div>
 
-    <div class="category-collection-grid">
-      <article class="category-collection-card" data-reveal ng-repeat="cat in categories track by cat.id">
-        <a href="#!/category/{{cat.slug}}" class="category-collection-main">
-          <div class="category-collection-image">
-            <img ng-src="{{cat.image}}" alt="{{cat.name}} authentic Patola saree photograph" img-fallback loading="lazy">
-            <span class="category-collection-count">{{categoryProductCount(cat.slug)}} pieces</span>
-          </div>
-          <div class="category-collection-content">
-            <h3>{{cat.name}}</h3>
-            <p>{{cat.description}}</p>
-            <span class="btn btn-gold category-collection-action">Explore Collection <i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
-      </article>
+    <div class="archive-grid">
+      <a href="#!/category/{{cat.slug}}" class="archive-arch-card" data-reveal ng-repeat="cat in categories track by cat.id">
+        <div class="archive-crest" aria-hidden="true">
+          <span class="archive-crest-line"></span>
+          <span class="archive-crest-diamond"></span>
+          <span class="archive-crest-line"></span>
+        </div>
+        <div class="archive-arch-frame">
+          <img ng-src="{{cat.image}}" alt="{{cat.name}} authentic Patola weave" img-fallback loading="lazy">
+          <div class="archive-arch-vignette"></div>
+          <span class="archive-count-pill">{{categoryProductCount(cat.slug)}} pieces</span>
+        </div>
+        <div class="archive-arch-meta">
+          <span class="archive-mood-num">0{{$index + 1}}</span>
+          <h3 class="archive-arch-title">{{cat.name}}</h3>
+          <p class="archive-arch-desc">{{cat.description}}</p>
+          <span class="archive-explore-link">Enter Collection <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </a>
     </div>
   </div>
 </section>
 
-<!-- Section 4: Best Selling Products -->
-<section class="section bg-ivory" reveal-group>
+<!-- =========================================================================
+     FEATURE ONE — THE RACK ("Every silk, on the rail.")
+     ========================================================================= -->
+<section class="section bg-ivory rack-section" reveal-group>
   <div class="container">
     <div class="section-head" data-reveal>
       <div>
-        <span class="section-eyebrow">Collector Favourites</span>
-        <h2 class="section-title">Best Selling Patola</h2>
-        <p class="section-subtitle">Most admired heirloom sarees chosen by brides, connoisseurs, and textile collectors across India.</p>
+        <span class="section-eyebrow"><i class="fa-solid fa-shirt"></i> Boutique Chrome Clothes Rail</span>
+        <h2 class="section-title">Every silk, on the rail.</h2>
+        <div class="rack-captions-bar">
+          <span>Explore the collection &middot; {{filteredRackProducts.length}} pieces</span>
+          <span class="rack-caption-dot" aria-hidden="true">&middot;</span>
+          <span>Verified museum &amp; Patan Patola archives</span>
+        </div>
       </div>
-      <a href="#!/shop" class="btn btn-primary">Shop All Patola <i class="fa-solid fa-arrow-right"></i></a>
-    </div>
-
-    <div class="grid grid-4">
-      <product-card data-reveal ng-repeat="prod in bestSellingProducts track by prod.id" product="prod"></product-card>
-    </div>
-  </div>
-</section>
-
-<!-- Section 5: New Arrivals -->
-<section class="section" reveal-group>
-  <div class="container">
-    <div class="section-head" data-reveal>
-      <div>
-        <span class="section-eyebrow">Fresh Off the Loom</span>
-        <h2 class="section-title">New Arrivals</h2>
-        <p class="section-subtitle">Recently completed sarees and limited-edition weaves added by our partner handloom studios.</p>
+      <div class="carousel-nav-group">
+        <button type="button" class="carousel-arrow-btn" ng-click="scrollRackRail(-1)" aria-label="Scroll clothes rail left">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button type="button" class="carousel-arrow-btn" ng-click="scrollRackRail(1)" aria-label="Scroll clothes rail right">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
       </div>
-      <a href="#!/shop" class="btn btn-outline">Browse New Weaves <i class="fa-solid fa-arrow-right"></i></a>
     </div>
 
-    <div class="grid grid-4">
-      <product-card data-reveal ng-repeat="prod in newArrivals track by prod.id" product="prod"></product-card>
+    <!-- Real-Count Filter Chips -->
+    <div class="rack-filter-bar" role="group" aria-label="Filter The Rack" data-reveal>
+      <button type="button"
+        class="rack-chip"
+        ng-repeat="chip in rackFilters track by chip.slug"
+        ng-class="{active: activeRackCategory === chip.slug}"
+        ng-click="setRackCategory(chip.slug)">
+        <span>{{chip.label}}</span>
+        <span class="rack-chip-count">{{chip.count}}</span>
+      </button>
     </div>
-  </div>
-</section>
 
-<!-- Section 6: Authentic Craftsmanship / Our Heritage -->
-<section class="heritage-section" reveal-group>
-  <div class="container">
-    <div class="section-head" style="margin-bottom:40px;" data-reveal>
-      <div>
-        <span class="section-eyebrow">Authentic Craftsmanship &middot; Our Heritage</span>
-        <h2 class="section-title" style="color:var(--color-warm-white);">Centuries of Precision on the Loom</h2>
-        <p class="section-subtitle" style="color:rgba(248,245,239,0.78);">
-          From the sacred geometric carvings of Rani Ki Vav to months of hand-tying and double-ikat alignment in Patan, explore every stage of authentic Patola artistry.
-        </p>
+    <!-- Chrome Clothes Rail + Wooden Hangers -->
+    <div class="rack-showroom-stage" data-reveal>
+      <div class="rack-chrome-rod" aria-hidden="true">
+        <span class="rack-chrome-end rack-chrome-end--l"></span>
+        <span class="rack-chrome-end rack-chrome-end--r"></span>
       </div>
-      <a href="#!/about" class="btn btn-gold">Read Our Heritage Story <i class="fa-solid fa-arrow-right"></i></a>
-    </div>
 
-    <div class="heritage-grid" data-reveal>
-      <div class="heritage-media-card">
-        <img ng-src="{{heritageChapters[activeHeritage].image}}" alt="{{heritageChapters[activeHeritage].alt}}" img-fallback>
-        <div class="heritage-media-caption">
-          <div>
-            <span class="badge badge-gold mb-1">{{heritageChapters[activeHeritage].tag}}</span>
-            <div class="font-heading" style="font-size:1.25rem;color:var(--color-warm-white);font-weight:600;">
-              {{heritageChapters[activeHeritage].title}}
+      <div id="patola-rack-rail" class="rack-rail-track rack-rail-track--boutique">
+        <div class="rack-item-wrap rack-item-slide" ng-repeat="prod in filteredRackProducts track by prod.id">
+          <button type="button" class="rack-hanger-btn rack-hanger-btn--boutique"
+            ng-mouseenter="hoverRackItem(prod)"
+            ng-mouseleave="hoverRackItem(null)"
+            ng-focus="hoverRackItem(prod)"
+            ng-click="openRackDetail(prod)"
+            aria-label="Inspect {{prod.name}}">
+            <div class="rack-hook rack-hook--chrome" aria-hidden="true"></div>
+            <div class="rack-wooden-hanger" aria-hidden="true"></div>
+            <div class="rack-saree-drape">
+              <img ng-src="{{prod.rackDisplayImage || prod.image}}" alt="{{prod.name}} hanging on wooden hanger" img-fallback loading="lazy">
+              <div class="rack-drape-folds" aria-hidden="true"></div>
+              <span class="rack-weave-pill">{{prod.weavingType}}</span>
             </div>
-          </div>
-          <span style="font-size:0.78rem;color:rgba(248,245,239,0.75);">{{heritageChapters[activeHeritage].location}}</span>
+          </button>
         </div>
       </div>
 
-      <div class="heritage-chapters">
-        <button type="button" class="heritage-chapter-btn"
-          ng-repeat="ch in heritageChapters track by $index"
-          ng-class="{active: activeHeritage === $index}"
-          ng-click="setHeritageChapter($index)">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:var(--color-antique-gold-light);font-weight:600;">
-              Chapter {{ch.step}} &middot; {{ch.tag}}
-            </span>
-            <i class="fa-solid fa-arrow-right text-gold" ng-if="activeHeritage === $index" style="font-size:12px;"></i>
-          </div>
-          <h3 style="color:var(--color-warm-white);font-size:1.35rem;margin-bottom:6px;">{{ch.title}}</h3>
-          <p style="color:rgba(248,245,239,0.78);font-size:0.88rem;margin:0;">{{ch.summary}}</p>
+      <div class="rack-floor-shadow" aria-hidden="true"></div>
+
+      <!-- Hover / Active Name & Price Readout Below the Rail -->
+      <div class="rack-below-readout" ng-if="currentRackProduct">
+        <div class="rack-below-info">
+          <span class="rack-below-tag" ng-if="hoveredRackProduct">Hovered Piece</span>
+          <span class="rack-below-tag" ng-if="!hoveredRackProduct">On the Rail</span>
+          <span class="rack-below-name">{{currentRackProduct.name}}</span>
+          <span class="rack-below-price">{{effectivePrice(currentRackProduct) | inr}}</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" ng-click="openRackDetail(currentRackProduct)">
+          Lift off Rail <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
         </button>
       </div>
     </div>
   </div>
 </section>
 
-<!-- Section 7: Featured Sellers -->
-<section class="section" reveal-group>
+<!-- =========================================================================
+     FEATURE TWO — TRY THE LOOK ("Try the Look.")
+     ========================================================================= -->
+<section class="section lookbook-section lookbook-section--white" reveal-group>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="section-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Editorial Styling Showcase</span>
+        <h2 class="section-title lookbook-heading">Try the Look.</h2>
+        <p class="section-subtitle">Discover Patola styles, beautifully styled from head to toe.</p>
+      </div>
+      <div class="lookbook-header-controls">
+        <span class="lookbook-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> Scroll or drag</span>
+        <div class="carousel-nav-group">
+          <button type="button" class="carousel-arrow-btn" ng-click="prevLook()" aria-label="Previous look">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <span class="lookbook-counter-pill">{{activeLookIndex + 1}} of {{looks.length}} &middot; {{currentLook.shortTitle}}</span>
+          <button type="button" class="carousel-arrow-btn" ng-click="nextLook()" aria-label="Next look">
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lookbook-layout" data-reveal>
+      <!-- Left: Pure White Stage 8-Look Drag/Scroll Carousel -->
+      <div class="lookbook-stage lookbook-stage--white" swipe-stage on-prev="prevLook()" on-next="nextLook()">
+        <div class="lookbook-stage-glow" aria-hidden="true"></div>
+        <div class="lookbook-track lookbook-track--tall">
+          <button type="button"
+            class="lookbook-card lookbook-card--full"
+            ng-repeat="look in looks track by $index"
+            ng-class="{'is-center': lookOffsets[$index] === 0, 'is-near': Math.abs(lookOffsets[$index]) === 1, 'is-far': Math.abs(lookOffsets[$index]) >= 2}"
+            ng-style="lookStyles[$index]"
+            ng-click="selectLook($index)"
+            aria-label="Select look {{$index + 1}} of {{looks.length}}: {{look.shortTitle}}">
+            <!-- Full-Length Styled Saree Editorial Plate on White Stage -->
+            <div class="lookbook-model-plate">
+              <!-- Styled Blouse & Jewellery Crown -->
+              <div class="lookbook-styled-bodice" ng-style="{'background-color': look.blouseHex}">
+                <span class="lookbook-jhumka lookbook-jhumka--l" aria-hidden="true"></span>
+                <span class="lookbook-jhumka lookbook-jhumka--r" aria-hidden="true"></span>
+                <span class="lookbook-choker" aria-hidden="true"></span>
+                <span class="lookbook-bangles" aria-hidden="true"></span>
+              </div>
+              <!-- Ottiyanam Waist Belt -->
+              <div class="lookbook-ottiyanam" aria-hidden="true">
+                <span class="lookbook-ottiyanam-gem"></span>
+              </div>
+              <!-- Full-Length Draped Authentic Patola Saree -->
+              <div class="lookbook-saree-skirt">
+                <img ng-src="{{look.image}}" alt="{{look.title}} full-length styled Patola saree look" img-fallback>
+                <div class="lookbook-pleat-sheen" aria-hidden="true"></div>
+              </div>
+              <div class="lookbook-pallu-ribbon" aria-hidden="true">
+                <img ng-src="{{look.palluImage || look.image}}" alt="" img-fallback>
+              </div>
+            </div>
+
+            <div class="lookbook-card-footer">
+              <span class="lookbook-num">{{$index + 1}} of {{looks.length}} &middot; {{look.mood}}</span>
+              <div class="lookbook-card-title">{{look.shortTitle}}</div>
+            </div>
+          </button>
+        </div>
+
+        <div class="lookbook-stage-bar">
+          <div class="lookbook-dots" style="margin-top:0;">
+            <button type="button" class="lookbook-dot" ng-repeat="look in looks track by $index"
+              ng-class="{active: activeLookIndex === $index}"
+              ng-click="selectLook($index)"
+              aria-label="Look {{$index + 1}}"></button>
+          </div>
+          <span class="lookbook-scroll-hint lookbook-scroll-hint--subtle">{{currentLook.archivalSource || 'Archival Patola Drapes'}} &middot; Scroll or drag</span>
+        </div>
+      </div>
+
+      <!-- Right: "In this look" Panel -->
+      <aside class="lookbook-panel lookbook-panel--white" aria-label="In this look">
+        <div class="lookbook-panel-head">
+          <div>
+            <span class="section-eyebrow" style="margin-bottom:4px;">In this look &middot; {{activeLookIndex + 1}} of {{looks.length}}</span>
+            <h3 class="lookbook-panel-title">{{currentLook.title}}</h3>
+            <p class="text-muted" style="font-size:0.84rem;margin:0;">{{currentLook.note}}</p>
+          </div>
+          <span class="badge badge-gold">{{currentLook.items.length}} Pieces</span>
+        </div>
+
+        <div class="lookbook-items">
+          <div class="lookbook-item" ng-repeat="entry in currentLook.items track by entry.product.id">
+            <a href="#!/product/{{entry.product.id}}" class="lookbook-item-thumb">
+              <img ng-src="{{entry.product.image}}" alt="{{entry.product.name}}" img-fallback>
+            </a>
+            <div class="lookbook-item-info">
+              <div class="lookbook-item-role">{{entry.role}}</div>
+              <a href="#!/product/{{entry.product.id}}" class="lookbook-item-name">{{entry.product.name}}</a>
+              <div class="lookbook-item-price">
+                <span>{{effectivePrice(entry.product) | inr}}</span>
+                <span class="price-original" ng-if="entry.product.discountPrice && entry.product.discountPrice < entry.product.price">
+                  {{entry.product.price | inr}}
+                </span>
+              </div>
+            </div>
+            <div class="lookbook-item-actions">
+              <button type="button" class="btn-circle-icon" ng-class="{active: isWished(entry.product)}"
+                ng-click="toggleWish(entry.product, $event)" aria-label="Save {{entry.product.name}} to wishlist">
+                <i ng-class="isWished(entry.product) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+              </button>
+              <button type="button" class="btn-circle-plus"
+                ng-click="addToCart(entry.product, $event)"
+                ng-disabled="entry.product.stock <= 0"
+                aria-label="Add {{entry.product.name}} to bag">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lookbook-panel-footer">
+          <div class="lookbook-price-summary">
+            <div>
+              <div class="text-muted" style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;">
+                Bundle Price &middot; <span class="text-success fw-700">10% OFF</span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span class="lookbook-total-price">{{currentLookBundleTotal | inr}}</span>
+                <span class="price-original">{{currentLookEffectiveTotal | inr}}</span>
+              </div>
+            </div>
+            <span class="badge badge-success">
+              Save {{currentLookBundleDiscount | inr}}
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-gold btn-lg" style="flex:1;" ng-click="addFullLookToBag(currentLook)">
+              <i class="fa-solid fa-bag-shopping"></i> Add full look to bag
+            </button>
+            <button type="button" class="btn btn-secondary btn-lg" ng-click="toggleLookWishlist(currentLook)"
+              aria-label="Save complete look to wishlist">
+              <i ng-class="isLookWished(currentLook) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart'"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     SECTION 6: PICK A PATOLA — CURVED INTERACTIVE COLLECTION
+     ========================================================================= -->
+<section class="section bg-ivory pick-section" reveal-group>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> Curated Showroom Arc</span>
+        <h2 class="section-title">Pick a Patola</h2>
+        <p class="section-subtitle">Glide across collector sarees directly from our live marketplace catalog. Click the featured saree for full-screen inspection.</p>
+      </div>
+      <div class="carousel-nav-group">
+        <button type="button" class="carousel-arrow-btn" ng-click="prevPick()" aria-label="Previous saree">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button type="button" class="carousel-arrow-btn" ng-click="nextPick()" aria-label="Next saree">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="pick-arc-stage" swipe-stage on-prev="prevPick()" on-next="nextPick()" data-reveal>
+      <article class="pick-card"
+        ng-repeat="prod in pickProducts track by prod.id"
+        ng-class="{'is-center': $index === pickIndex}"
+        ng-style="pickStyles[$index]"
+        ng-click="$index === pickIndex ? openPickFullscreen(prod) : selectPick($index)">
+        <div class="pick-card-inner" tilt3d>
+          <div class="pick-card-media">
+            <img ng-src="{{prod.image}}" alt="{{prod.name}} – {{prod.weavingType}}" img-fallback loading="lazy">
+            <button type="button" class="product-card-wishlist" ng-class="{active: isWished(prod)}"
+              ng-click="toggleWish(prod, $event)" aria-label="Wishlist {{prod.name}}">
+              <i ng-class="isWished(prod) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
+            </button>
+            <span class="badge badge-gold pick-weave-badge">{{prod.weavingType}}</span>
+            <div class="pick-hover-detail">
+              <span>{{prod.pattern}} Motif &middot; {{prod.origin}}</span>
+              <a href="" ng-click="openPickFullscreen(prod); $event.stopPropagation(); $event.preventDefault();">Inspect &rarr;</a>
+            </div>
+          </div>
+          <div class="pick-card-body">
+            <h3 class="pick-card-title">
+              <a href="#!/product/{{prod.id}}" ng-click="$event.stopPropagation()">{{prod.name}}</a>
+            </h3>
+            <div class="pick-card-footer">
+              <div>
+                <div class="price-current">{{effectivePrice(prod) | inr}}</div>
+                <div class="price-original" ng-if="prod.discountPrice && prod.discountPrice < prod.price">{{prod.price | inr}}</div>
+              </div>
+              <button type="button" class="pick-cart-round" ng-click="addToCart(prod, $event)"
+                ng-disabled="prod.stock <= 0" aria-label="Add {{prod.name}} to cart">
+                <i class="fa-solid fa-bag-shopping"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     SECTION 9: THE MUSE FILM — HERITAGE STORYTELLING
+     ========================================================================= -->
+<section class="muse-film-section" reveal-group>
+  <div class="container">
+    <div class="text-center mb-8" data-reveal>
+      <span class="section-eyebrow"><i class="fa-solid fa-film"></i> The Muse Film &middot; Heritage Storytelling</span>
+      <h2 class="section-title" style="color:var(--color-warm-white);font-size:clamp(2.1rem, 4vw, 3.2rem);">Feel the Art of Patola.</h2>
+      <p class="section-subtitle" style="margin:0 auto;color:rgba(248,245,239,0.78);">
+        Journey from the 11th-century stone carvings of Rani Ki Vav to the rhythmic double-ikat looms of Gujarat.
+      </p>
+    </div>
+
+    <div class="muse-film-stage" data-reveal>
+      <!-- Left Opposite-Scrolling Vertical Image Column -->
+      <div class="muse-side-column muse-side-column--left" aria-hidden="true">
+        <div class="muse-col-track muse-col-track--up">
+          <div class="muse-col-card" ng-repeat="item in museLeftColumn track by $index">
+            <img ng-src="{{item.img}}" alt="{{item.alt}}" loading="lazy">
+          </div>
+          <div class="muse-col-card" ng-repeat="item in museLeftColumn track by ('dup-' + $index)">
+            <img ng-src="{{item.img}}" alt="" loading="lazy">
+          </div>
+        </div>
+      </div>
+
+      <!-- Central 16:9 Framed Heritage Story Showcase -->
+      <div class="muse-film-center">
+        <div class="muse-film-frame" ng-class="{'is-playing': museFilmPlaying}">
+          <span class="muse-corner muse-corner--tl" aria-hidden="true"></span>
+          <span class="muse-corner muse-corner--tr" aria-hidden="true"></span>
+          <span class="muse-corner muse-corner--bl" aria-hidden="true"></span>
+          <span class="muse-corner muse-corner--br" aria-hidden="true"></span>
+
+          <img ng-src="{{heritageChapters[activeHeritage].image}}" alt="{{heritageChapters[activeHeritage].alt}}" img-fallback>
+          <div class="muse-film-vignette"></div>
+
+          <div class="muse-film-top-controls">
+            <span class="badge badge-gold">
+              Chapter {{heritageChapters[activeHeritage].step}} &middot; {{heritageChapters[activeHeritage].tag}}
+            </span>
+            <div class="flex items-center gap-2">
+              <button type="button" class="muse-control-pill" ng-click="toggleMuseFilm()" aria-label="{{museFilmPlaying ? 'Pause story' : 'Play story'}}">
+                <i class="fa-solid" ng-class="museFilmPlaying ? 'fa-pause' : 'fa-play'"></i>
+              </button>
+              <button type="button" class="muse-control-pill" ng-click="toggleMuseSound()" aria-label="{{museSoundOn ? 'Mute ambient sound' : 'Play ambient sound'}}">
+                <i class="fa-solid" ng-class="museSoundOn ? 'fa-volume-high' : 'fa-volume-xmark'"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="muse-film-caption">
+            <div class="muse-film-loc">{{heritageChapters[activeHeritage].location}}</div>
+            <h3>{{heritageChapters[activeHeritage].title}}</h3>
+            <p>{{heritageChapters[activeHeritage].summary}}</p>
+            <div class="muse-chapter-dots">
+              <button type="button" class="muse-chapter-dot"
+                ng-repeat="ch in heritageChapters track by $index"
+                ng-class="{active: activeHeritage === $index}"
+                ng-click="setHeritageChapter($index)"
+                aria-label="Chapter {{ch.step}}"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-6">
+          <a href="#!/shop" class="btn btn-gold btn-lg">
+            Explore the Collection <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Right Opposite-Scrolling Vertical Image Column -->
+      <div class="muse-side-column muse-side-column--right" aria-hidden="true">
+        <div class="muse-col-track muse-col-track--down">
+          <div class="muse-col-card" ng-repeat="item in museRightColumn track by $index">
+            <img ng-src="{{item.img}}" alt="{{item.alt}}" loading="lazy">
+          </div>
+          <div class="muse-col-card" ng-repeat="item in museRightColumn track by ('dup-' + $index)">
+            <img ng-src="{{item.img}}" alt="" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     SECTION 10: THE MUSE REELS — PATOLA IN MOTION (5 Curved 3D Vertical Cards)
+     ========================================================================= -->
+<section class="section bg-ivory reels-section" reveal-group>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="section-eyebrow"><i class="fa-solid fa-clapperboard"></i> The Muse Reels</span>
+        <h2 class="section-title">Patola in Motion</h2>
+        <p class="section-subtitle">Five vertical weave reels showcasing authentic Gujarat craft stories, silk lustre, and verified atelier provenance.</p>
+      </div>
+      <div class="carousel-nav-group">
+        <button type="button" class="carousel-arrow-btn" ng-click="prevReel()" aria-label="Previous reel">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button type="button" class="carousel-arrow-btn" ng-click="toggleReelPlay()" aria-label="{{reelPlaying ? 'Pause reel' : 'Play reel'}}">
+          <i class="fa-solid" ng-class="reelPlaying ? 'fa-pause' : 'fa-play'"></i>
+        </button>
+        <button type="button" class="carousel-arrow-btn" ng-click="nextReel()" aria-label="Next reel">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="reels-3d-stage" swipe-stage on-prev="prevReel()" on-next="nextReel()" data-reveal>
+      <article class="reel-card"
+        ng-repeat="reel in museReels track by reel.id"
+        ng-class="{'is-center': $index === activeReelIndex}"
+        ng-style="reelStyles[$index]"
+        ng-click="selectReel($index)">
+        <img ng-src="{{reelFrameFor(reel, $index)}}" alt="{{reel.title}} – {{reel.location}}" img-fallback>
+        <div class="reel-card-shade"></div>
+
+        <div class="reel-card-top">
+          <span class="reel-num-pill">REEL {{reel.number}}</span>
+          <span class="reel-duration-pill"><i class="fa-regular fa-clock"></i> {{reel.duration}}</span>
+        </div>
+
+        <button type="button" class="reel-center-play" ng-if="$index === activeReelIndex"
+          ng-click="toggleReelPlay(); $event.stopPropagation()"
+          aria-label="{{reelPlaying ? 'Pause reel' : 'Play reel'}}">
+          <i class="fa-solid" ng-class="reelPlaying ? 'fa-pause' : 'fa-play'"></i>
+        </button>
+
+        <div class="reel-card-bottom">
+          <span class="reel-fabric-tag">{{reel.fabric}}</span>
+          <h3 class="reel-title">{{reel.title}}</h3>
+          <div class="reel-location"><i class="fa-solid fa-location-dot"></i> {{reel.location}}</div>
+          <div class="reel-progress-bar" ng-if="$index === activeReelIndex">
+            <span class="reel-progress-fill" ng-style="{width: reelProgress + '%'}"></span>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="reels-controls-bar" data-reveal>
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="fw-600">Reel {{currentReel.number}}: {{currentReel.title}}</span>
+        <span class="text-muted" style="font-size:0.85rem;">{{currentReel.fabric}} &middot; {{currentReel.location}}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="#!/product/{{currentReel.productId}}" class="btn btn-outline btn-sm">Shop Featured Saree</a>
+        <button type="button" class="btn btn-primary btn-sm" ng-click="openReelFullscreen()">
+          <i class="fa-solid fa-expand"></i> Fullscreen
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Muse Reel Fullscreen Modal -->
+<div class="rack-modal-backdrop" ng-if="reelFullscreen" ng-click="closeReelFullscreen()" role="dialog" aria-modal="true" aria-label="Fullscreen Patola Reel">
+  <div class="reel-fullscreen-card" ng-click="$event.stopPropagation()">
+    <button type="button" class="rack-close-btn" ng-click="closeReelFullscreen()" aria-label="Close fullscreen reel">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+    <div class="reel-fullscreen-media">
+      <img ng-src="{{reelFrameFor(currentReel, activeReelIndex)}}" alt="{{currentReel.title}}" img-fallback>
+      <div class="reel-card-shade"></div>
+      <div class="reel-card-top">
+        <span class="reel-num-pill">REEL {{currentReel.number}} &middot; {{currentReel.fabric}}</span>
+        <span class="reel-duration-pill">{{currentReel.duration}}</span>
+      </div>
+      <div class="reel-card-bottom">
+        <h3 class="reel-title" style="font-size:1.75rem;">{{currentReel.title}}</h3>
+        <div class="reel-location mb-3"><i class="fa-solid fa-location-dot"></i> {{currentReel.location}}</div>
+        <div class="reel-progress-bar mb-4">
+          <span class="reel-progress-fill" ng-style="{width: reelProgress + '%'}"></span>
+        </div>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-outline-light btn-sm" ng-click="prevReel()"><i class="fa-solid fa-arrow-left"></i> Prev</button>
+            <button type="button" class="btn btn-gold btn-sm" ng-click="toggleReelPlay()">
+              <i class="fa-solid" ng-class="reelPlaying ? 'fa-pause' : 'fa-play'"></i> {{reelPlaying ? 'Pause' : 'Play'}}
+            </button>
+            <button type="button" class="btn btn-outline-light btn-sm" ng-click="nextReel()">Next <i class="fa-solid fa-arrow-right"></i></button>
+          </div>
+          <a href="#!/product/{{currentReel.productId}}" class="btn btn-gold btn-sm" ng-click="closeReelFullscreen()">View Saree</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================================
+     SECTION 11: THE BRIDAL COLLECTION (Curved Arch Carousel)
+     ========================================================================= -->
+<section class="section bridal-section" reveal-group>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="section-eyebrow"><i class="fa-solid fa-crown"></i> Trousseau &amp; Heirloom</span>
+        <h2 class="section-title">The Bridal Collection</h2>
+        <p class="section-subtitle">Ceremonial Patan Double Ikat and zari-bordered bridal Patola crafted for milestone celebrations.</p>
+      </div>
+      <div class="carousel-nav-group">
+        <button type="button" class="carousel-arrow-btn" ng-click="prevBridal()" aria-label="Previous bridal saree">
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <button type="button" class="carousel-arrow-btn" ng-click="nextBridal()" aria-label="Next bridal saree">
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="bridal-arc-stage" swipe-stage on-prev="prevBridal()" on-next="nextBridal()" data-reveal>
+      <article class="bridal-arch-card"
+        ng-repeat="prod in bridalProducts track by prod.id"
+        ng-class="{'is-center': $index === bridalIndex}"
+        ng-style="bridalStyles[$index]"
+        ng-click="selectBridal($index)">
+        <div class="bridal-arch-frame">
+          <img ng-src="{{prod.image}}" alt="{{prod.name}} bridal Patola saree" img-fallback loading="lazy">
+          <span class="badge badge-success bridal-discount-badge" ng-if="(prod | discountPct) > 0">
+            {{prod | discountPct}}% OFF
+          </span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Active Centre Bridal Saree Details -->
+    <div class="bridal-spotlight" ng-if="currentBridal" data-reveal>
+      <div class="bridal-spotlight-badges">
+        <span class="badge badge-gold">{{currentBridal.weavingType}}</span>
+        <span class="badge badge-wine">{{currentBridal.fabric}}</span>
+      </div>
+      <h3 class="bridal-spotlight-title">
+        <a href="#!/product/{{currentBridal.id}}">{{currentBridal.name}}</a>
+      </h3>
+      <p class="bridal-spotlight-pallu">
+        <strong>Pallu &amp; Motif:</strong> {{currentBridal.pattern}} weave &middot; {{currentBridal.description}}
+      </p>
+      <div class="bridal-spotlight-price-row">
+        <span class="bridal-spotlight-price">{{effectivePrice(currentBridal) | inr}}</span>
+        <span class="price-original" ng-if="currentBridal.discountPrice && currentBridal.discountPrice < currentBridal.price">{{currentBridal.price | inr}}</span>
+      </div>
+      <div class="flex items-center justify-center gap-3 flex-wrap">
+        <button type="button" class="btn btn-primary btn-lg" ng-click="addToCart(currentBridal, $event)" ng-disabled="currentBridal.stock <= 0">
+          <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+        </button>
+        <button type="button" class="btn btn-secondary btn-lg" ng-click="toggleWish(currentBridal, $event)">
+          <i ng-class="isWished(currentBridal) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart'"></i>
+          {{isWished(currentBridal) ? 'Saved' : 'Wishlist'}}
+        </button>
+        <a href="#!/product/{{currentBridal.id}}" class="btn btn-outline btn-lg">Full Specifications</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================================
+     FEATURED GUJARAT ATELIERS, VOICES & JOURNAL (Unified Luxury Aesthetic)
+     ========================================================================= -->
+<section class="section bg-ivory" reveal-group>
   <div class="container">
     <div class="section-head" data-reveal>
       <div>
@@ -230,8 +730,7 @@
   </div>
 </section>
 
-<!-- Section 8: Customer Reviews & Testimonials -->
-<section class="section bg-ivory" reveal-group>
+<section class="section" reveal-group>
   <div class="container">
     <div class="text-center mb-8" data-reveal>
       <span class="section-eyebrow">Trusted by Collectors &amp; Weavers</span>
@@ -255,7 +754,6 @@
   </div>
 </section>
 
-<!-- Section 9: Become a Seller CTA -->
 <section class="section-sm" reveal-group>
   <div class="container">
     <div class="seller-cta-box" data-reveal>
@@ -274,7 +772,6 @@
   </div>
 </section>
 
-<!-- Section 10: PatolaHaat Journal Newsletter -->
 <section class="section-sm mb-8" reveal-group>
   <div class="container">
     <div class="newsletter-box" data-reveal>

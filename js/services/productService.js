@@ -2,10 +2,13 @@
   'use strict';
 
   angular.module('patolaApp').factory('ProductService', ['DataService', function (DataService) {
-    function getAll(includeUnapproved) {
+    function getAll(includeUnapproved, includeCompanions) {
       var list = DataService.get('products', []);
-      if (includeUnapproved) return list;
-      return list.filter(function (p) { return p.status === 'approved'; });
+      return list.filter(function (p) {
+        if (!includeCompanions && p.isLookCompanion) return false;
+        if (!includeUnapproved && p.status !== 'approved') return false;
+        return true;
+      });
     }
 
     function getById(id) {
@@ -152,8 +155,15 @@
       return item;
     }
 
+    function getCompanions() {
+      return DataService.get('products', []).filter(function (p) {
+        return !!p.isLookCompanion && p.status === 'approved';
+      });
+    }
+
     return {
       getAll: getAll,
+      getCompanions: getCompanions,
       getById: getById,
       getBySeller: getBySeller,
       getByCategory: getByCategory,

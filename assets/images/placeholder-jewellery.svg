@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750" role="img" aria-label="Heritage Jewellery Styling Placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E141B"/>
+      <stop offset="55%" stop-color="#3D1121"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DEC28A"/>
+      <stop offset="50%" stop-color="#C6A15B"/>
+      <stop offset="100%" stop-color="#9A7634"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="750" fill="url(#bg)"/>
+  <rect x="24" y="24" width="552" height="702" rx="18" fill="none" stroke="#C6A15B" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M90,620 L90,260 A210,210 0 0,1 510,260 L510,620 Z" fill="none" stroke="#C6A15B" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Stylized Kundan Necklace Motif -->
+  <g transform="translate(300,320)">
+    <path d="M-120,-65 C-90,55 90,55 120,-65" fill="none" stroke="url(#gold)" stroke-width="4"/>
+    <path d="M-95,-45 C-70,38 70,38 95,-45" fill="none" stroke="#F8F5EF" stroke-opacity="0.7" stroke-width="1.5"/>
+    <circle cx="-118" cy="-65" r="7" fill="url(#gold)"/>
+    <circle cx="118" cy="-65" r="7" fill="url(#gold)"/>
+    <circle cx="-72" cy="-5" r="9" fill="#581C32" stroke="url(#gold)" stroke-width="2.5"/>
+    <circle cx="72" cy="-5" r="9" fill="#581C32" stroke="url(#gold)" stroke-width="2.5"/>
+    <circle cx="-36" cy="18" r="10" fill="#8B2635" stroke="url(#gold)" stroke-width="2.5"/>
+    <circle cx="36" cy="18" r="10" fill="#8B2635" stroke="url(#gold)" stroke-width="2.5"/>
+    <polygon points="0,4 22,28 0,54 -22,28" fill="#581C32" stroke="url(#gold)" stroke-width="3"/>
+    <circle cx="0" cy="28" r="7" fill="#F8F5EF"/>
+    <circle cx="0" cy="68" r="6" fill="url(#gold)"/>
+    <circle cx="-22" cy="56" r="4" fill="url(#gold)"/>
+    <circle cx="22" cy="56" r="4" fill="url(#gold)"/>
+  </g>
+  <text x="300" y="545" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F8F5EF" letter-spacing="2">HERITAGE JEWELLERY</text>
+  <text x="300" y="582" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#DEC28A" letter-spacing="3">ATELIER STYLING PLACEHOLDER</text>
+</svg>

@@ -1,7 +1,7 @@
-<section class="section-sm bg-ivory" ng-if="seller" style="border-bottom:1px solid var(--color-border);">
+<section class="page-hero-luxury" ng-if="seller">
   <div class="container">
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><a href="#!/sellers">Sellers</a><span>/</span><span>{{seller.shopName}}</span></div>
-    <div class="card seller-store-banner-card">
+    <div class="card seller-store-banner-card" style="color:var(--color-charcoal);border-color:rgba(198,161,91,0.5);">
       <div class="seller-store-banner-media">
         <img ng-src="{{seller.bannerImage}}" alt="{{seller.shopName}} atelier banner" img-fallback>
       </div>
@@ -10,8 +10,8 @@
           <span class="badge badge-gold"><i class="fa-solid fa-circle-check"></i> Verified Atelier</span>
           <span class="badge badge-wine">{{seller.specialty}}</span>
         </div>
-        <h1 style="font-size:2rem;margin-bottom:6px;">{{seller.shopName}}</h1>
-        <p class="text-muted" style="margin-bottom:12px;">{{seller.description}}</p>
+        <h1 style="font-size:2rem;margin-bottom:6px;color:var(--color-charcoal);">{{seller.shopName}}</h1>
+        <p class="text-muted" style="margin-bottom:12px;color:var(--color-muted-grey);">{{seller.description}}</p>
         <div class="flex gap-6 flex-wrap" style="font-size:0.88rem;">
           <span><i class="fa-solid fa-user text-wine"></i> Proprietor: <strong>{{seller.ownerName}}</strong></span>
           <span><i class="fa-solid fa-location-dot text-wine"></i> {{seller.address}}, {{seller.city}}, {{seller.state}} - {{seller.pincode}}</span>

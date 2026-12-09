@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750" role="img" aria-label="Patola Silk Potli Accessory Placeholder">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="55%" stop-color="#581C32"/>
+      <stop offset="100%" stop-color="#2A0B16"/>
+    </linearGradient>
+    <linearGradient id="gold2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DEC28A"/>
+      <stop offset="50%" stop-color="#C6A15B"/>
+      <stop offset="100%" stop-color="#9A7634"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="750" fill="url(#bg2)"/>
+  <rect x="24" y="24" width="552" height="702" rx="18" fill="none" stroke="#C6A15B" stroke-opacity="0.45" stroke-width="1.5"/>
+  <path d="M90,620 L90,260 A210,210 0 0,1 510,260 L510,620 Z" fill="none" stroke="#C6A15B" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Stylized Potli Clutch Motif -->
+  <g transform="translate(300,325)">
+    <path d="M-40,-85 C-40,-135 40,-135 40,-85" fill="none" stroke="url(#gold2)" stroke-width="3.5"/>
+    <path d="M-55,-60 L55,-60 L35,-30 L-35,-30 Z" fill="#8B2635" stroke="url(#gold2)" stroke-width="2"/>
+    <path d="M-38,-30 C-95,10 -95,95 -45,115 L45,115 C95,95 95,10 38,-30 Z" fill="#581C32" stroke="url(#gold2)" stroke-width="3"/>
+    <polygon points="0,12 24,38 0,64 -24,38" fill="none" stroke="#F8F5EF" stroke-width="2"/>
+    <polygon points="0,24 12,38 0,52 -12,38" fill="url(#gold2)"/>
+    <circle cx="-36" cy="78" r="5" fill="url(#gold2)"/>
+    <circle cx="0" cy="92" r="6" fill="url(#gold2)"/>
+    <circle cx="36" cy="78" r="5" fill="url(#gold2)"/>
+  </g>
+  <text x="300" y="545" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F8F5EF" letter-spacing="2">SILK POTLI &amp; CLUTCH</text>
+  <text x="300" y="582" text-anchor="middle" font-family="Georgia, serif" font-size="14" fill="#DEC28A" letter-spacing="3">ATELIER STYLING PLACEHOLDER</text>
+</svg>

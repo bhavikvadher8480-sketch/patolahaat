@@ -11,6 +11,8 @@
   .main-nav { gap: var(--space-3); }
   .main-nav-link { font-size: 0.82rem; }
   .header-icon-btn span.hide-sm { display: none; }
+  .archive-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .muse-film-stage { grid-template-columns: 120px minmax(0, 1fr) 120px; }
 }
 
 @media (max-width: 1023px) {
@@ -27,6 +29,10 @@
   }
 
   .hero-editorial-grid,
+  .hero-luxury-grid,
+  .lookbook-layout,
+  .rack-detail-grid,
+  .showroom-fullscreen-stage,
   .heritage-grid,
   .craft-grid,
   .pdp-grid,
@@ -37,6 +43,22 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .hero-showroom-vignette {
+    justify-content: flex-start;
+  }
+
+  .hero-arch-frame {
+    max-width: 340px;
+  }
+
+  .muse-film-stage {
+    grid-template-columns: 1fr;
+  }
+
+  .muse-side-column {
+    display: none;
+  }
+
   .hero-showcase-frame {
     max-width: 360px;
     justify-self: start;
@@ -44,6 +66,10 @@
 
   .category-collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .archive-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .trust-grid,
@@ -100,6 +126,163 @@
   .hero-editorial {
     min-height: auto;
     padding: var(--space-10) 0;
+  }
+
+  .hero-luxury {
+    min-height: auto;
+    padding: 132px 0 82px;
+  }
+
+  .archive-grid,
+  .archive-grid--3col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .lookbook-track,
+  .lookbook-track--tall {
+    height: 430px;
+  }
+
+  .lookbook-card,
+  .lookbook-card--full {
+    width: 228px;
+    height: 405px;
+  }
+
+  .lookbook-pallu-ribbon {
+    left: 24px;
+    width: 52px;
+    height: 220px;
+  }
+
+  .lookbook-saree-skirt {
+    width: 140px;
+  }
+
+  .lookbook-counter-pill {
+    font-size: 0.96rem;
+    padding: 5px 12px;
+  }
+
+  .lookbook-panel {
+    padding: var(--space-4);
+  }
+
+  .lookbook-item {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .lookbook-item-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+
+  .pick-arc-stage {
+    height: 455px;
+  }
+
+  .pick-card {
+    width: 240px;
+  }
+
+  .rack-item-wrap {
+    flex: 0 0 152px;
+  }
+
+  .rack-wooden-hanger {
+    width: 126px;
+  }
+
+  .rack-saree-drape {
+    width: 132px;
+  }
+
+  .rack-detail-card {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .rack-detail-grid {
+    padding: 0;
+  }
+
+  .rack-side-arrow {
+    top: auto;
+    bottom: 14px;
+    transform: none;
+  }
+
+  .rack-side-arrow--prev { left: 16px; }
+  .rack-side-arrow--next { right: 16px; }
+
+  .rack-center-track {
+    height: 270px;
+  }
+
+  .rack-center-slot {
+    width: 146px;
+  }
+
+  .rack-spotlight-card {
+    padding: var(--space-4);
+  }
+
+  .showroom-fullscreen-backdrop {
+    padding: var(--space-3);
+    align-items: flex-start;
+  }
+
+  .showroom-fullscreen-shell {
+    padding: var(--space-10) var(--space-4) var(--space-6);
+    max-height: none;
+  }
+
+  .showroom-fullscreen-stage {
+    padding: 0;
+    gap: var(--space-6);
+  }
+
+  .showroom-nav-arrow {
+    top: 18px;
+    transform: none;
+    width: 38px;
+    height: 38px;
+  }
+
+  .showroom-nav-arrow:hover {
+    transform: scale(1.06);
+  }
+
+  .showroom-nav-arrow--prev { left: 14px; }
+  .showroom-nav-arrow--next { left: 60px; right: auto; }
+
+  .muse-film-frame {
+    aspect-ratio: 4 / 3;
+  }
+
+  .muse-film-caption p {
+    display: none;
+  }
+
+  .reels-3d-stage {
+    height: 400px;
+  }
+
+  .reel-card {
+    width: 224px;
+    height: 365px;
+  }
+
+  .bridal-arc-stage {
+    height: 360px;
+  }
+
+  .bridal-arch-card {
+    width: 220px;
+  }
+
+  .bridal-spotlight {
+    padding: var(--space-5) var(--space-4);
   }
 
   .grid-4,

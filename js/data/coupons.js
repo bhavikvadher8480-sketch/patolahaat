@@ -58,6 +58,17 @@
       description: '20% bridal trousseau privilege above ₹60,000',
       active: false,
       expiry: '2026-12-31'
+    },
+    {
+      id: 'cpn-6',
+      code: 'LOOK10',
+      type: 'percent',
+      value: 10,
+      minOrder: 15000,
+      maxDiscount: null,
+      description: '10% Full-Look Bundle savings across complete styled ensembles',
+      active: true,
+      expiry: '2027-12-31'
     }
   ];
 })();

@@ -24,10 +24,14 @@
   }
 
   app.controller('HomeCtrl', [
-    '$scope', 'DataService', 'ProductService', 'SellerService', 'NotificationService',
-    function ($scope, DataService, ProductService, SellerService, NotificationService) {
+    '$rootScope', '$scope', '$interval', '$location', 'DataService', 'ProductService', 'SellerService', 'CartService', 'WishlistService', 'NotificationService',
+    function ($rootScope, $scope, $interval, $location, DataService, ProductService, SellerService, CartService, WishlistService, NotificationService) {
       $scope.categories = DataService.get('categories', []);
+      $scope.Math = window.Math;
       attachCategoryProducts($scope, ProductService);
+
+      var allSarees = ProductService.getAll(false, false);
+      $scope.allSarees = allSarees;
       $scope.bestSellingProducts = ProductService.getBestSellers(4);
       var bestIds = $scope.bestSellingProducts.map(function (p) { return p.id; });
       $scope.newArrivals = ProductService.getNewArrivals(4, bestIds);
@@ -36,7 +40,403 @@
       $scope.newsletterEmail = '';
       $scope.newsletterSuccess = false;
 
-      // Authentic Craftsmanship / Our Heritage Interactive Story
+      // Utility helpers connected to real services
+      $scope.effectivePrice = function (p) {
+        return p ? ProductService.effectivePrice(p) : 0;
+      };
+      $scope.sellerName = function (sellerId) {
+        var s = SellerService.getById(sellerId);
+        return s ? s.shopName : 'Verified Gujarat Atelier';
+      };
+      $scope.isWished = function (p) {
+        return p ? WishlistService.contains(p.id) : false;
+      };
+      $scope.toggleWish = function (p, event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        if (!p) return;
+        var added = WishlistService.toggle(p.id);
+        NotificationService.success(added ? 'Saved "' + p.name + '" to your wishlist.' : 'Removed from wishlist.');
+      };
+      $scope.addToCart = function (p, event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        if (!p || p.stock <= 0) return;
+        CartService.addItem(p, 1);
+        NotificationService.success('Added "' + p.name + '" to your shopping bag.');
+      };
+
+      // Hero Announcement Ticker
+      $scope.heroTickerItems = [
+        'PATOLA HERITAGE',
+        'DOUBLE IKAT',
+        'RAJKOT SINGLE IKAT',
+        'TRADITIONAL CRAFTSMANSHIP',
+        'THE BRIDAL COLLECTION'
+      ];
+
+      // -----------------------------------------------------------------------
+      // SECTION 5: TRY THE LOOK (8 Full-Length Styled Saree Looks on White Stage)
+      // -----------------------------------------------------------------------
+      function findProdById(id) {
+        return id ? ProductService.getById(id) : null;
+      }
+
+      var lookBlueprints = [
+        {
+          shortTitle: 'Navratna Crimson', title: 'Patan Royal Navratna', mood: 'Ceremonial Heirloom',
+          sareeId: 'prod-1', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
+          blouseHex: '#6E1D34', accentHex: '#C6A15B',
+          drapeImage: 'assets/images/rail/patola-rijks-navratna-drape.webp',
+          palluImage: 'assets/images/rail/patola-gujarat-crimson-drape.webp',
+          archivalSource: 'Rijksmuseum AK-MAK-1742-1 (CC0)',
+          note: 'Nine-gem double ikat styled head to toe with crimson silk blouse, kundan choker, chandbali jhumkas, ottiyanam & kangans.'
+        },
+        {
+          shortTitle: 'Indigo Fulvali', title: 'Fulvali Medallion Drape', mood: 'Collector Classic',
+          sareeId: 'prod-2', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-2', ottiyanamId: 'comp-ottiyanam-2', banglesId: 'comp-bangles-2',
+          blouseHex: '#24304C', accentHex: '#DEC28A',
+          drapeImage: 'assets/images/rail/patola-wovensouls-blue-drape.webp',
+          palluImage: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
+          archivalSource: 'Wovensouls Collection (CC BY-SA 4.0)',
+          note: 'Indigo & garnet floral medallions styled with temple gold choker, filigree jhumkas, ottiyanam & pearl kadas.'
+        },
+        {
+          shortTitle: 'Emerald Pan Bhat', title: 'Emerald Rajkot Glow', mood: 'Festive Celebration',
+          sareeId: 'prod-3', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-2', ottiyanamId: 'comp-ottiyanam-2', banglesId: 'comp-bangles-2',
+          blouseHex: '#1F4D3D', accentHex: '#C6A15B',
+          drapeImage: 'assets/images/rail/patola-cma-popat-drape.webp',
+          palluImage: 'assets/images/rail/patola-lacma-macro.webp',
+          archivalSource: 'Cleveland Museum of Art 1940.607 (CC0)',
+          note: 'Luminous single ikat Pan Bhat paired with silk blouse, temple choker, dome jhumkas, ottiyanam & kadas.'
+        },
+        {
+          shortTitle: 'Rattan Chok Zari', title: 'Rattan Chok Soirée', mood: 'Zari Statement',
+          sareeId: 'prod-4', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
+          blouseHex: '#7A1F2B', accentHex: '#D7B36A',
+          drapeImage: 'assets/images/rail/patola-lacma-wedding-drape.webp',
+          palluImage: 'assets/images/rail/patola-met-kunjar-pallu.webp',
+          archivalSource: 'LACMA M.71.37.2 (Public Domain)',
+          note: 'Diamond Rattan Chok weave finished with antique zari blouse, kundan choker, jhumkas, kempu ottiyanam & kangans.'
+        },
+        {
+          shortTitle: 'Bridal Maroon', title: 'Vohra Gaji Bridal Maroon', mood: 'Bridal Trousseau',
+          sareeId: 'prod-5', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
+          blouseHex: '#4E1424', accentHex: '#C6A15B',
+          drapeImage: 'assets/images/rail/patola-honolulu-heirloom-drape.webp',
+          palluImage: 'assets/images/rail/patola-wovensouls-tiger-macro.webp',
+          archivalSource: 'Honolulu Museum of Art (Public Domain)',
+          note: 'Wedding maroon Katan silk styled with bridal zari blouse, kundan choker, chandbali jhumkas, ottiyanam & kangans.'
+        },
+        {
+          shortTitle: 'Chhabdi Basket', title: 'Chhabdi Bhat Masterwork', mood: 'Museum Grade',
+          sareeId: 'prod-6', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
+          blouseHex: '#581C32', accentHex: '#DEC28A',
+          drapeImage: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
+          palluImage: 'assets/images/rail/patola-gujarat-crimson-drape.webp',
+          archivalSource: 'Cooper Hewitt CH 18437535 (Public Domain)',
+          note: 'Rare floral basket motif from Patan Looms paired with silk blouse, kundan choker, jhumkas, ottiyanam & kangans.'
+        },
+        {
+          shortTitle: 'Ivory Elephant', title: 'Ivory Elephant Heritage', mood: 'Royal Procession',
+          sareeId: 'prod-19', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-2',
+          blouseHex: '#2B2B30', accentHex: '#C6A15B',
+          drapeImage: 'assets/images/rail/patola-cma-kunjar-drape.webp',
+          palluImage: 'assets/images/rail/patola-met-kunjar-macro.webp',
+          archivalSource: 'Cleveland Museum of Art 1990.92 (CC0)',
+          note: 'Regal ivory and charcoal elephant motifs styled with contrast blouse, temple choker, jhumkas, ottiyanam & pearl kadas.'
+        },
+        {
+          shortTitle: 'Popat Kunjar Twill', title: 'Popat Kunjar Twill Grace', mood: 'Jamnagar Heritage',
+          sareeId: 'prod-9', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-2', ottiyanamId: 'comp-ottiyanam-2', banglesId: 'comp-bangles-2',
+          blouseHex: '#682032', accentHex: '#C6A15B',
+          drapeImage: 'assets/images/rail/patola-commons-magenta-drape.webp',
+          palluImage: 'assets/images/rail/patola-met-elephant-band.webp',
+          archivalSource: 'Wikimedia Commons Patola Study (CC BY-SA 4.0)',
+          note: 'Supple twill silk with ceremonial elephant motifs, filigree choker, dome jhumkas, engraved ottiyanam & kadas.'
+        }
+      ];
+
+      $scope.looks = lookBlueprints.map(function (bp, idx) {
+        var saree = findProdById(bp.sareeId) || allSarees[idx % Math.max(1, allSarees.length)] || null;
+        var items = [
+          { role: 'Saree', product: saree },
+          { role: 'Blouse', product: findProdById(bp.blouseId) },
+          { role: 'Choker', product: findProdById(bp.chokerId) },
+          { role: 'Jhumkas', product: findProdById(bp.jhumkaId) },
+          { role: 'Ottiyanam', product: findProdById(bp.ottiyanamId) },
+          { role: 'Bangles', product: findProdById(bp.banglesId) }
+        ].filter(function (entry) { return !!entry.product; });
+
+        return {
+          num: '0' + (idx + 1),
+          shortTitle: bp.shortTitle,
+          title: bp.title,
+          mood: bp.mood,
+          note: bp.note,
+          blouseHex: bp.blouseHex,
+          accentHex: bp.accentHex,
+          image: bp.drapeImage || (saree ? saree.image : 'assets/images/rail/patola-rijks-navratna-drape.webp'),
+          palluImage: bp.palluImage || bp.drapeImage,
+          archivalSource: bp.archivalSource || '',
+          saree: saree,
+          items: items
+        };
+      });
+
+      function responsiveStep(desktopPx, mobilePx) {
+        return (window.innerWidth <= 767) ? mobilePx : desktopPx;
+      }
+
+      $scope.activeLookIndex = 0;
+      $scope.lookOffsets = [];
+      $scope.lookStyles = [];
+      $scope.currentLook = $scope.looks[0] || null;
+      $scope.currentLookOriginalTotal = 0;
+      $scope.currentLookEffectiveTotal = 0;
+      $scope.currentLookBundleDiscount = 0;
+      $scope.currentLookBundleTotal = 0;
+
+      function syncLookState() {
+        var len = $scope.looks.length;
+        if (!len) return;
+        var look = $scope.looks[$scope.activeLookIndex] || $scope.looks[0];
+        $scope.currentLook = look;
+        $scope.lookOffsets = [];
+        $scope.lookStyles = [];
+        var step = responsiveStep(195, 130);
+        for (var i = 0; i < len; i++) {
+          var diff = i - $scope.activeLookIndex;
+          if (diff > len / 2) diff -= len;
+          if (diff < -len / 2) diff += len;
+          var abs = Math.abs(diff);
+          $scope.lookOffsets.push(diff);
+          $scope.lookStyles.push({
+            transform: 'translate3d(' + (diff * step) + 'px, ' + (abs * 14) + 'px, 0) scale(' + (1 - abs * 0.14) + ')',
+            zIndex: 20 - abs,
+            opacity: abs > 2 ? 0 : (1 - abs * 0.28)
+          });
+        }
+        var orig = look.items.reduce(function (sum, entry) { return sum + Number(entry.product.price || 0); }, 0);
+        var eff = look.items.reduce(function (sum, entry) { return sum + ProductService.effectivePrice(entry.product); }, 0);
+        var bundleDiscount = Math.round(eff * 0.10);
+        $scope.currentLookOriginalTotal = orig;
+        $scope.currentLookEffectiveTotal = eff;
+        $scope.currentLookBundleDiscount = bundleDiscount;
+        $scope.currentLookBundleTotal = Math.max(0, eff - bundleDiscount);
+      }
+
+      $scope.selectLook = function (idx) {
+        var len = $scope.looks.length;
+        if (!len) return;
+        $scope.activeLookIndex = ((idx % len) + len) % len;
+        syncLookState();
+      };
+      $scope.prevLook = function () { $scope.selectLook($scope.activeLookIndex - 1); };
+      $scope.nextLook = function () { $scope.selectLook($scope.activeLookIndex + 1); };
+      syncLookState();
+
+      $scope.isLookWished = function (look) {
+        if (!look || !look.items.length) return false;
+        return look.items.every(function (entry) { return WishlistService.contains(entry.product.id); });
+      };
+      $scope.toggleLookWishlist = function (look) {
+        if (!look || !look.items.length) return;
+        var allWished = $scope.isLookWished(look);
+        look.items.forEach(function (entry) {
+          if (allWished) {
+            if (WishlistService.contains(entry.product.id)) WishlistService.toggle(entry.product.id);
+          } else {
+            if (!WishlistService.contains(entry.product.id)) WishlistService.toggle(entry.product.id);
+          }
+        });
+        NotificationService.success(allWished
+          ? 'Removed "' + look.shortTitle + '" pieces from your wishlist.'
+          : 'Saved all ' + look.items.length + ' pieces from "' + look.shortTitle + '" to your wishlist.');
+      };
+
+      $scope.addFullLookToBag = function (look) {
+        if (!look) return;
+        var addedCount = 0;
+        look.items.forEach(function (entry) {
+          if (entry.product && entry.product.stock > 0) {
+            CartService.addItem(entry.product, 1);
+            addedCount++;
+          }
+        });
+        if (addedCount > 0) {
+          var couponRes = CartService.applyCoupon('LOOK10');
+          if (couponRes && couponRes.ok) {
+            NotificationService.success('Added full "' + look.shortTitle + '" look (' + addedCount + ' pieces) with 10% bundle savings (LOOK10).');
+          } else {
+            NotificationService.success('Added ' + addedCount + ' pieces from "' + look.shortTitle + '" to your bag.');
+          }
+        } else {
+          NotificationService.warning('Selected look pieces are currently out of stock.');
+        }
+      };
+
+      // -----------------------------------------------------------------------
+      // SECTION 6: PICK A PATOLA (Curved Horizontal Arc Carousel)
+      // -----------------------------------------------------------------------
+      $scope.pickProducts = allSarees.slice(0, 9);
+      $scope.pickIndex = Math.min(2, Math.floor($scope.pickProducts.length / 2));
+      $scope.pickStyles = [];
+
+      function syncPickStyles() {
+        var len = $scope.pickProducts.length;
+        $scope.pickStyles = [];
+        var step = responsiveStep(255, 150);
+        for (var i = 0; i < len; i++) {
+          var diff = i - $scope.pickIndex;
+          if (diff > len / 2) diff -= len;
+          if (diff < -len / 2) diff += len;
+          var abs = Math.abs(diff);
+          var tx = diff * step;
+          var ty = abs * abs * 14;
+          var rot = diff * 5.2;
+          var scale = Math.max(0.76, 1 - abs * 0.085);
+          var opacity = abs > 3 ? 0 : Math.max(0.42, 1 - abs * 0.2);
+          $scope.pickStyles.push({
+            transform: 'translate3d(' + tx + 'px, ' + ty + 'px, 0) rotate(' + rot + 'deg) scale(' + scale + ')',
+            opacity: opacity,
+            zIndex: 20 - abs,
+            pointerEvents: abs > 2 ? 'none' : 'auto'
+          });
+        }
+      }
+
+      $scope.selectPick = function (idx) {
+        var len = $scope.pickProducts.length;
+        if (!len) return;
+        $scope.pickIndex = ((idx % len) + len) % len;
+        syncPickStyles();
+      };
+      $scope.prevPick = function () { $scope.selectPick($scope.pickIndex - 1); };
+      $scope.nextPick = function () { $scope.selectPick($scope.pickIndex + 1); };
+      $scope.openPickFullscreen = function (prod) {
+        if ($rootScope.openQuickView) $rootScope.openQuickView(prod, $scope.pickProducts);
+      };
+      syncPickStyles();
+
+      // -----------------------------------------------------------------------
+      // SECTION 7: THE RACK — "Every silk, on the rail." (Chrome Rod + 9 Pieces)
+      // -----------------------------------------------------------------------
+      var rackBlueprints = [
+        {
+          id: 'prod-1', rackGroup: 'silk-sarees',
+          rackDisplayImage: 'assets/images/rail/patola-rijks-navratna-drape.webp',
+          rackGallery: ['assets/images/rail/patola-rijks-navratna-drape.webp', 'assets/images/rail/patola-gujarat-crimson-drape.webp', 'assets/images/rail/patola-met-kunjar-pallu.webp'],
+          archivalSource: 'Rijksmuseum AK-MAK-1742-1 (CC0)'
+        },
+        {
+          id: 'prod-3', rackGroup: 'silk-sarees',
+          rackDisplayImage: 'assets/images/rail/patola-cma-popat-drape.webp',
+          rackGallery: ['assets/images/rail/patola-cma-popat-drape.webp', 'assets/images/rail/patola-lacma-macro.webp'],
+          archivalSource: 'Cleveland Museum of Art 1940.607 (CC0)'
+        },
+        {
+          id: 'prod-8', rackGroup: 'half-sarees',
+          rackDisplayImage: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
+          rackGallery: ['assets/images/rail/patola-cooperhewitt-purple-drape.webp', 'assets/images/rail/patola-gujarat-crimson-drape.webp'],
+          archivalSource: 'Cooper Hewitt CH 18437535 (Public Domain)'
+        },
+        {
+          id: 'prod-14', rackGroup: 'half-sarees',
+          rackDisplayImage: 'assets/images/rail/patola-wovensouls-blue-drape.webp',
+          rackGallery: ['assets/images/rail/patola-wovensouls-blue-drape.webp', 'assets/images/rail/patola-wovensouls-tiger-macro.webp'],
+          archivalSource: 'Wovensouls Collection (CC BY-SA 4.0)'
+        },
+        { id: 'comp-blouse-1', rackGroup: 'blouses' },
+        { id: 'comp-blouse-2', rackGroup: 'blouses' },
+        {
+          id: 'prod-16', rackGroup: 'checked-sarees',
+          rackDisplayImage: 'assets/images/rail/patola-honolulu-heirloom-drape.webp',
+          rackGallery: ['assets/images/rail/patola-honolulu-heirloom-drape.webp', 'assets/images/rail/patola-met-elephant-band.webp'],
+          archivalSource: 'Honolulu Museum of Art (Public Domain)'
+        },
+        {
+          id: 'prod-4', rackGroup: 'zari-brocade',
+          rackDisplayImage: 'assets/images/rail/patola-lacma-wedding-drape.webp',
+          rackGallery: ['assets/images/rail/patola-lacma-wedding-drape.webp', 'assets/images/rail/patola-lacma-macro.webp', 'assets/images/rail/patola-met-kunjar-macro.webp'],
+          archivalSource: 'LACMA M.71.37.2 (Public Domain)'
+        },
+        {
+          id: 'prod-5', rackGroup: 'zari-brocade',
+          rackDisplayImage: 'assets/images/rail/patola-cma-kunjar-drape.webp',
+          rackGallery: ['assets/images/rail/patola-cma-kunjar-drape.webp', 'assets/images/rail/patola-commons-magenta-drape.webp', 'assets/images/rail/patola-met-kunjar-pallu.webp'],
+          archivalSource: 'Cleveland Museum of Art 1990.92 (CC0)'
+        }
+      ];
+
+      var rackCatalog = rackBlueprints.map(function (bp) {
+        var prod = ProductService.getById(bp.id);
+        if (!prod) return null;
+        return angular.extend({}, prod, {
+          rackGroup: bp.rackGroup,
+          rackDisplayImage: bp.rackDisplayImage || prod.image,
+          rackGallery: bp.rackGallery || null,
+          archivalSource: bp.archivalSource || ''
+        });
+      }).filter(Boolean);
+
+      function countRackGroup(group) {
+        if (!group) return rackCatalog.length;
+        return rackCatalog.filter(function (p) { return p.rackGroup === group; }).length;
+      }
+
+      $scope.rackFilters = [
+        { slug: '', label: 'All pieces', count: countRackGroup('') },
+        { slug: 'silk-sarees', label: 'Silk Sarees', count: countRackGroup('silk-sarees') },
+        { slug: 'half-sarees', label: 'Half Sarees', count: countRackGroup('half-sarees') },
+        { slug: 'blouses', label: 'Blouses', count: countRackGroup('blouses') },
+        { slug: 'checked-sarees', label: 'Checked Sarees', count: countRackGroup('checked-sarees') },
+        { slug: 'zari-brocade', label: 'Zari & Brocade', count: countRackGroup('zari-brocade') }
+      ];
+      $scope.activeRackCategory = '';
+      $scope.filteredRackProducts = rackCatalog.slice();
+      $scope.hoveredRackProduct = null;
+      $scope.currentRackProduct = $scope.filteredRackProducts[0] || null;
+      $scope.rackStyles = [];
+
+      function syncRackState() {
+        $scope.currentRackProduct = $scope.hoveredRackProduct || $scope.filteredRackProducts[0] || null;
+      }
+
+      $scope.setRackCategory = function (slug) {
+        $scope.activeRackCategory = slug;
+        $scope.hoveredRackProduct = null;
+        $scope.filteredRackProducts = slug
+          ? rackCatalog.filter(function (p) { return p.rackGroup === slug; })
+          : rackCatalog.slice();
+        syncRackState();
+      };
+
+      $scope.hoverRackItem = function (prod) {
+        $scope.hoveredRackProduct = prod || null;
+        syncRackState();
+      };
+
+      $scope.scrollRackRail = function (dir) {
+        var rail = document.getElementById('patola-rack-rail');
+        if (!rail) return;
+        rail.scrollBy({ left: dir * 320, behavior: 'smooth' });
+      };
+
+      $scope.openRackDetail = function (prod) {
+        var target = prod || $scope.currentRackProduct;
+        if (!target || !$rootScope.openQuickView) return;
+        $rootScope.openQuickView(target, $scope.filteredRackProducts);
+      };
+      syncRackState();
+
+      // -----------------------------------------------------------------------
+      // SECTION 9: THE MUSE FILM — HERITAGE STORYTELLING
+      // -----------------------------------------------------------------------
       $scope.activeHeritage = 0;
       $scope.heritageChapters = [
         {
@@ -53,7 +453,7 @@
           tag: 'Warp Preparation',
           title: 'Tensioned Silk & Mathematical Mapping',
           location: 'Salviwad Looms, Patan',
-          image: 'assets/images/craft-loom.webp',
+          image: 'assets/images/editorial/patan-double-ikat-loom.webp',
           alt: 'Traditional Patan Double Ikat silk warp threads stretched across a wooden loom',
           summary: 'Thousands of pure mulberry silk warp and weft threads are measured, tied, and resist-dyed in sequence before a single pass of the shuttle.'
         },
@@ -62,7 +462,7 @@
           tag: 'Master Weaving',
           title: 'Two Weavers, One Reversible Cloth',
           location: 'Gujarat Handloom Guild',
-          image: 'assets/images/craft-weaving.webp',
+          image: 'assets/images/editorial/patan-artisan-weaving.webp',
           alt: 'Master Indian artisans weaving an authentic Patola silk saree on a wooden handloom',
           summary: 'Master weavers work in rhythmic unison across an inclined loom, interlocking dyed warp and weft threads so motifs appear identical on both faces.'
         },
@@ -71,14 +471,253 @@
           tag: 'Finishing & Provenance',
           title: 'Hand-Aligned Precision & Atelier Care',
           location: 'Heritage Silk Atelier',
-          image: 'assets/images/craft-story.webp',
-          alt: 'Close-up of artisan hands aligning crisp red, ivory, and indigo Double Ikat motifs on the loom',
+          image: 'assets/images/rail/patola-met-kunjar-pallu.webp',
+          alt: 'Close-up of museum-grade Gujarat Patola Kunjar elephant pallu & double ikat weave',
           summary: 'Every completed Patola undergoes thread-by-thread alignment checks and carries clear weave provenance, dimensions, and atelier lineage.'
+        },
+        {
+          step: '05',
+          tag: 'Showroom Curation',
+          title: 'From Gujarat Looms to Your Wardrobe',
+          location: 'Patola House Heritage, Patan',
+          image: 'assets/images/editorial/patan-patola-house.webp',
+          alt: 'Patola House heritage showroom exterior in Patan, Gujarat',
+          summary: 'Completed heirloom drapes are inspected, catalogued with verified provenance, and presented for discerning collectors worldwide.'
         }
       ];
       $scope.setHeritageChapter = function (idx) {
         $scope.activeHeritage = idx;
       };
+
+      $scope.museFilmPlaying = true;
+      $scope.museSoundOn = false;
+      $scope.museLeftColumn = [
+        { img: 'assets/images/rail/patola-met-kunjar-macro.webp', alt: 'Metropolitan Museum Kunjar elephant Double Ikat detail' },
+        { img: 'assets/images/rail/patola-met-kunjar-pallu.webp', alt: 'Handwoven Patola elephant pallu and serrated border' },
+        { img: 'assets/images/rail/patola-wovensouls-blue-drape.webp', alt: 'Rare indigo & garnet Patan Double Ikat fragment' },
+        { img: 'assets/images/editorial/patan-double-ikat-loom.webp', alt: 'Close-up double ikat loom alignment in Patan' },
+        { img: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp', alt: 'Cooper Hewitt 19th-century purple & saffron Patola' }
+      ];
+      $scope.museRightColumn = [
+        { img: 'assets/images/rail/patola-cma-popat-drape.webp', alt: 'Cleveland Museum Silk Patolu Sari trellis border' },
+        { img: 'assets/images/rail/patola-lacma-macro.webp', alt: 'LACMA Patola green & crimson resist weave' },
+        { img: 'assets/images/rail/patola-wovensouls-tiger-macro.webp', alt: 'Patan Double Ikat tiger and elephant motifs' },
+        { img: 'assets/images/editorial/patan-artisan-weaving.webp', alt: 'Gujarat handloom weaver working on Patola shuttle' },
+        { img: 'assets/images/rail/patola-rijks-navratna-drape.webp', alt: 'Rijksmuseum Navratna Patan ceremonial Patola' }
+      ];
+
+      var audioCtx = null;
+      var droneNodes = [];
+      function stopAmbientSound() {
+        droneNodes.forEach(function (n) {
+          try { n.stop(); } catch (e) {}
+        });
+        droneNodes = [];
+        if (audioCtx && audioCtx.state === 'running') {
+          audioCtx.suspend();
+        }
+      }
+      $scope.toggleMuseSound = function () {
+        $scope.museSoundOn = !$scope.museSoundOn;
+        if (!$scope.museSoundOn) {
+          stopAmbientSound();
+          return;
+        }
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          stopAmbientSound();
+          var masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.035;
+          masterGain.connect(audioCtx.destination);
+          [146.83, 220.0, 293.66].forEach(function (freq) {
+            var osc = audioCtx.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            osc.connect(masterGain);
+            osc.start();
+            droneNodes.push(osc);
+          });
+        } catch (e) {
+          $scope.museSoundOn = false;
+        }
+      };
+      $scope.toggleMuseFilm = function () {
+        $scope.museFilmPlaying = !$scope.museFilmPlaying;
+      };
+
+      var filmTimer = $interval(function () {
+        if ($scope.museFilmPlaying) {
+          $scope.activeHeritage = ($scope.activeHeritage + 1) % $scope.heritageChapters.length;
+        }
+      }, 6500);
+
+      // -----------------------------------------------------------------------
+      // SECTION 10: THE MUSE REELS — PATOLA IN MOTION (5 Curved 3D Vertical Cards)
+      // -----------------------------------------------------------------------
+      $scope.museReels = [
+        {
+          id: 'reel-1', number: '01', duration: '0:28', fabric: 'Pure Mulberry Silk',
+          title: 'Navratna Double Ikat Loom Rhythm', location: 'Patan, Gujarat',
+          frames: ['assets/images/products/prod-1.webp', 'assets/images/products/detail-weave.webp', 'assets/images/craft-story.webp'],
+          productId: 'prod-1'
+        },
+        {
+          id: 'reel-2', number: '02', duration: '0:34', fabric: 'Mulberry Silk',
+          title: 'Rajkot Pan Bhat Palette Story', location: 'Rajkot, Gujarat',
+          frames: ['assets/images/products/prod-3.webp', 'assets/images/categories/cat-2.webp', 'assets/images/products/detail-border.webp'],
+          productId: 'prod-3'
+        },
+        {
+          id: 'reel-3', number: '03', duration: '0:26', fabric: 'Katan Mulberry Silk',
+          title: 'Bridal Zari Pallu & Drape Study', location: 'Surat, Gujarat',
+          frames: ['assets/images/products/prod-5.webp', 'assets/images/products/detail-pallu.webp', 'assets/images/craft-atelier.webp'],
+          productId: 'prod-5'
+        },
+        {
+          id: 'reel-4', number: '04', duration: '0:31', fabric: 'Pure Twill Mulberry Silk',
+          title: 'Popat Kunjar Ceremonial Twill', location: 'Jamnagar, Gujarat',
+          frames: ['assets/images/products/prod-9.webp', 'assets/images/categories/cat-6.webp', 'assets/images/products/detail-blouse.webp'],
+          productId: 'prod-9'
+        },
+        {
+          id: 'reel-5', number: '05', duration: '0:24', fabric: 'Pure Mulberry Silk',
+          title: 'Salviwad Inclined Handloom', location: 'Patan, Gujarat',
+          frames: ['assets/images/products/prod-6.webp', 'assets/images/craft-loom.webp', 'assets/images/craft-weaving.webp'],
+          productId: 'prod-6'
+        }
+      ];
+
+      $scope.activeReelIndex = 2;
+      $scope.reelPlaying = true;
+      $scope.reelProgress = 0;
+      $scope.reelFrameStep = 0;
+      $scope.reelFullscreen = false;
+      $scope.reelStyles = [];
+      $scope.currentReel = $scope.museReels[$scope.activeReelIndex];
+
+      function syncReelState() {
+        var len = $scope.museReels.length;
+        $scope.currentReel = $scope.museReels[$scope.activeReelIndex] || $scope.museReels[0];
+        $scope.reelStyles = [];
+        var step = responsiveStep(215, 132);
+        for (var i = 0; i < len; i++) {
+          var diff = i - $scope.activeReelIndex;
+          if (diff > len / 2) diff -= len;
+          if (diff < -len / 2) diff += len;
+          var abs = Math.abs(diff);
+          var tx = diff * step;
+          var tz = -abs * 90;
+          var rotY = diff * -14;
+          var scale = Math.max(0.74, 1 - abs * 0.11);
+          var opacity = abs > 2 ? 0 : Math.max(0.45, 1 - abs * 0.22);
+          $scope.reelStyles.push({
+            transform: 'translate3d(' + tx + 'px, 0, ' + tz + 'px) rotateY(' + rotY + 'deg) scale(' + scale + ')',
+            opacity: opacity,
+            zIndex: 20 - abs
+          });
+        }
+      }
+
+      $scope.selectReel = function (idx) {
+        var len = $scope.museReels.length;
+        $scope.activeReelIndex = ((idx % len) + len) % len;
+        $scope.reelProgress = 0;
+        $scope.reelFrameStep = 0;
+        syncReelState();
+      };
+      $scope.prevReel = function () { $scope.selectReel($scope.activeReelIndex - 1); };
+      $scope.nextReel = function () { $scope.selectReel($scope.activeReelIndex + 1); };
+      $scope.toggleReelPlay = function () { $scope.reelPlaying = !$scope.reelPlaying; };
+      $scope.openReelFullscreen = function () { $scope.reelFullscreen = true; };
+      $scope.closeReelFullscreen = function () { $scope.reelFullscreen = false; };
+      $scope.reelFrameFor = function (reel, idx) {
+        if (!reel || !reel.frames || !reel.frames.length) return 'assets/images/products/prod-1.webp';
+        if (idx === $scope.activeReelIndex) {
+          return reel.frames[$scope.reelFrameStep % reel.frames.length];
+        }
+        return reel.frames[0];
+      };
+      syncReelState();
+
+      var reelTimer = $interval(function () {
+        if (!$scope.reelPlaying) return;
+        $scope.reelProgress += 2;
+        if ($scope.reelProgress >= 100) {
+          $scope.reelProgress = 0;
+          $scope.nextReel();
+        } else {
+          $scope.reelFrameStep = Math.floor($scope.reelProgress / 34);
+        }
+      }, 180);
+
+      // -----------------------------------------------------------------------
+      // SECTION 11: THE BRIDAL COLLECTION (Curved Arch Carousel)
+      // -----------------------------------------------------------------------
+      $scope.bridalProducts = allSarees.filter(function (p) {
+        return p.name.toLowerCase().indexOf('bridal') !== -1 ||
+          p.categorySlug === 'double-ikat-patola' ||
+          p.categorySlug === 'traditional-patola-sarees';
+      }).slice(0, 7);
+      if ($scope.bridalProducts.length < 3) {
+        $scope.bridalProducts = allSarees.slice(0, 5);
+      }
+      $scope.bridalIndex = Math.min(1, Math.floor($scope.bridalProducts.length / 2));
+      $scope.bridalStyles = [];
+      $scope.currentBridal = $scope.bridalProducts[$scope.bridalIndex] || $scope.bridalProducts[0];
+
+      function syncBridalState() {
+        var len = $scope.bridalProducts.length;
+        $scope.currentBridal = $scope.bridalProducts[$scope.bridalIndex] || $scope.bridalProducts[0];
+        $scope.bridalStyles = [];
+        var step = responsiveStep(255, 145);
+        for (var i = 0; i < len; i++) {
+          var diff = i - $scope.bridalIndex;
+          if (diff > len / 2) diff -= len;
+          if (diff < -len / 2) diff += len;
+          var abs = Math.abs(diff);
+          var tx = diff * step;
+          var ty = abs * abs * 16;
+          var rot = diff * 6;
+          var scale = Math.max(0.76, 1 - abs * 0.11);
+          var opacity = abs > 2 ? 0 : Math.max(0.45, 1 - abs * 0.25);
+          $scope.bridalStyles.push({
+            transform: 'translate3d(' + tx + 'px, ' + ty + 'px, 0) rotate(' + rot + 'deg) scale(' + scale + ')',
+            opacity: opacity,
+            zIndex: 20 - abs
+          });
+        }
+      }
+
+      $scope.selectBridal = function (idx) {
+        var len = $scope.bridalProducts.length;
+        if (!len) return;
+        $scope.bridalIndex = ((idx % len) + len) % len;
+        syncBridalState();
+      };
+      $scope.prevBridal = function () { $scope.selectBridal($scope.bridalIndex - 1); };
+      $scope.nextBridal = function () { $scope.selectBridal($scope.bridalIndex + 1); };
+      syncBridalState();
+
+      function handleViewportResize() {
+        $scope.$applyAsync(function () {
+          syncLookState();
+          syncPickStyles();
+          syncRackState();
+          syncReelState();
+          syncBridalState();
+        });
+      }
+      window.addEventListener('resize', handleViewportResize, { passive: true });
+
+      $scope.$on('$destroy', function () {
+        $interval.cancel(filmTimer);
+        $interval.cancel(reelTimer);
+        window.removeEventListener('resize', handleViewportResize);
+        stopAmbientSound();
+      });
 
       $scope.testimonials = [
         {
@@ -266,8 +905,8 @@
   ]);
 
   app.controller('ProductDetailCtrl', [
-    '$scope', '$routeParams', '$location', 'ProductService', 'SellerService', 'CartService', 'WishlistService', 'AuthService', 'NotificationService',
-    function ($scope, $routeParams, $location, ProductService, SellerService, CartService, WishlistService, AuthService, NotificationService) {
+    '$rootScope', '$scope', '$routeParams', '$location', 'ProductService', 'SellerService', 'CartService', 'WishlistService', 'AuthService', 'NotificationService',
+    function ($rootScope, $scope, $routeParams, $location, ProductService, SellerService, CartService, WishlistService, AuthService, NotificationService) {
       $scope.product = ProductService.getById($routeParams.id);
       if (!$scope.product) {
         $scope.notFound = true;
@@ -277,6 +916,28 @@
       $scope.seller = SellerService.getById($scope.product.sellerId);
       $scope.gallery = ($scope.product.images && $scope.product.images.length) ? $scope.product.images : [$scope.product.image];
       $scope.activeImage = $scope.gallery[0];
+      $scope.archivalReferences = [
+        {
+          img: 'assets/images/rail/patola-rijks-navratna-drape.webp',
+          title: 'Navratna Patan Double Ikat Drape',
+          credit: 'Rijksmuseum AK-MAK-1742-1 · CC0'
+        },
+        {
+          img: 'assets/images/rail/patola-met-kunjar-macro.webp',
+          title: 'Kunjar Elephant Motif Study',
+          credit: 'Metropolitan Museum DP267810 · CC0'
+        },
+        {
+          img: 'assets/images/rail/patola-lacma-macro.webp',
+          title: 'Crimson & Olive Resist Detail',
+          credit: 'LACMA M.71.37.2 · Public Domain'
+        },
+        {
+          img: 'assets/images/editorial/patan-double-ikat-loom.webp',
+          title: 'Inclined Patan Pit-Loom Study',
+          credit: 'Patan Loom Archive · CC BY-SA 3.0'
+        }
+      ];
       $scope.galleryMode = 'photos';
       $scope.pdpWireframe = false;
       $scope.pdpWindSpeed = 1.5;
@@ -292,6 +953,12 @@
 
       $scope.selectImage = function (img) {
         $scope.activeImage = img;
+      };
+
+      $scope.openGalleryFullscreen = function () {
+        if ($rootScope.openQuickView) {
+          $rootScope.openQuickView($scope.product, [$scope.product].concat($scope.similarProducts || []));
+        }
       };
 
       $scope.effectivePrice = function () {

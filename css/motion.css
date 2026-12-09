@@ -1,6 +1,6 @@
 /* ==========================================================================
    PatolaHaat Motion & Scroll Choreography System
-   Lightweight, subtle, luxury-grade transitions & scroll reveals
+   Luxury showroom transitions, scroll reveals, marquees, 3D tilt & reduced-motion
    ========================================================================== */
 
 /* Top Antique Gold Scroll Progress Thread */
@@ -19,8 +19,8 @@
 /* Subtle Scroll Reveal Transitions */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1), transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(20px);
+  transition: opacity 620ms var(--ease-luxury), transform 620ms var(--ease-luxury);
 }
 
 [data-reveal].is-revealed {
@@ -30,12 +30,185 @@
 
 /* Route View Smooth Page Transition */
 [ng-view].ng-enter {
-  animation: routeRevealIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: routeRevealIn 0.36s var(--ease-luxury);
 }
 
 @keyframes routeRevealIn {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Cinematic Hero Entrance */
+.hero-stagger-1 {
+  animation: heroEnterUp 0.75s var(--ease-luxury) 0.05s both;
+}
+.hero-stagger-2 {
+  animation: heroEnterUp 0.85s var(--ease-luxury) 0.16s both;
+}
+.hero-stagger-3 {
+  animation: heroEnterUp 0.85s var(--ease-luxury) 0.28s both;
+}
+.hero-stagger-4 {
+  animation: heroEnterUp 0.9s var(--ease-luxury) 0.4s both;
+}
+
+@keyframes heroEnterUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroSlowDrift {
+  0% { transform: scale(1.02); }
+  50% { transform: scale(1.07); }
+  100% { transform: scale(1.02); }
+}
+
+.hero-bg-ambient {
+  animation: heroSlowDrift 22s ease-in-out infinite;
+}
+
+/* Horizontal Announcement Ticker */
+.hero-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeTicker 34s linear infinite;
+}
+
+.hero-ticker:hover .hero-ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeTicker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Muse Film Vertical Opposite Columns */
+@keyframes columnScrollUp {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-50%); }
+}
+
+@keyframes columnScrollDown {
+  0% { transform: translateY(-50%); }
+  100% { transform: translateY(0); }
+}
+
+.muse-col-track--up {
+  animation: columnScrollUp 32s linear infinite;
+}
+
+.muse-col-track--down {
+  animation: columnScrollDown 32s linear infinite;
+}
+
+.muse-film-stage:hover .muse-col-track--up,
+.muse-film-stage:hover .muse-col-track--down {
+  animation-play-state: paused;
+}
+
+/* Ken Burns Film Sequence */
+@keyframes kenBurnsZoom {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.08) translate3d(-1.2%, -1%, 0); }
+}
+
+.muse-film-frame.is-playing img {
+  animation: kenBurnsZoom 8.5s ease-out forwards;
+}
+
+/* Hanger Lift & Rail Filter Transitions */
+.rack-item-wrap.ng-enter {
+  animation: rackSlideIn 0.42s var(--ease-luxury);
+}
+
+.rack-item-wrap.ng-leave {
+  animation: rackSlideOut 0.25s ease-in forwards;
+}
+
+@keyframes rackSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rackSlideOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+
+/* Fullscreen Rack Product Detail Modal Entrance */
+@keyframes rackDetailLift {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rack-detail-card {
+  animation: rackDetailLift 0.42s var(--ease-luxury);
+}
+
+/* 3D Tilt Utility */
+.tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Loading Skeletons */
+@keyframes skeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, var(--color-ivory) 25%, #EFE7D8 50%, var(--color-ivory) 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s infinite linear;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-warm-white);
+  padding: var(--space-4);
+}
+
+.skeleton-media {
+  aspect-ratio: 4 / 5;
+  margin-bottom: var(--space-4);
+}
+
+.skeleton-line {
+  height: 14px;
+  margin-bottom: 10px;
+}
+
+.skeleton-line--short {
+  width: 55%;
 }
 
 /* Product Detail 3D Drape Stage (preserved for PDP 3D inspection tab) */
@@ -197,7 +370,18 @@
     transform: none !important;
     transition: none !important;
   }
-  [ng-view].ng-enter {
+  [ng-view].ng-enter,
+  .hero-stagger-1,
+  .hero-stagger-2,
+  .hero-stagger-3,
+  .hero-stagger-4,
+  .hero-bg-ambient,
+  .hero-ticker-track,
+  .muse-col-track--up,
+  .muse-col-track--down,
+  .muse-film-frame.is-playing img,
+  .skeleton-shimmer,
+  .rack-detail-card {
     animation: none !important;
   }
 }

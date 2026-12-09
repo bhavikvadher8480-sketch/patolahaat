@@ -1,11 +1,14 @@
-<div class="flex items-center justify-between flex-wrap gap-3 mb-6">
-  <div>
-    <h1 style="margin-bottom:4px;">Seller Dashboard</h1>
-    <p class="text-muted" style="margin:0;">{{seller.shopName}} &middot; {{seller.city}}, {{seller.state}} (Simulated Figures)</p>
-  </div>
-  <div class="flex gap-2 flex-wrap">
-    <a href="#!/seller-dashboard/products/add" class="btn btn-primary">+ Add New Product</a>
-    <a href="#!/seller-dashboard/orders" class="btn btn-outline">Manage Orders</a>
+<div class="card card-padded mb-6" style="background:linear-gradient(125deg, var(--color-wine) 0%, var(--color-deep-maroon) 100%);color:var(--color-warm-white);border-color:rgba(198,161,91,0.5);">
+  <div class="flex items-center justify-between flex-wrap gap-3">
+    <div>
+      <span class="section-eyebrow" style="color:var(--color-antique-gold-light);">Gujarat Atelier Studio</span>
+      <h1 style="margin-bottom:4px;color:var(--color-warm-white);">{{seller.shopName}}</h1>
+      <p style="color:rgba(248,245,239,0.82);margin:0;">{{seller.city}}, {{seller.state}} &middot; {{seller.specialty}}</p>
+    </div>
+    <div class="flex gap-2 flex-wrap">
+      <a href="#!/seller-dashboard/products/add" class="btn btn-gold">+ Add New Product</a>
+      <a href="#!/seller-dashboard/orders" class="btn btn-outline-light">Manage Orders</a>
+    </div>
   </div>
 </div>
 

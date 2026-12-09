@@ -41,23 +41,106 @@
       $scope.toasts = NotificationService.toasts;
       $scope.modalState = NotificationService.modalState;
 
-      // Global Quick View Modal State
+      // Global Full-Screen Patola Showroom / Rack Detail Experience
+      $scope.rackSizes = [34, 36, 38, 40, 42];
       $scope.quickView = {
         open: false,
         product: null,
-        seller: null
+        seller: null,
+        list: [],
+        bgItems: [],
+        index: 0,
+        images: [],
+        activeImage: '',
+        viewSide: 'front',
+        hasBackView: false,
+        selectedSize: null,
+        sizePromptPulse: false,
+        showAvailability: false
       };
 
-      $scope.openQuickView = function (product) {
+      function loadQuickViewIndex(idx) {
+        var list = $scope.quickView.list || [];
+        if (!list.length) return;
+        var safeIdx = ((idx % list.length) + list.length) % list.length;
+        var prod = list[safeIdx];
+        var rawImgs = (prod.rackGallery && prod.rackGallery.length)
+          ? prod.rackGallery
+          : ((prod.images && prod.images.length) ? prod.images : [prod.image]);
+        var imgs = [];
+        rawImgs.forEach(function (src) {
+          if (src && imgs.indexOf(src) === -1) imgs.push(src);
+        });
+        if (!imgs.length && (prod.rackDisplayImage || prod.image)) imgs.push(prod.rackDisplayImage || prod.image);
+
+        $scope.quickView.index = safeIdx;
+        $scope.quickView.product = prod;
+        $scope.quickView.seller = SellerService.getById(prod.sellerId);
+        $scope.quickView.images = imgs;
+        $scope.quickView.activeImage = imgs[0] || '';
+        $scope.quickView.archivalSource = prod.archivalSource || '';
+        $scope.quickView.viewSide = 'front';
+        $scope.quickView.hasBackView = imgs.length > 1;
+        $scope.quickView.selectedSize = null;
+        $scope.quickView.sizePromptPulse = false;
+        $scope.quickView.showAvailability = false;
+        $scope.quickView.bgItems = list.filter(function (p) { return p.id !== prod.id; }).slice(0, 6);
+      }
+
+      $scope.openQuickView = function (product, productList) {
         if (!product) return;
-        $scope.quickView.product = product;
-        $scope.quickView.seller = SellerService.getById(product.sellerId);
+        var list = (productList && productList.length)
+          ? productList.slice()
+          : ProductService.getAll(false, false);
+        var idx = -1;
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].id === product.id) { idx = i; break; }
+        }
+        if (idx === -1) {
+          list.unshift(product);
+          idx = 0;
+        }
+        $scope.quickView.list = list;
+        loadQuickViewIndex(idx);
         $scope.quickView.open = true;
       };
       $rootScope.openQuickView = $scope.openQuickView;
 
       $scope.closeQuickView = function () {
         $scope.quickView.open = false;
+      };
+
+      $scope.prevQuickView = function () {
+        loadQuickViewIndex($scope.quickView.index - 1);
+      };
+
+      $scope.nextQuickView = function () {
+        loadQuickViewIndex($scope.quickView.index + 1);
+      };
+
+      $scope.setQuickViewSide = function (side) {
+        var imgs = $scope.quickView.images || [];
+        if (side === 'back' && imgs.length > 1) {
+          $scope.quickView.viewSide = 'back';
+          $scope.quickView.activeImage = imgs[1];
+        } else {
+          $scope.quickView.viewSide = 'front';
+          $scope.quickView.activeImage = imgs[0] || ($scope.quickView.product && ($scope.quickView.product.rackDisplayImage || $scope.quickView.product.image));
+        }
+      };
+
+      $scope.selectQuickViewImage = function (img, idx) {
+        $scope.quickView.activeImage = img;
+        $scope.quickView.viewSide = (idx === 1 && $scope.quickView.hasBackView) ? 'back' : 'front';
+      };
+
+      $scope.selectQuickViewSize = function (sz) {
+        $scope.quickView.selectedSize = ($scope.quickView.selectedSize === sz) ? null : sz;
+        $scope.quickView.sizePromptPulse = false;
+      };
+
+      $scope.toggleQuickViewAvailability = function () {
+        $scope.quickView.showAvailability = !$scope.quickView.showAvailability;
       };
 
       $scope.quickViewEffectivePrice = function (p) {
@@ -76,8 +159,13 @@
 
       $scope.quickViewAddToCart = function (p) {
         if (!p || p.stock <= 0) return;
-        CartService.addItem(p, 1);
-        NotificationService.success('Added "' + p.name + '" to your cart.');
+        if (!$scope.quickView.selectedSize) {
+          $scope.quickView.sizePromptPulse = true;
+          NotificationService.info('Please select a size (34–42) before adding to your bag.');
+          return;
+        }
+        CartService.addItem(p, 1, $scope.quickView.selectedSize);
+        NotificationService.success('Added "' + p.name + '" (Size ' + $scope.quickView.selectedSize + ') to your bag.');
       };
 
       $scope.quickViewGoToProduct = function (p) {
@@ -86,9 +174,16 @@
         $location.path('/product/' + p.id);
       };
 
-      // Subtle Antique Gold Scroll Progress Thread
+      // Subtle Antique Gold Scroll Progress Thread & Transparent Hero Header State
+      $scope.isScrolled = false;
       var progressEl = document.getElementById('scroll-progress-thread');
       function updateScrollProgress() {
+        var scrolled = window.scrollY > 48;
+        if ($scope.isScrolled !== scrolled) {
+          $scope.$applyAsync(function () {
+            $scope.isScrolled = scrolled;
+          });
+        }
         if (!progressEl) return;
         var docH = document.documentElement.scrollHeight - window.innerHeight;
         var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
@@ -96,7 +191,7 @@
       }
       window.addEventListener('scroll', updateScrollProgress, { passive: true });
 
-      // Close dropdowns or modals on Escape / outside click
+      // Close dropdowns or modals on Escape / navigate fullscreen showroom on Arrow keys
       function handleKeyDown(e) {
         if (e.key === 'Escape') {
           $scope.$applyAsync(function () {
@@ -104,6 +199,10 @@
             $scope.mobileDrawerOpen = false;
             $scope.quickView.open = false;
           });
+        } else if ($scope.quickView.open && e.key === 'ArrowLeft') {
+          $scope.$applyAsync(function () { $scope.prevQuickView(); });
+        } else if ($scope.quickView.open && e.key === 'ArrowRight') {
+          $scope.$applyAsync(function () { $scope.nextQuickView(); });
         }
       }
       function handleDocClick(e) {
@@ -160,6 +259,11 @@
 
       $scope.currentPath = function () {
         return $location.path() || '/';
+      };
+
+      $scope.isHomeRoute = function () {
+        var path = $scope.currentPath();
+        return path === '/' || path === '';
       };
 
       $scope.isActiveRoute = function (prefix, exact) {

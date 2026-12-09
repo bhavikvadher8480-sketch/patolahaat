@@ -1,7 +1,9 @@
-<section class="section-sm bg-ivory" style="border-bottom:1px solid var(--color-border);">
+<section class="page-hero-luxury">
   <div class="container">
-    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Shopping Cart</span></div>
-    <h1>Shopping Cart</h1>
+    <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Shopping Bag</span></div>
+    <span class="section-eyebrow"><i class="fa-solid fa-bag-shopping"></i> Atelier Selection</span>
+    <h1>Your Shopping Bag</h1>
+    <p>Complimentary insured muslin-wrapped shipping across India on orders above ₹15,000.</p>
   </div>
 </section>
 
@@ -26,7 +28,10 @@
           </div>
           <div>
             <a href="#!/product/{{item.productId}}" class="font-heading fw-600" style="font-size:1.1rem;">{{item.productName}}</a>
-            <div class="text-muted" style="font-size:0.84rem;margin:4px 0 10px;">Seller: {{sellerName(item.sellerId)}}</div>
+            <div class="text-muted" style="font-size:0.84rem;margin:4px 0 10px;">
+              Seller: {{sellerName(item.sellerId)}}
+              <span ng-if="item.size"> &middot; Size {{item.size}}</span>
+            </div>
             <div class="flex items-center gap-3 flex-wrap">
               <div class="qty-stepper">
                 <button type="button" ng-click="updateQty(item.productId, item.quantity - 1)" aria-label="Decrease quantity">-</button>

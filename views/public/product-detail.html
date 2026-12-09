@@ -29,13 +29,37 @@
         </div>
 
         <div ng-if="galleryMode === 'photos'">
-          <div class="pdp-main-img">
-            <img ng-src="{{activeImage}}" alt="{{product.name}}" img-fallback>
-          </div>
-          <div class="pdp-thumbs">
-            <button type="button" class="pdp-thumb" ng-repeat="img in gallery track by $index" ng-class="{active: activeImage === img}" ng-click="selectImage(img)" aria-label="Select image {{$index + 1}}">
-              <img ng-src="{{img}}" alt="{{product.name}} thumbnail {{$index + 1}}" img-fallback>
+          <div class="pdp-main-img" style="border-color:rgba(198,161,91,0.55);box-shadow:var(--shadow-md);position:relative;">
+            <img ng-src="{{activeImage}}" alt="{{product.name}}" img-fallback ng-click="openGalleryFullscreen()" style="cursor:zoom-in;">
+            <button type="button" class="quickview-trigger" ng-click="openGalleryFullscreen()"
+              style="position:absolute;right:14px;bottom:14px;z-index:2;" aria-label="Open full-screen hanger view">
+              <i class="fa-solid fa-expand"></i> Full-Screen Showroom
             </button>
+          </div>
+          <div class="flex items-center justify-between flex-wrap gap-3 mt-3">
+            <div class="pdp-thumbs" style="margin-top:0;">
+              <button type="button" class="pdp-thumb" ng-repeat="img in gallery track by $index" ng-class="{active: activeImage === img}" ng-click="selectImage(img)" aria-label="Select image {{$index + 1}}">
+                <img ng-src="{{img}}" alt="{{product.name}} thumbnail {{$index + 1}}" img-fallback>
+              </button>
+            </div>
+            <div class="rack-view-controls" style="margin-top:0;" ng-if="gallery.length > 1">
+              <button type="button" class="rack-view-pill" ng-class="{active: activeImage === gallery[0]}" ng-click="selectImage(gallery[0])">Front View</button>
+              <button type="button" class="rack-view-pill" ng-class="{active: activeImage === gallery[1]}" ng-click="selectImage(gallery[1])">Back View</button>
+            </div>
+          </div>
+
+          <div class="pdp-archival-strip mt-4" ng-if="archivalReferences.length">
+            <div class="text-muted" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">
+              <i class="fa-solid fa-landmark" style="color:var(--color-antique-gold);margin-right:4px;"></i>
+              Museum Double-Ikat Pattern Study (Reference Only)
+            </div>
+            <div class="pdp-thumbs" style="margin-top:0;">
+              <button type="button" class="pdp-thumb" ng-repeat="ref in archivalReferences track by $index"
+                ng-class="{active: activeImage === ref.img}" ng-click="selectImage(ref.img)"
+                title="{{ref.title}} — {{ref.credit}}" aria-label="{{ref.title}}">
+                <img ng-src="{{ref.img}}" alt="{{ref.title}}" img-fallback>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -104,6 +128,7 @@
             <tr><td>Fabric</td><td class="fw-500">{{product.fabric}}</td></tr>
             <tr><td>Weaving Technique</td><td class="fw-500">{{product.weavingType}}</td></tr>
             <tr><td>Pattern Motif</td><td class="fw-500">{{product.pattern}}</td></tr>
+            <tr ng-if="product.color"><td>Colour</td><td class="fw-500">{{product.color}}</td></tr>
             <tr><td>Measurements</td><td class="fw-500">{{product.sareeLength}}</td></tr>
             <tr><td>Blouse Piece</td><td class="fw-500">{{product.blousePiece}}</td></tr>
             <tr><td>Origin</td><td class="fw-500">{{product.origin}}</td></tr>

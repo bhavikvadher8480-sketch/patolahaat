@@ -50,14 +50,25 @@
       });
 
       var products = StorageService.get('products', clone(mock.products || []));
+      var existingById = {};
       products.forEach(function (product) {
+        existingById[product.id] = product;
         product.image = upgradeImagePath(product.image);
         if (Array.isArray(product.images)) {
           product.images = product.images.map(upgradeImagePath);
         }
 
+        if (product.isLookCompanion) {
+          product.categorySlug = 'look-companions';
+          product.categoryName = 'Atelier Styling Companions';
+          return;
+        }
+
         // Upgrade legacy seeded items that still carry old categories/descriptions
         var mockMatch = mockProductsById[product.id];
+        if (mockMatch && mockMatch.color && !product.color) {
+          product.color = mockMatch.color;
+        }
         if (mockMatch && (product.categorySlug === 'dress-materials' || product.categorySlug === 'dupattas' || product.categorySlug === 'traditional-textiles')) {
           product.name = mockMatch.name;
           product.categorySlug = mockMatch.categorySlug;
@@ -78,6 +89,13 @@
         product.categoryName = categoryBySlug[categorySlug].name;
       });
 
+      // Ensure look companions exist in existing browser storage without resetting user data
+      (mock.products || []).forEach(function (mp) {
+        if (mp.isLookCompanion && !existingById[mp.id]) {
+          products.push(clone(mp));
+        }
+      });
+
       var sellers = StorageService.get('sellers', clone(mock.sellers || []));
       sellers.forEach(function (s) {
         s.bannerImage = upgradeImagePath(s.bannerImage);
@@ -93,6 +111,17 @@
       StorageService.set('products', products);
       StorageService.set('sellers', sellers);
       StorageService.set('cart', cart);
+
+      // Ensure LOOK10 bundle coupon is present in existing browser storage
+      var coupons = StorageService.get('coupons', clone(mock.coupons || []));
+      var hasLook10 = coupons.some(function (c) { return c.code === 'LOOK10'; });
+      if (!hasLook10 && mock.coupons) {
+        var lookCoupon = mock.coupons.filter(function (c) { return c.code === 'LOOK10'; })[0];
+        if (lookCoupon) {
+          coupons.push(clone(lookCoupon));
+          StorageService.set('coupons', coupons);
+        }
+      }
     }
 
     function seedIfNeeded(force) {

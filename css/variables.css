@@ -88,4 +88,18 @@
   --z-drawer: 120;
   --z-modal: 150;
   --z-toast: 200;
+
+  /* Luxury Showroom Tokens (derived strictly from PATOLAHAAT palette) */
+  --color-wine-glass: rgba(88, 28, 50, 0.88);
+  --color-charcoal-glass: rgba(17, 24, 39, 0.84);
+  --color-ivory-glass: rgba(248, 245, 239, 0.94);
+  --color-gold-glow: rgba(198, 161, 91, 0.34);
+  --color-gold-hairline: rgba(198, 161, 91, 0.42);
+  --color-wood-dark: #4A2B1D;
+  --color-wood-mid: #75462E;
+  --color-wood-light: #A26A48;
+  --radius-arch: 999px 999px 14px 14px;
+  --shadow-luxury: 0 28px 64px rgba(17, 24, 39, 0.16);
+  --shadow-gold: 0 12px 34px rgba(198, 161, 91, 0.24);
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
 }

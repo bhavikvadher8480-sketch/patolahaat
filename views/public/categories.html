@@ -1,7 +1,7 @@
-<section class="category-hero">
+<section class="page-hero-luxury">
   <div class="container">
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><span>Categories</span></div>
-    <span class="section-eyebrow">The PatolaHaat Edit</span>
+    <span class="section-eyebrow">The Patola Archive</span>
     <h1>Six Expressions of Patola</h1>
     <p>Discover the artistry, weave lineage, and heritage colour stories of Gujarat through our six signature collections.</p>
   </div>
@@ -9,20 +9,25 @@
 
 <section class="section category-catalog" reveal-group>
   <div class="container">
-    <div class="category-collection-grid">
-      <article class="category-collection-card" data-reveal ng-repeat="cat in categories track by cat.id">
-        <a href="#!/category/{{cat.slug}}" class="category-collection-main">
-          <div class="category-collection-image">
-            <img ng-src="{{cat.image}}" alt="{{cat.name}} authentic Patola saree collection" img-fallback loading="lazy">
-            <span class="category-collection-count">{{countFor(cat.slug)}} pieces</span>
-          </div>
-          <div class="category-collection-content">
-            <h2>{{cat.name}}</h2>
-            <p>{{cat.description}}</p>
-            <span class="btn btn-gold category-collection-action">Explore Collection <i class="fa-solid fa-arrow-right"></i></span>
-          </div>
-        </a>
-      </article>
+    <div class="archive-grid archive-grid--3col">
+      <a href="#!/category/{{cat.slug}}" class="archive-arch-card" data-reveal ng-repeat="cat in categories track by cat.id">
+        <div class="archive-crest" aria-hidden="true">
+          <span class="archive-crest-line"></span>
+          <span class="archive-crest-diamond"></span>
+          <span class="archive-crest-line"></span>
+        </div>
+        <div class="archive-arch-frame">
+          <img ng-src="{{cat.image}}" alt="{{cat.name}} authentic Patola saree collection" img-fallback loading="lazy">
+          <div class="archive-arch-vignette"></div>
+          <span class="archive-count-pill">{{countFor(cat.slug)}} pieces</span>
+        </div>
+        <div class="archive-arch-meta">
+          <span class="archive-mood-num">0{{$index + 1}}</span>
+          <h2 class="archive-arch-title" style="font-size:1.4rem;">{{cat.name}}</h2>
+          <p class="archive-arch-desc" style="-webkit-line-clamp:3;">{{cat.description}}</p>
+          <span class="archive-explore-link">Explore Collection <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </a>
     </div>
   </div>
 </section>

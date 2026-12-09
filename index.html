@@ -38,7 +38,7 @@
   <a href="#main-content" class="skip-link">Skip to main content</a>
 
   <!-- PUBLIC HEADER (Shown only in Public Layout) -->
-  <div ng-show="layoutMode() === 'public'">
+  <div ng-show="layoutMode() === 'public'" class="public-header-shell" ng-class="{'public-header-shell--hero': isHomeRoute(), 'is-scrolled': isScrolled}">
     <!-- Heritage Announcement Bar -->
     <div class="announcement-bar">
       <div class="container announcement-inner">
@@ -81,7 +81,7 @@
     </div>
 
     <!-- Main Navigation Header -->
-    <header class="site-header">
+    <header class="site-header" ng-class="{'site-header--transparent': isHomeRoute() && !isScrolled, 'site-header--scrolled': isScrolled}">
       <div class="container header-inner">
         <button type="button" class="mobile-menu-toggle" ng-click="toggleMobileDrawer(true)" aria-label="Open menu">
           <i class="fa-solid fa-bars"></i>
@@ -444,22 +444,23 @@
         </div>
 
         <div>
-          <h4 class="footer-title">Collections &amp; Market</h4>
+          <h4 class="footer-title">The Patola Archive</h4>
           <ul class="footer-links">
-            <li><a href="#!/shop">Explore All Patola</a></li>
-            <li><a href="#!/categories">Six Craft Collections</a></li>
-            <li><a href="#!/sellers">Verified Gujarat Ateliers</a></li>
-            <li><a href="#!/how-it-works">How PatolaHaat Works</a></li>
-            <li><a href="#!/about">Our Heritage &amp; Story</a></li>
+            <li ng-repeat="cat in navCategories track by cat.id">
+              <a href="#!/category/{{cat.slug}}">{{cat.name}}</a>
+            </li>
+            <li><a href="#!/shop" class="text-gold">Explore Full Catalog</a></li>
           </ul>
         </div>
 
         <div>
-          <h4 class="footer-title">Sellers &amp; Support</h4>
+          <h4 class="footer-title">Atelier &amp; Support</h4>
           <ul class="footer-links">
+            <li><a href="#!/about">Our Heritage &amp; Story</a></li>
+            <li><a href="#!/sellers">Verified Gujarat Ateliers</a></li>
             <li><a href="#!/become-a-seller">Partner as a Seller</a></li>
             <li><a href="#!/seller-register">Seller Registration</a></li>
-            <li><a href="#!/login">Sign In / Account</a></li>
+            <li><a href="#!/account">Customer Dashboard</a></li>
             <li><a href="#!/faq">Frequently Asked Questions</a></li>
             <li><a href="#!/contact">Concierge &amp; Support</a></li>
           </ul>
@@ -500,67 +501,142 @@
     </div>
   </div>
 
-  <!-- Product Quick View Modal -->
-  <div class="modal-backdrop" ng-if="quickView.open" ng-click="closeQuickView()" role="dialog" aria-modal="true"
+  <!-- Global Full-Screen Patola Showroom / Rack Detail Experience -->
+  <div class="showroom-fullscreen-backdrop" ng-if="quickView.open" ng-click="closeQuickView()" role="dialog" aria-modal="true"
     aria-labelledby="quickview-title">
-    <div class="modal-card modal-card--wide" ng-click="$event.stopPropagation()" ng-if="quickView.product">
-      <div class="modal-header">
-        <div class="flex items-center gap-2 flex-wrap">
-          <span class="badge badge-gold">{{quickView.product.weavingType}}</span>
-          <span class="badge badge-wine">{{quickView.product.pattern}} Motif</span>
-        </div>
-        <button type="button" class="btn btn-icon btn-secondary" ng-click="closeQuickView()"
-          aria-label="Close quick view">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
+    <!-- Softly Blurred Chrome Rail & Other Sarees/Blouses Behind -->
+    <div class="showroom-bg-silhouettes" aria-hidden="true">
+      <div class="showroom-bg-rail showroom-bg-rail--chrome"></div>
+      <div class="showroom-bg-hanger" ng-repeat="bgItem in quickView.bgItems track by bgItem.id">
+        <img ng-src="{{bgItem.rackDisplayImage || bgItem.image}}" alt="" img-fallback>
       </div>
+    </div>
 
-      <div class="quickview-grid">
-        <div class="quickview-media">
-          <img ng-src="{{quickView.product.image}}" alt="{{quickView.product.name}}" img-fallback>
-        </div>
+    <div class="showroom-fullscreen-shell" ng-click="$event.stopPropagation()" ng-if="quickView.product">
+      <button type="button" class="showroom-close-btn" ng-click="closeQuickView()" aria-label="Close full-screen product view">
+        <span>Close</span> <i class="fa-solid fa-xmark"></i>
+      </button>
 
-        <div>
-          <div class="text-muted mb-1" style="font-size:0.8rem;">{{quickView.product.categoryName}}</div>
-          <h2 id="quickview-title" style="font-size:1.75rem;margin-bottom:8px;">{{quickView.product.name}}</h2>
+      <button type="button" class="showroom-nav-arrow showroom-nav-arrow--prev"
+        ng-if="quickView.list.length > 1"
+        ng-click="prevQuickView()" aria-label="Previous hanger">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+      <button type="button" class="showroom-nav-arrow showroom-nav-arrow--next"
+        ng-if="quickView.list.length > 1"
+        ng-click="nextQuickView()" aria-label="Next hanger">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
 
-          <div class="flex items-center gap-3 flex-wrap mb-4" style="font-size:0.86rem;">
-            <span ng-if="quickView.seller">By <a href="#!/seller/{{quickView.seller.id}}" ng-click="closeQuickView()" class="text-wine fw-600" style="text-decoration:underline;">{{quickView.seller.shopName}}</a></span>
-            <span><i class="fa-solid fa-star text-gold"></i> {{quickView.product.rating | number:1}} ({{quickView.product.reviewCount}} reviews)</span>
+      <div class="showroom-fullscreen-stage">
+        <div class="showroom-hanger-visual">
+          <div class="showroom-rail-segment showroom-rail-segment--chrome" aria-hidden="true"></div>
+          <div class="rack-detail-hanger-crest" aria-hidden="true">
+            <div class="rack-hook rack-hook--chrome"></div>
+            <div class="rack-wooden-hanger"></div>
           </div>
 
-          <div class="flex items-baseline gap-3 mb-4">
-            <span style="font-size:1.7rem;font-weight:700;color:var(--color-wine);">{{quickViewEffectivePrice(quickView.product) | inr}}</span>
-            <span class="price-original" ng-if="quickView.product.discountPrice && quickView.product.discountPrice < quickView.product.price">{{quickView.product.price | inr}}</span>
+          <div class="showroom-saree-frame">
+            <img ng-src="{{quickView.activeImage}}" alt="{{quickView.product.name}}" img-fallback>
+            <div class="rack-drape-folds" aria-hidden="true"></div>
+            <span class="badge badge-gold showroom-weave-tag">{{quickView.product.weavingType}}</span>
+          </div>
+
+          <!-- Front / Back Toggle -->
+          <div class="rack-view-controls">
+            <button type="button" class="rack-view-pill"
+              ng-class="{active: quickView.viewSide === 'front'}"
+              ng-click="setQuickViewSide('front')">
+              Front
+            </button>
+            <button type="button" class="rack-view-pill"
+              ng-class="{active: quickView.viewSide === 'back'}"
+              ng-disabled="!quickView.hasBackView"
+              ng-click="setQuickViewSide('back')">
+              Back
+            </button>
+          </div>
+
+          <div class="rack-detail-thumbs" ng-if="quickView.images.length > 1">
+            <button type="button" class="rack-thumb-btn"
+              ng-repeat="img in quickView.images track by $index"
+              ng-class="{active: quickView.activeImage === img}"
+              ng-click="selectQuickViewImage(img, $index)"
+              aria-label="Gallery view {{$index + 1}}">
+              <img ng-src="{{img}}" alt="{{quickView.product.name}} view {{$index + 1}}" img-fallback>
+            </button>
+          </div>
+        </div>
+
+        <div class="showroom-product-details">
+          <div class="flex items-center gap-2 flex-wrap mb-2">
+            <span class="badge badge-wine">{{quickView.product.categoryName}}</span>
             <span class="badge" ng-class="quickView.product.stock > 0 ? 'badge-success' : 'badge-danger'">
-              {{quickView.product.stock > 0 ? ('In Stock (' + quickView.product.stock + ' left)') : 'Out of Stock'}}
+              {{quickView.product.stock > 0 ? ('In Stock (' + quickView.product.stock + ')') : 'Out of Stock'}}
             </span>
           </div>
 
-          <p class="text-muted" style="font-size:0.92rem;">{{quickView.product.description}}</p>
+          <h2 id="quickview-title" class="showroom-product-title showroom-product-title--caps">{{quickView.product.name}}</h2>
 
-          <div class="quickview-specs">
-            <div><span class="text-muted">Fabric:</span> <strong>{{quickView.product.fabric}}</strong></div>
-            <div><span class="text-muted">Origin:</span> <strong>{{quickView.product.origin}}</strong></div>
-            <div><span class="text-muted">Length:</span> <strong>{{quickView.product.sareeLength}}</strong></div>
-            <div><span class="text-muted">Blouse:</span> <strong>{{quickView.product.blousePiece}}</strong></div>
+          <div class="flex items-baseline gap-3 mb-3">
+            <span class="showroom-product-price">{{quickViewEffectivePrice(quickView.product) | inr}}</span>
+            <span class="price-original" ng-if="quickView.product.discountPrice && quickView.product.discountPrice < quickView.product.price">
+              {{quickView.product.price | inr}}
+            </span>
           </div>
 
-          <p class="text-muted mb-5" style="font-size:0.8rem;">
-            <i class="fa-solid fa-certificate text-gold"></i> {{quickView.product.authenticityDetails}}
+          <p class="text-muted" style="font-size:0.9rem;margin-bottom:14px;">{{quickView.product.description}}</p>
+          <p class="text-muted" ng-if="quickView.archivalSource" style="font-size:0.76rem;letter-spacing:0.06em;text-transform:uppercase;margin:-6px 0 14px;">
+            <i class="fa-solid fa-landmark" style="color:var(--color-antique-gold);margin-right:5px;"></i>
+            Editorial visual reference: {{quickView.archivalSource}}
           </p>
 
-          <div class="flex items-center gap-3 flex-wrap">
-            <button type="button" class="btn btn-primary" ng-click="quickViewAddToCart(quickView.product)" ng-disabled="quickView.product.stock <= 0">
-              <i class="fa-solid fa-bag-shopping"></i> Add to Cart
+          <!-- Size Chips 34-42 (Works for both sarees & blouses) -->
+          <div class="showroom-size-block" ng-class="{'is-pulsing': quickView.sizePromptPulse}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="showroom-size-label">Select Size</span>
+              <span class="text-muted" style="font-size:0.78rem;" ng-if="quickView.selectedSize">Selected: <strong>{{quickView.selectedSize}}</strong></span>
+            </div>
+            <div class="showroom-size-chips" role="group" aria-label="Select size 34 to 42">
+              <button type="button" class="showroom-size-chip"
+                ng-repeat="sz in rackSizes track by sz"
+                ng-class="{active: quickView.selectedSize === sz}"
+                ng-click="selectQuickViewSize(sz)">
+                {{sz}}
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary Actions: Select a size / Add to Bag + Heart + See availability -->
+          <div class="flex items-center gap-3 flex-wrap mt-5">
+            <button type="button" class="btn btn-primary btn-lg" ng-click="quickViewAddToCart(quickView.product)" ng-disabled="quickView.product.stock <= 0">
+              <i class="fa-solid fa-bag-shopping"></i>
+              {{quickView.product.stock <= 0 ? 'Out of Stock' : (quickView.selectedSize ? ('Add to Bag · Size ' + quickView.selectedSize) : 'Select a size')}}
             </button>
-            <button type="button" class="btn btn-secondary" ng-click="quickViewToggleWish(quickView.product)">
-              <i ng-class="quickViewIsWished(quickView.product) ? 'fa-solid fa-heart text-danger' : 'fa-regular fa-heart'"></i>
-              {{quickViewIsWished(quickView.product) ? 'Saved' : 'Wishlist'}}
+            <button type="button" class="btn-circle-icon btn-circle-icon--lg" ng-class="{active: quickViewIsWished(quickView.product)}"
+              ng-click="quickViewToggleWish(quickView.product)" aria-label="Save to wishlist">
+              <i ng-class="quickViewIsWished(quickView.product) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
             </button>
-            <button type="button" class="btn btn-outline" ng-click="quickViewGoToProduct(quickView.product)">
-              Full Details <i class="fa-solid fa-arrow-right"></i>
+            <button type="button" class="showroom-availability-link" ng-click="toggleQuickViewAvailability()">
+              See availability <i class="fa-solid" ng-class="quickView.showAvailability ? 'fa-chevron-up' : 'fa-chevron-down'" style="font-size:10px;"></i>
             </button>
+          </div>
+
+          <!-- Availability & Specifications Drawer -->
+          <div class="showroom-availability-box" ng-if="quickView.showAvailability">
+            <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+              <strong>{{quickView.product.stock > 0 ? ('Available · ' + quickView.product.stock + ' ready in Gujarat atelier') : 'Currently Sold Out'}}</strong>
+              <span ng-if="quickView.seller" class="text-wine fw-600">{{quickView.seller.shopName}} ({{quickView.seller.city}})</span>
+            </div>
+            <div class="quickview-specs" style="margin:8px 0 12px;">
+              <div ng-if="quickView.product.fabric"><span class="text-muted">Fabric:</span> <strong>{{quickView.product.fabric}}</strong></div>
+              <div ng-if="quickView.product.weavingType"><span class="text-muted">Weave:</span> <strong>{{quickView.product.weavingType}}</strong></div>
+              <div ng-if="quickView.product.sareeLength"><span class="text-muted">Dimensions:</span> <strong>{{quickView.product.sareeLength}}</strong></div>
+              <div ng-if="quickView.product.blousePiece"><span class="text-muted">Blouse:</span> <strong>{{quickView.product.blousePiece}}</strong></div>
+            </div>
+            <a href="" class="text-wine fw-600" style="font-size:0.85rem;text-decoration:underline;" ng-click="quickViewGoToProduct(quickView.product); $event.preventDefault();">
+              Open full product specification page &rarr;
+            </a>
           </div>
         </div>
       </div>

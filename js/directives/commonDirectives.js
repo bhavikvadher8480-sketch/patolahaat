@@ -70,7 +70,7 @@
           template:
             '<article class="product-card">' +
               '<div class="product-card-media">' +
-                '<a href="#!/product/{{product.id}}">' +
+                '<a href="" ng-click="openQuickView($event)" aria-label="Inspect {{product.name}} full-screen">' +
                   '<img ng-src="{{product.image}}" alt="{{product.name}} – {{product.weavingType}} from {{product.origin}}" img-fallback loading="lazy">' +
                 '</a>' +
                 '<div class="product-card-badges">' +
@@ -82,7 +82,7 @@
                 '</button>' +
                 '<div class="product-card-overlay">' +
                   '<button type="button" class="quickview-trigger" ng-click="openQuickView($event)">' +
-                    '<i class="fa-regular fa-eye"></i> Quick View' +
+                    '<i class="fa-solid fa-expand"></i> Full-Screen View' +
                   '</button>' +
                   '<span class="overlay-stock-tag">{{stockLabel()}}</span>' +
                 '</div>' +
