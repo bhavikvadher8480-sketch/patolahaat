@@ -237,7 +237,7 @@
       <div>
         <span class="section-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Editorial Styling Showcase</span>
         <h2 class="section-title lookbook-heading">Try the Look.</h2>
-        <p class="section-subtitle">Discover Patola styles, beautifully styled from head to toe.</p>
+        <p class="section-subtitle">Eight styles, styled head to toe. Tap a look to see the pieces.</p>
       </div>
       <div class="lookbook-header-controls">
         <span class="lookbook-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> Scroll or drag</span>
@@ -255,8 +255,9 @@
 
     <div class="lookbook-layout" data-reveal>
       <!-- Left: Pure White Stage 8-Look Drag/Scroll Carousel -->
-      <div class="lookbook-stage lookbook-stage--white" swipe-stage on-prev="prevLook()" on-next="nextLook()">
+      <div class="lookbook-stage lookbook-stage--white" swipe-stage on-prev="prevLook()" on-next="nextLook()" silk-drop-target="selectSilk">
         <div class="lookbook-stage-glow" aria-hidden="true"></div>
+        <span class="lookbook-drop-hint"><i class="fa-solid fa-arrow-down"></i> Drop a silk here</span>
         <div class="lookbook-track lookbook-track--tall">
           <button type="button"
             class="lookbook-card lookbook-card--full"
@@ -265,24 +266,9 @@
             ng-style="lookStyles[$index]"
             ng-click="selectLook($index)"
             aria-label="Select look {{$index + 1}} of {{looks.length}}: {{look.shortTitle}}">
-            <!-- Full-Length Styled Saree Editorial Plate on White Stage -->
+            <!-- Editorial model portrait with the selected silk's woven pallu detail -->
             <div class="lookbook-model-plate">
-              <!-- Styled Blouse & Jewellery Crown -->
-              <div class="lookbook-styled-bodice" ng-style="{'background-color': look.blouseHex}">
-                <span class="lookbook-jhumka lookbook-jhumka--l" aria-hidden="true"></span>
-                <span class="lookbook-jhumka lookbook-jhumka--r" aria-hidden="true"></span>
-                <span class="lookbook-choker" aria-hidden="true"></span>
-                <span class="lookbook-bangles" aria-hidden="true"></span>
-              </div>
-              <!-- Ottiyanam Waist Belt -->
-              <div class="lookbook-ottiyanam" aria-hidden="true">
-                <span class="lookbook-ottiyanam-gem"></span>
-              </div>
-              <!-- Full-Length Draped Authentic Patola Saree -->
-              <div class="lookbook-saree-skirt">
-                <img ng-src="{{look.image}}" alt="{{look.title}} full-length styled Patola saree look" img-fallback>
-                <div class="lookbook-pleat-sheen" aria-hidden="true"></div>
-              </div>
+              <img class="lookbook-model-photo" ng-src="{{look.modelImage}}" alt="{{look.title}} model in a traditional silk saree" img-fallback loading="lazy">
               <div class="lookbook-pallu-ribbon" aria-hidden="true">
                 <img ng-src="{{look.palluImage || look.image}}" alt="" img-fallback>
               </div>
@@ -307,11 +293,12 @@
       </div>
 
       <!-- Right: "In this look" Panel -->
-      <aside class="lookbook-panel lookbook-panel--white" aria-label="In this look">
+      <aside class="lookbook-panel lookbook-panel--white" aria-label="Complete the look">
         <div class="lookbook-panel-head">
           <div>
-            <span class="section-eyebrow" style="margin-bottom:4px;">In this look &middot; {{activeLookIndex + 1}} of {{looks.length}}</span>
+            <span class="section-eyebrow" style="margin-bottom:4px;">Complete the look &middot; {{activeLookIndex + 1}} of {{looks.length}}</span>
             <h3 class="lookbook-panel-title">{{currentLook.title}}</h3>
+              <span class="lookbook-fabric-tag">{{currentLook.saree.fabric}} &middot; {{currentLook.saree.weavingType}}</span>
             <p class="text-muted" style="font-size:0.84rem;margin:0;">{{currentLook.note}}</p>
           </div>
           <span class="badge badge-gold">{{currentLook.items.length}} Pieces</span>
@@ -330,6 +317,10 @@
                 <span class="price-original" ng-if="entry.product.discountPrice && entry.product.discountPrice < entry.product.price">
                   {{entry.product.price | inr}}
                 </span>
+              </div>
+              <div class="lookbook-item-swatches" aria-label="Available colours">
+                <span ng-repeat="swatch in currentLook.swatches track by $index"
+                  ng-style="{'background-color': swatch}" aria-hidden="true"></span>
               </div>
             </div>
             <div class="lookbook-item-actions">
@@ -364,7 +355,7 @@
           </div>
 
           <div class="flex gap-2">
-            <button type="button" class="btn btn-gold btn-lg" style="flex:1;" ng-click="addFullLookToBag(currentLook)">
+            <button type="button" class="btn btn-primary btn-lg lookbook-add-full" style="flex:1;" ng-click="addFullLookToBag(currentLook)">
               <i class="fa-solid fa-bag-shopping"></i> Add full look to bag
             </button>
             <button type="button" class="btn btn-secondary btn-lg" ng-click="toggleLookWishlist(currentLook)"
@@ -379,62 +370,67 @@
 </section>
 
 <!-- =========================================================================
-     SECTION 6: PICK A PATOLA — CURVED INTERACTIVE COLLECTION
+     SECTION 6: PICK A SILK — EDITORIAL COLLECTION RAIL
      ========================================================================= -->
-<section class="section bg-ivory pick-section" reveal-group>
+<section class="section pick-section" reveal-group>
   <div class="container">
     <div class="section-head" data-reveal>
       <div>
-        <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> Curated Showroom Arc</span>
-        <h2 class="section-title">Pick a Patola</h2>
-        <p class="section-subtitle">Glide across collector sarees directly from our live marketplace catalog. Click the featured saree for full-screen inspection.</p>
+        <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> The silk edit</span>
+        <h2 class="section-title">Pick a Silk</h2>
+        <p class="section-subtitle">Swipe the rail, tap the dot, or drop a saree into the frame.</p>
       </div>
       <div class="carousel-nav-group">
-        <button type="button" class="carousel-arrow-btn" ng-click="prevPick()" aria-label="Previous saree">
+        <button type="button" class="carousel-arrow-btn" ng-click="prevPick()" aria-label="Previous silk collection">
           <i class="fa-solid fa-arrow-left"></i>
         </button>
-        <button type="button" class="carousel-arrow-btn" ng-click="nextPick()" aria-label="Next saree">
+        <button type="button" class="carousel-arrow-btn" ng-click="nextPick()" aria-label="Next silk collection">
           <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
     </div>
 
-    <div class="pick-arc-stage" swipe-stage on-prev="prevPick()" on-next="nextPick()" data-reveal>
-      <article class="pick-card"
-        ng-repeat="prod in pickProducts track by prod.id"
-        ng-class="{'is-center': $index === pickIndex}"
-        ng-style="pickStyles[$index]"
-        ng-click="$index === pickIndex ? openPickFullscreen(prod) : selectPick($index)">
-        <div class="pick-card-inner" tilt3d>
-          <div class="pick-card-media">
-            <img ng-src="{{prod.image}}" alt="{{prod.name}} – {{prod.weavingType}}" img-fallback loading="lazy">
-            <button type="button" class="product-card-wishlist" ng-class="{active: isWished(prod)}"
-              ng-click="toggleWish(prod, $event)" aria-label="Wishlist {{prod.name}}">
-              <i ng-class="isWished(prod) ? 'fa-solid fa-heart' : 'fa-regular fa-heart'"></i>
-            </button>
-            <span class="badge badge-gold pick-weave-badge">{{prod.weavingType}}</span>
-            <div class="pick-hover-detail">
-              <span>{{prod.pattern}} Motif &middot; {{prod.origin}}</span>
-              <a href="" ng-click="openPickFullscreen(prod); $event.stopPropagation(); $event.preventDefault();">Inspect &rarr;</a>
-            </div>
-          </div>
-          <div class="pick-card-body">
-            <h3 class="pick-card-title">
-              <a href="#!/product/{{prod.id}}" ng-click="$event.stopPropagation()">{{prod.name}}</a>
-            </h3>
-            <div class="pick-card-footer">
-              <div>
-                <div class="price-current">{{effectivePrice(prod) | inr}}</div>
-                <div class="price-original" ng-if="prod.discountPrice && prod.discountPrice < prod.price">{{prod.price | inr}}</div>
-              </div>
-              <button type="button" class="pick-cart-round" ng-click="addToCart(prod, $event)"
-                ng-disabled="prod.stock <= 0" aria-label="Add {{prod.name}} to cart">
-                <i class="fa-solid fa-bag-shopping"></i>
-              </button>
-            </div>
-          </div>
+    <div class="pick-silk-showroom" data-reveal silk-drop-target="selectSilk">
+      <div class="pick-silk-rail-wrap">
+        <div class="pick-silk-rail" role="list" aria-label="Silk collections">
+          <button type="button" class="pick-silk-card"
+            ng-repeat="silk in silkCollections track by silk.name"
+            ng-class="{'is-selected': $index === pickIndex}"
+            ng-click="selectSilk($index)"
+            ng-attr-aria-pressed="{{$index === pickIndex}}"
+            draggable="true" silk-draggable="silk.lookIndex"
+            aria-label="Try the {{silk.name}} silk look">
+            <span class="pick-silk-editorial">{{silk.name}}</span>
+            <span class="pick-silk-index">0{{$index + 1}} / 06</span>
+            <span class="pick-silk-art">
+              <img ng-src="{{silk.image}}" alt="" img-fallback loading="lazy">
+              <span class="pick-silk-art-shade"></span>
+            </span>
+            <span class="pick-silk-caption">
+              <span>{{silk.subtitle}}</span>
+              <span class="pick-silk-dot" ng-style="{'background-color': silk.accent}"></span>
+            </span>
+          </button>
         </div>
-      </article>
+        <div class="pick-silk-rail-footer">
+          <span><i class="fa-solid fa-hand-pointer"></i> Drag a silk into the preview</span>
+          <div class="pick-silk-dots" role="group" aria-label="Choose a silk collection">
+            <button type="button" class="pick-silk-nav-dot" ng-repeat="silk in silkCollections track by silk.name"
+              ng-class="{active: $index === pickIndex}" ng-click="selectSilk($index)"
+              aria-label="Show {{silk.name}}"></button>
+          </div>
+          <span>{{pickIndex >= 0 ? silkCollections[pickIndex].name : 'Explore the lookbook'}} <i class="fa-solid fa-arrow-right"></i></span>
+        </div>
+      </div>
+      <div class="pick-silk-preview" aria-label="Drop a silk to preview the look">
+        <img ng-src="{{currentLook.modelImage}}" alt="" img-fallback loading="lazy">
+        <div class="pick-silk-preview-shade"></div>
+        <div class="pick-silk-preview-copy">
+          <span>YOUR SILK PREVIEW</span>
+          <strong>{{currentLook.shortTitle}}</strong>
+          <small><i class="fa-solid fa-arrow-down"></i> Drop a silk here</small>
+        </div>
+      </div>
     </div>
   </div>
 </section>

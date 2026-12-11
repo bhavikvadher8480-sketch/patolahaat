@@ -158,9 +158,14 @@
         var startX = 0;
         var active = false;
         var wheelCooldown = 0;
+        var suppressClick = false;
+        var suppressClickTimer = null;
 
         function onDown(e) {
-          if (e.target && e.target.closest && e.target.closest('button, a, input, select')) return;
+          if (e.target && e.target.closest && (
+            e.target.closest('a, input, select') ||
+            (e.target.closest('button') && !e.target.closest('.lookbook-card'))
+          )) return;
           active = true;
           startX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
         }
@@ -170,11 +175,23 @@
           var endX = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientX : e.clientX;
           var diff = endX - startX;
           if (Math.abs(diff) > 36) {
+            suppressClick = true;
+            window.clearTimeout(suppressClickTimer);
+            suppressClickTimer = window.setTimeout(function () {
+              suppressClick = false;
+            }, 500);
             scope.$applyAsync(function () {
               if (diff < 0) scope.onNext();
               else scope.onPrev();
             });
           }
+        }
+        function onClick(e) {
+          if (!suppressClick || !e.target.closest || !e.target.closest('.lookbook-card')) return;
+          e.preventDefault();
+          e.stopPropagation();
+          suppressClick = false;
+          window.clearTimeout(suppressClickTimer);
         }
         function onWheel(e) {
           var absX = Math.abs(e.deltaX || 0);
@@ -196,13 +213,16 @@
         el.addEventListener('touchstart', onDown, { passive: true });
         el.addEventListener('touchend', onUp, { passive: true });
         el.addEventListener('wheel', onWheel, { passive: false });
+        el.addEventListener('click', onClick, true);
 
         scope.$on('$destroy', function () {
+          window.clearTimeout(suppressClickTimer);
           el.removeEventListener('mousedown', onDown);
           window.removeEventListener('mouseup', onUp);
           el.removeEventListener('touchstart', onDown);
           el.removeEventListener('touchend', onUp);
           el.removeEventListener('wheel', onWheel);
+          el.removeEventListener('click', onClick, true);
         });
       }
     };

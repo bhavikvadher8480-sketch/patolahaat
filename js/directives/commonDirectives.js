@@ -156,4 +156,95 @@
         };
       }
     ]);
+
+  angular.module('patolaApp')
+    .directive('silkDraggable', ['$parse', function ($parse) {
+      return {
+        restrict: 'A',
+        link: function (scope, elem, attrs) {
+          var getIndex = $parse(attrs.silkDraggable);
+          var el = elem[0];
+          function onDragStart(event) {
+            var index = getIndex(scope);
+            event.dataTransfer.setData('text/plain', String(index));
+            event.dataTransfer.effectAllowed = 'copy';
+            el.classList.add('is-dragging');
+          }
+          function onDragEnd(event) {
+            var hovered = event && document.elementFromPoint(event.clientX, event.clientY);
+            var dropTarget = hovered && hovered.closest && hovered.closest('[silk-drop-target]');
+            if (dropTarget) {
+              dropTarget.dispatchEvent(new CustomEvent('silkdrop', {
+                bubbles: true,
+                detail: { index: getIndex(scope) }
+              }));
+            }
+            el.classList.remove('is-dragging');
+          }
+          el.addEventListener('dragstart', onDragStart);
+          el.addEventListener('dragend', onDragEnd);
+          scope.$on('$destroy', function () {
+            el.removeEventListener('dragstart', onDragStart);
+            el.removeEventListener('dragend', onDragEnd);
+          });
+        }
+      };
+    }])
+    .directive('silkDropTarget', ['$parse', function ($parse) {
+      return {
+        restrict: 'A',
+        link: function (scope, elem, attrs) {
+          var el = elem[0];
+          var getDropHandler = $parse(attrs.silkDropTarget);
+          var invokeDrop = $parse(attrs.silkDropTarget + '(index)');
+          var targetScope = scope;
+          while (targetScope && !angular.isFunction(getDropHandler(targetScope))) {
+            targetScope = targetScope.$parent;
+          }
+          function onDragOver(event) {
+            event.preventDefault();
+            if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+          }
+          function onDragEnter(event) {
+            event.preventDefault();
+            el.classList.add('is-silk-drop-active');
+          }
+          function onDragLeave(event) {
+            if (!event.relatedTarget || !el.contains(event.relatedTarget)) {
+              el.classList.remove('is-silk-drop-active');
+            }
+          }
+          function onDropEvent(event) {
+            event.preventDefault();
+            el.classList.remove('is-silk-drop-active');
+            var value = event.dataTransfer && event.dataTransfer.getData('text/plain');
+            if (!targetScope || !/^\d+$/.test(value || '')) return;
+            var index = Number(value);
+            scope.$applyAsync(function () {
+              invokeDrop(targetScope, { index: index });
+            });
+          }
+          function onSilkDrop(event) {
+            var index = Number(event.detail && event.detail.index);
+            if (!targetScope || !Number.isInteger(index)) return;
+            scope.$applyAsync(function () {
+              invokeDrop(targetScope, { index: index });
+            });
+          }
+          el.addEventListener('dragover', onDragOver);
+          el.addEventListener('dragenter', onDragEnter);
+          el.addEventListener('dragleave', onDragLeave);
+          el.addEventListener('drop', onDropEvent);
+          el.addEventListener('silkdrop', onSilkDrop);
+          scope.$on('$destroy', function () {
+            el.removeEventListener('dragover', onDragOver);
+            el.removeEventListener('dragenter', onDragEnter);
+            el.removeEventListener('dragleave', onDragLeave);
+            el.removeEventListener('drop', onDropEvent);
+            el.removeEventListener('silkdrop', onSilkDrop);
+            el.classList.remove('is-silk-drop-active');
+          });
+        }
+      };
+    }]);
 })();

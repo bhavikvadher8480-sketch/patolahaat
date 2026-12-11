@@ -64,6 +64,15 @@
     justify-self: start;
   }
 
+  .lookbook-layout {
+    align-items: start;
+  }
+
+  .pick-silk-showroom {
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 14px;
+  }
+
   .category-collection-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -169,6 +178,26 @@
     padding: var(--space-4);
   }
 
+  .lookbook-stage--white {
+    padding: 34px 0 10px;
+  }
+
+  .lookbook-track--tall {
+    height: 420px;
+  }
+
+  .lookbook-card--full {
+    width: 218px;
+    height: 395px;
+  }
+
+  .lookbook-drop-hint {
+    top: 8px;
+    right: 8px;
+    padding: 6px 8px;
+    font-size: 0.6rem;
+  }
+
   .lookbook-item {
     grid-template-columns: 52px minmax(0, 1fr);
   }
@@ -176,6 +205,39 @@
   .lookbook-item-actions {
     grid-column: 1 / -1;
     justify-content: flex-end;
+  }
+
+  .pick-silk-card {
+    flex-basis: 158px;
+    height: 276px;
+  }
+
+  .pick-silk-showroom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pick-silk-preview {
+    width: 100%;
+    max-width: 260px;
+    height: 220px;
+    justify-self: center;
+  }
+
+  .pick-silk-rail {
+    gap: 12px;
+    margin-right: calc(var(--space-4) * -1);
+    padding-right: var(--space-4);
+  }
+
+  .pick-silk-rail-footer {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .pick-silk-rail-footer > span:first-child {
+    width: 100%;
+    justify-content: center;
   }
 
   .pick-arc-stage {

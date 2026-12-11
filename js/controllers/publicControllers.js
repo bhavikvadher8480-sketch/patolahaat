@@ -161,6 +161,11 @@
         }
       ];
 
+      var lookModelImages = [
+        'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?auto=format&fit=crop&w=800&q=85',
+        'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=85'
+      ];
+
       $scope.looks = lookBlueprints.map(function (bp, idx) {
         var saree = findProdById(bp.sareeId) || allSarees[idx % Math.max(1, allSarees.length)] || null;
         var items = [
@@ -180,13 +185,34 @@
           note: bp.note,
           blouseHex: bp.blouseHex,
           accentHex: bp.accentHex,
+          modelImage: lookModelImages[idx % lookModelImages.length],
           image: bp.drapeImage || (saree ? saree.image : 'assets/images/rail/patola-rijks-navratna-drape.webp'),
           palluImage: bp.palluImage || bp.drapeImage,
           archivalSource: bp.archivalSource || '',
           saree: saree,
+          swatches: [bp.blouseHex, bp.accentHex, '#FAF8F5'],
           items: items
         };
       });
+
+      $scope.silkCollections = [
+        { name: 'Kanchipuram', subtitle: 'Temple heirlooms', lookIndex: 0 },
+        { name: 'Banarasi', subtitle: 'Woven in gold', lookIndex: 1 },
+        { name: 'Korvai', subtitle: 'A border story', lookIndex: 2 },
+        { name: 'Paithani', subtitle: 'Peacock poetry', lookIndex: 3 },
+        { name: 'Mysore Silk', subtitle: 'Quiet grandeur', lookIndex: 4 },
+        { name: 'Tussar', subtitle: 'Earth & elegance', lookIndex: 5 }
+      ].map(function (silk) {
+        var look = $scope.looks[silk.lookIndex];
+        return {
+          name: silk.name,
+          subtitle: silk.subtitle,
+          lookIndex: silk.lookIndex,
+          image: look.modelImage,
+          accent: look.accentHex
+        };
+      });
+      $scope.pickIndex = 0;
 
       function responsiveStep(desktopPx, mobilePx) {
         return (window.innerWidth <= 767) ? mobilePx : desktopPx;
@@ -234,6 +260,13 @@
         var len = $scope.looks.length;
         if (!len) return;
         $scope.activeLookIndex = ((idx % len) + len) % len;
+        $scope.pickIndex = -1;
+        for (var i = 0; i < $scope.silkCollections.length; i++) {
+          if ($scope.silkCollections[i].lookIndex === $scope.activeLookIndex) {
+            $scope.pickIndex = i;
+            break;
+          }
+        }
         syncLookState();
       };
       $scope.prevLook = function () { $scope.selectLook($scope.activeLookIndex - 1); };
@@ -281,47 +314,20 @@
       };
 
       // -----------------------------------------------------------------------
-      // SECTION 6: PICK A PATOLA (Curved Horizontal Arc Carousel)
+      // SECTION 6: PICK A SILK (Collection rail linked to the lookbook)
       // -----------------------------------------------------------------------
-      $scope.pickProducts = allSarees.slice(0, 9);
-      $scope.pickIndex = Math.min(2, Math.floor($scope.pickProducts.length / 2));
-      $scope.pickStyles = [];
-
-      function syncPickStyles() {
-        var len = $scope.pickProducts.length;
-        $scope.pickStyles = [];
-        var step = responsiveStep(255, 150);
-        for (var i = 0; i < len; i++) {
-          var diff = i - $scope.pickIndex;
-          if (diff > len / 2) diff -= len;
-          if (diff < -len / 2) diff += len;
-          var abs = Math.abs(diff);
-          var tx = diff * step;
-          var ty = abs * abs * 14;
-          var rot = diff * 5.2;
-          var scale = Math.max(0.76, 1 - abs * 0.085);
-          var opacity = abs > 3 ? 0 : Math.max(0.42, 1 - abs * 0.2);
-          $scope.pickStyles.push({
-            transform: 'translate3d(' + tx + 'px, ' + ty + 'px, 0) rotate(' + rot + 'deg) scale(' + scale + ')',
-            opacity: opacity,
-            zIndex: 20 - abs,
-            pointerEvents: abs > 2 ? 'none' : 'auto'
-          });
-        }
-      }
-
-      $scope.selectPick = function (idx) {
-        var len = $scope.pickProducts.length;
+      $scope.selectSilk = function (idx) {
+        var len = $scope.silkCollections.length;
         if (!len) return;
         $scope.pickIndex = ((idx % len) + len) % len;
-        syncPickStyles();
+        $scope.selectLook($scope.silkCollections[$scope.pickIndex].lookIndex);
       };
-      $scope.prevPick = function () { $scope.selectPick($scope.pickIndex - 1); };
-      $scope.nextPick = function () { $scope.selectPick($scope.pickIndex + 1); };
-      $scope.openPickFullscreen = function (prod) {
-        if ($rootScope.openQuickView) $rootScope.openQuickView(prod, $scope.pickProducts);
+      $scope.prevPick = function () {
+        $scope.selectSilk($scope.pickIndex < 0 ? $scope.silkCollections.length - 1 : $scope.pickIndex - 1);
       };
-      syncPickStyles();
+      $scope.nextPick = function () {
+        $scope.selectSilk($scope.pickIndex < 0 ? 0 : $scope.pickIndex + 1);
+      };
 
       // -----------------------------------------------------------------------
       // SECTION 7: THE RACK — "Every silk, on the rail." (Chrome Rod + 9 Pieces)
@@ -704,7 +710,6 @@
       function handleViewportResize() {
         $scope.$applyAsync(function () {
           syncLookState();
-          syncPickStyles();
           syncRackState();
           syncReelState();
           syncBridalState();

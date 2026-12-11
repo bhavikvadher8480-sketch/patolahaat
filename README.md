@@ -68,8 +68,16 @@ patola/
 Because AngularJS `ngRoute` loads HTML view templates via XHR, serve the folder using any local static HTTP server:
 
 ```bash
-# Using Python 3
+# Windows (PowerShell / Command Prompt)
+python -m http.server 8080
+# or:
+py -m http.server 8080
+
+# macOS / Linux
 python3 -m http.server 8080
+
+# Or using Node.js (if Python is unavailable)
+npx serve -l 8080
 ```
 
 Then open `http://localhost:8080/` in your browser.
