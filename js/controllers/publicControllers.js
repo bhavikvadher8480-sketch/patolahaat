@@ -80,7 +80,7 @@
       ];
 
       // -----------------------------------------------------------------------
-      // SECTION 5: TRY THE LOOK (8 Full-Length Styled Saree Looks on White Stage)
+      // SECTION 5: TRY THE LOOK (6 Full-Length Styled Saree Looks on White Stage)
       // -----------------------------------------------------------------------
       function findProdById(id) {
         return id ? ProductService.getById(id) : null;
@@ -89,6 +89,7 @@
       var lookBlueprints = [
         {
           shortTitle: 'Navratna Crimson', title: 'Patan Royal Navratna', mood: 'Ceremonial Heirloom',
+          modelImage: 'assets/images/looks/look-navratna-crimson.webp',
           sareeId: 'prod-1', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
           blouseHex: '#6E1D34', accentHex: '#C6A15B',
           drapeImage: 'assets/images/rail/patola-rijks-navratna-drape.webp',
@@ -97,25 +98,8 @@
           note: 'Nine-gem double ikat styled head to toe with crimson silk blouse, kundan choker, chandbali jhumkas, ottiyanam & kangans.'
         },
         {
-          shortTitle: 'Indigo Fulvali', title: 'Fulvali Medallion Drape', mood: 'Collector Classic',
-          sareeId: 'prod-2', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-2', ottiyanamId: 'comp-ottiyanam-2', banglesId: 'comp-bangles-2',
-          blouseHex: '#24304C', accentHex: '#DEC28A',
-          drapeImage: 'assets/images/rail/patola-wovensouls-blue-drape.webp',
-          palluImage: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
-          archivalSource: 'Wovensouls Collection (CC BY-SA 4.0)',
-          note: 'Indigo & garnet floral medallions styled with temple gold choker, filigree jhumkas, ottiyanam & pearl kadas.'
-        },
-        {
-          shortTitle: 'Emerald Pan Bhat', title: 'Emerald Rajkot Glow', mood: 'Festive Celebration',
-          sareeId: 'prod-3', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-2', ottiyanamId: 'comp-ottiyanam-2', banglesId: 'comp-bangles-2',
-          blouseHex: '#1F4D3D', accentHex: '#C6A15B',
-          drapeImage: 'assets/images/rail/patola-cma-popat-drape.webp',
-          palluImage: 'assets/images/rail/patola-lacma-macro.webp',
-          archivalSource: 'Cleveland Museum of Art 1940.607 (CC0)',
-          note: 'Luminous single ikat Pan Bhat paired with silk blouse, temple choker, dome jhumkas, ottiyanam & kadas.'
-        },
-        {
           shortTitle: 'Rattan Chok Zari', title: 'Rattan Chok Soirée', mood: 'Zari Statement',
+          modelImage: 'assets/images/looks/look-rattan-chok-zari.webp',
           sareeId: 'prod-4', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
           blouseHex: '#7A1F2B', accentHex: '#D7B36A',
           drapeImage: 'assets/images/rail/patola-lacma-wedding-drape.webp',
@@ -125,6 +109,7 @@
         },
         {
           shortTitle: 'Bridal Maroon', title: 'Vohra Gaji Bridal Maroon', mood: 'Bridal Trousseau',
+          modelImage: 'assets/images/looks/look-bridal-maroon.webp',
           sareeId: 'prod-5', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
           blouseHex: '#4E1424', accentHex: '#C6A15B',
           drapeImage: 'assets/images/rail/patola-honolulu-heirloom-drape.webp',
@@ -134,6 +119,7 @@
         },
         {
           shortTitle: 'Chhabdi Basket', title: 'Chhabdi Bhat Masterwork', mood: 'Museum Grade',
+          modelImage: 'assets/images/looks/look-chhabdi-basket.webp',
           sareeId: 'prod-6', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-1', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-1',
           blouseHex: '#581C32', accentHex: '#DEC28A',
           drapeImage: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
@@ -143,6 +129,7 @@
         },
         {
           shortTitle: 'Ivory Elephant', title: 'Ivory Elephant Heritage', mood: 'Royal Procession',
+          modelImage: 'assets/images/looks/look-ivory-elephant.webp',
           sareeId: 'prod-19', blouseId: 'comp-blouse-2', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-1', ottiyanamId: 'comp-ottiyanam-1', banglesId: 'comp-bangles-2',
           blouseHex: '#2B2B30', accentHex: '#C6A15B',
           drapeImage: 'assets/images/rail/patola-cma-kunjar-drape.webp',
@@ -152,6 +139,7 @@
         },
         {
           shortTitle: 'Popat Kunjar Twill', title: 'Popat Kunjar Twill Grace', mood: 'Jamnagar Heritage',
+          modelImage: 'assets/images/looks/look-popat-kunjar-twill.webp',
           sareeId: 'prod-9', blouseId: 'comp-blouse-1', chokerId: 'comp-jewel-2', jhumkaId: 'comp-jhumka-2', ottiyanamId: 'comp-ottiyanam-2', banglesId: 'comp-bangles-2',
           blouseHex: '#682032', accentHex: '#C6A15B',
           drapeImage: 'assets/images/rail/patola-commons-magenta-drape.webp',
@@ -185,7 +173,7 @@
           note: bp.note,
           blouseHex: bp.blouseHex,
           accentHex: bp.accentHex,
-          modelImage: lookModelImages[idx % lookModelImages.length],
+          modelImage: bp.modelImage || lookModelImages[idx % lookModelImages.length],
           image: bp.drapeImage || (saree ? saree.image : 'assets/images/rail/patola-rijks-navratna-drape.webp'),
           palluImage: bp.palluImage || bp.drapeImage,
           archivalSource: bp.archivalSource || '',

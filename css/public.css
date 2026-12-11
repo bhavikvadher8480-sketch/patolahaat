@@ -3989,3 +3989,25 @@
   border: 1px solid var(--color-border);
   font-size: var(--text-sm);
 }
+
+
+/* Try the Look: real model photos as transparent cut-outs on the white stage */
+.lookbook-card--full,
+.lookbook-card--full.is-center {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.lookbook-card--full .lookbook-model-plate {
+  background: transparent;
+  overflow: visible;
+}
+.lookbook-card--full .lookbook-model-plate::after,
+.lookbook-card--full .lookbook-pallu-ribbon {
+  display: none;
+}
+.lookbook-card--full .lookbook-model-photo {
+  object-fit: contain;
+  object-position: center bottom;
+}
