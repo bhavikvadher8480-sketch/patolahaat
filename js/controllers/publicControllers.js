@@ -318,52 +318,81 @@
       };
 
       // -----------------------------------------------------------------------
-      // SECTION 7: THE RACK — "Every silk, on the rail." (Chrome Rod + 9 Pieces)
+      // SECTION 7: THE RACK — "Every silk, on the rail." (Chrome Rod + 6 Patola Sarees)
+      // Matches all 6 "Try the Look" Patola sarees with transparent wooden-hanger cutouts
       // -----------------------------------------------------------------------
       var rackBlueprints = [
         {
           id: 'prod-1', rackGroup: 'silk-sarees',
-          rackDisplayImage: 'assets/images/rail/patola-rijks-navratna-drape.webp',
-          rackGallery: ['assets/images/rail/patola-rijks-navratna-drape.webp', 'assets/images/rail/patola-gujarat-crimson-drape.webp', 'assets/images/rail/patola-met-kunjar-pallu.webp'],
+          isCutoutHanger: true,
+          rackDisplayImage: 'assets/images/rail/hanger-prod-1.png',
+          rackGallery: [
+            'assets/images/rail/rail-look-navratna-crimson.jpg',
+            'assets/images/looks/look-navratna-crimson.webp',
+            'assets/images/rail/patola-rijks-navratna-drape.webp',
+            'assets/images/products/prod-1.webp'
+          ],
           archivalSource: 'Rijksmuseum AK-MAK-1742-1 (CC0)'
         },
         {
-          id: 'prod-3', rackGroup: 'silk-sarees',
-          rackDisplayImage: 'assets/images/rail/patola-cma-popat-drape.webp',
-          rackGallery: ['assets/images/rail/patola-cma-popat-drape.webp', 'assets/images/rail/patola-lacma-macro.webp'],
-          archivalSource: 'Cleveland Museum of Art 1940.607 (CC0)'
-        },
-        {
-          id: 'prod-8', rackGroup: 'half-sarees',
-          rackDisplayImage: 'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
-          rackGallery: ['assets/images/rail/patola-cooperhewitt-purple-drape.webp', 'assets/images/rail/patola-gujarat-crimson-drape.webp'],
-          archivalSource: 'Cooper Hewitt CH 18437535 (Public Domain)'
-        },
-        {
-          id: 'prod-14', rackGroup: 'half-sarees',
-          rackDisplayImage: 'assets/images/rail/patola-wovensouls-blue-drape.webp',
-          rackGallery: ['assets/images/rail/patola-wovensouls-blue-drape.webp', 'assets/images/rail/patola-wovensouls-tiger-macro.webp'],
-          archivalSource: 'Wovensouls Collection (CC BY-SA 4.0)'
-        },
-        { id: 'comp-blouse-1', rackGroup: 'blouses' },
-        { id: 'comp-blouse-2', rackGroup: 'blouses' },
-        {
-          id: 'prod-16', rackGroup: 'checked-sarees',
-          rackDisplayImage: 'assets/images/rail/patola-honolulu-heirloom-drape.webp',
-          rackGallery: ['assets/images/rail/patola-honolulu-heirloom-drape.webp', 'assets/images/rail/patola-met-elephant-band.webp'],
-          archivalSource: 'Honolulu Museum of Art (Public Domain)'
-        },
-        {
           id: 'prod-4', rackGroup: 'zari-brocade',
-          rackDisplayImage: 'assets/images/rail/patola-lacma-wedding-drape.webp',
-          rackGallery: ['assets/images/rail/patola-lacma-wedding-drape.webp', 'assets/images/rail/patola-lacma-macro.webp', 'assets/images/rail/patola-met-kunjar-macro.webp'],
+          isCutoutHanger: true,
+          rackDisplayImage: 'assets/images/rail/hanger-prod-4.png',
+          rackGallery: [
+            'assets/images/rail/rail-look-rattan-chok-zari.jpg',
+            'assets/images/looks/look-rattan-chok-zari.webp',
+            'assets/images/rail/patola-lacma-wedding-drape.webp',
+            'assets/images/products/prod-4.webp'
+          ],
           archivalSource: 'LACMA M.71.37.2 (Public Domain)'
         },
         {
           id: 'prod-5', rackGroup: 'zari-brocade',
-          rackDisplayImage: 'assets/images/rail/patola-cma-kunjar-drape.webp',
-          rackGallery: ['assets/images/rail/patola-cma-kunjar-drape.webp', 'assets/images/rail/patola-commons-magenta-drape.webp', 'assets/images/rail/patola-met-kunjar-pallu.webp'],
+          isCutoutHanger: true,
+          rackDisplayImage: 'assets/images/rail/hanger-prod-5.png',
+          rackGallery: [
+            'assets/images/rail/rail-look-bridal-maroon.jpg',
+            'assets/images/looks/look-bridal-maroon.webp',
+            'assets/images/rail/patola-honolulu-heirloom-drape.webp',
+            'assets/images/products/prod-5.webp'
+          ],
+          archivalSource: 'Honolulu Museum of Art (Public Domain)'
+        },
+        {
+          id: 'prod-6', rackGroup: 'silk-sarees',
+          isCutoutHanger: true,
+          rackDisplayImage: 'assets/images/rail/hanger-prod-6.png',
+          rackGallery: [
+            'assets/images/rail/rail-look-chhabdi-basket.jpg',
+            'assets/images/looks/look-chhabdi-basket.webp',
+            'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
+            'assets/images/products/prod-6.webp'
+          ],
+          archivalSource: 'Cooper Hewitt CH 18437535 (Public Domain)'
+        },
+        {
+          id: 'prod-19', rackGroup: 'silk-sarees',
+          isCutoutHanger: true,
+          rackDisplayImage: 'assets/images/rail/hanger-prod-19.png',
+          rackGallery: [
+            'assets/images/rail/rail-look-ivory-elephant.jpg',
+            'assets/images/looks/look-ivory-elephant.webp',
+            'assets/images/rail/patola-cma-kunjar-drape.webp',
+            'assets/images/products/prod-19.webp'
+          ],
           archivalSource: 'Cleveland Museum of Art 1990.92 (CC0)'
+        },
+        {
+          id: 'prod-9', rackGroup: 'silk-sarees',
+          isCutoutHanger: true,
+          rackDisplayImage: 'assets/images/rail/hanger-prod-9.png',
+          rackGallery: [
+            'assets/images/rail/rail-look-popat-kunjar-twill.jpg',
+            'assets/images/looks/look-popat-kunjar-twill.webp',
+            'assets/images/rail/patola-commons-magenta-drape.webp',
+            'assets/images/products/prod-9.webp'
+          ],
+          archivalSource: 'Wikimedia Commons Patola Study (CC BY-SA 4.0)'
         }
       ];
 
@@ -372,41 +401,54 @@
         if (!prod) return null;
         return angular.extend({}, prod, {
           rackGroup: bp.rackGroup,
+          isCutoutHanger: !!bp.isCutoutHanger,
           rackDisplayImage: bp.rackDisplayImage || prod.image,
           rackGallery: bp.rackGallery || null,
           archivalSource: bp.archivalSource || ''
         });
       }).filter(Boolean);
 
-      function countRackGroup(group) {
-        if (!group) return rackCatalog.length;
-        return rackCatalog.filter(function (p) { return p.rackGroup === group; }).length;
+      function filterRackBySlug(slug) {
+        if (!slug) return rackCatalog.slice();
+        if (slug === 'double-ikat') {
+          return rackCatalog.filter(function (p) { return p.weavingType === 'Double Ikat'; });
+        }
+        if (slug === 'single-ikat') {
+          return rackCatalog.filter(function (p) { return p.weavingType === 'Single Ikat'; });
+        }
+        return rackCatalog.filter(function (p) { return p.rackGroup === slug; });
       }
 
       $scope.rackFilters = [
-        { slug: '', label: 'All pieces', count: countRackGroup('') },
-        { slug: 'silk-sarees', label: 'Silk Sarees', count: countRackGroup('silk-sarees') },
-        { slug: 'half-sarees', label: 'Half Sarees', count: countRackGroup('half-sarees') },
-        { slug: 'blouses', label: 'Blouses', count: countRackGroup('blouses') },
-        { slug: 'checked-sarees', label: 'Checked Sarees', count: countRackGroup('checked-sarees') },
-        { slug: 'zari-brocade', label: 'Zari & Brocade', count: countRackGroup('zari-brocade') }
-      ];
+        { slug: '', label: 'All pieces', count: filterRackBySlug('').length },
+        { slug: 'silk-sarees', label: 'Silk Sarees', count: filterRackBySlug('silk-sarees').length },
+        { slug: 'double-ikat', label: 'Double Ikat', count: filterRackBySlug('double-ikat').length },
+        { slug: 'single-ikat', label: 'Single Ikat', count: filterRackBySlug('single-ikat').length },
+        { slug: 'zari-brocade', label: 'Zari & Brocade', count: filterRackBySlug('zari-brocade').length }
+      ].filter(function (chip) { return chip.slug === '' || chip.count > 0; });
       $scope.activeRackCategory = '';
       $scope.filteredRackProducts = rackCatalog.slice();
       $scope.hoveredRackProduct = null;
       $scope.currentRackProduct = $scope.filteredRackProducts[0] || null;
       $scope.rackStyles = [];
 
+      function defaultRackProduct() {
+        var list = $scope.filteredRackProducts;
+        if (!list.length) return null;
+        if (window.innerWidth >= 1024 && list.length >= 3) {
+          return list[Math.floor((list.length - 1) / 2)];
+        }
+        return list[0];
+      }
+
       function syncRackState() {
-        $scope.currentRackProduct = $scope.hoveredRackProduct || $scope.filteredRackProducts[0] || null;
+        $scope.currentRackProduct = $scope.hoveredRackProduct || defaultRackProduct();
       }
 
       $scope.setRackCategory = function (slug) {
         $scope.activeRackCategory = slug;
         $scope.hoveredRackProduct = null;
-        $scope.filteredRackProducts = slug
-          ? rackCatalog.filter(function (p) { return p.rackGroup === slug; })
-          : rackCatalog.slice();
+        $scope.filteredRackProducts = filterRackBySlug(slug);
         syncRackState();
       };
 
@@ -421,10 +463,24 @@
         rail.scrollBy({ left: dir * 320, behavior: 'smooth' });
       };
 
-      $scope.openRackDetail = function (prod) {
+      $scope.openRackDetail = function (prod, event) {
         var target = prod || $scope.currentRackProduct;
         if (!target || !$rootScope.openQuickView) return;
-        $rootScope.openQuickView(target, $scope.filteredRackProducts);
+        var originRect = null;
+        var hostEl = (event && event.currentTarget && event.currentTarget.closest)
+          ? event.currentTarget.closest('.rack-item-wrap')
+          : null;
+        if (!hostEl) {
+          hostEl = document.querySelector('#patola-rack-rail .rack-item-wrap[data-rack-id="' + target.id + '"]');
+        }
+        if (hostEl) {
+          var imgEl = hostEl.querySelector('.rack-cutout-img, .rack-saree-drape, img') || hostEl;
+          var r = imgEl.getBoundingClientRect();
+          if (r && r.width > 0 && r.height > 0) {
+            originRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+          }
+        }
+        $rootScope.openQuickView(target, $scope.filteredRackProducts, originRect);
       };
       syncRackState();
 
@@ -637,15 +693,27 @@
       syncReelState();
 
       var reelTimer = $interval(function () {
-        if (!$scope.reelPlaying) return;
+        if (!$scope.reelPlaying || document.hidden) return;
         $scope.reelProgress += 2;
         if ($scope.reelProgress >= 100) {
-          $scope.reelProgress = 0;
-          $scope.nextReel();
-        } else {
-          $scope.reelFrameStep = Math.floor($scope.reelProgress / 34);
+          $scope.$applyAsync(function () {
+            $scope.reelProgress = 0;
+            $scope.nextReel();
+          });
+          return;
         }
-      }, 180);
+        var nextStep = Math.floor($scope.reelProgress / 34);
+        if (nextStep !== $scope.reelFrameStep) {
+          $scope.$applyAsync(function () {
+            $scope.reelFrameStep = nextStep;
+          });
+        } else {
+          var fills = document.querySelectorAll('.reel-card.is-center .reel-progress-fill, .reel-fullscreen-media .reel-progress-fill');
+          for (var f = 0; f < fills.length; f++) {
+            fills[f].style.width = $scope.reelProgress + '%';
+          }
+        }
+      }, 180, 0, false);
 
       // -----------------------------------------------------------------------
       // SECTION 11: THE BRIDAL COLLECTION (Curved Arch Carousel)
@@ -695,19 +763,27 @@
       $scope.nextBridal = function () { $scope.selectBridal($scope.bridalIndex + 1); };
       syncBridalState();
 
+      var lastViewportWidth = window.innerWidth;
+      var resizeTimer = null;
       function handleViewportResize() {
-        $scope.$applyAsync(function () {
-          syncLookState();
-          syncRackState();
-          syncReelState();
-          syncBridalState();
-        });
+        if (window.innerWidth === lastViewportWidth) return;
+        lastViewportWidth = window.innerWidth;
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(function () {
+          $scope.$applyAsync(function () {
+            syncLookState();
+            syncRackState();
+            syncReelState();
+            syncBridalState();
+          });
+        }, 140);
       }
       window.addEventListener('resize', handleViewportResize, { passive: true });
 
       $scope.$on('$destroy', function () {
         $interval.cancel(filmTimer);
         $interval.cancel(reelTimer);
+        window.clearTimeout(resizeTimer);
         window.removeEventListener('resize', handleViewportResize);
         stopAmbientSound();
       });

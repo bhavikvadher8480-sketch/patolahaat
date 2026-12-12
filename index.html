@@ -530,12 +530,6 @@
 
       <div class="showroom-fullscreen-stage">
         <div class="showroom-hanger-visual">
-          <div class="showroom-rail-segment showroom-rail-segment--chrome" aria-hidden="true"></div>
-          <div class="rack-detail-hanger-crest" aria-hidden="true">
-            <div class="rack-hook rack-hook--chrome"></div>
-            <div class="rack-wooden-hanger"></div>
-          </div>
-
           <div class="showroom-saree-frame">
             <img ng-src="{{quickView.activeImage}}" alt="{{quickView.product.name}}" img-fallback>
             <div class="rack-drape-folds" aria-hidden="true"></div>
@@ -585,33 +579,22 @@
             </span>
           </div>
 
-          <p class="text-muted" style="font-size:0.9rem;margin-bottom:14px;">{{quickView.product.description}}</p>
-          <p class="text-muted" ng-if="quickView.archivalSource" style="font-size:0.76rem;letter-spacing:0.06em;text-transform:uppercase;margin:-6px 0 14px;">
+          <p class="text-muted" style="font-size:0.94rem;line-height:1.65;margin-bottom:14px;">{{quickView.product.description}}</p>
+          <p class="text-muted" ng-if="quickView.archivalSource" style="font-size:0.75rem;letter-spacing:0.08em;text-transform:uppercase;margin:-4px 0 18px;">
             <i class="fa-solid fa-landmark" style="color:var(--color-antique-gold);margin-right:5px;"></i>
             Editorial visual reference: {{quickView.archivalSource}}
           </p>
 
-          <!-- Size Chips 34-42 (Works for both sarees & blouses) -->
-          <div class="showroom-size-block" ng-class="{'is-pulsing': quickView.sizePromptPulse}">
-            <div class="flex items-center justify-between mb-2">
-              <span class="showroom-size-label">Select Size</span>
-              <span class="text-muted" style="font-size:0.78rem;" ng-if="quickView.selectedSize">Selected: <strong>{{quickView.selectedSize}}</strong></span>
-            </div>
-            <div class="showroom-size-chips" role="group" aria-label="Select size 34 to 42">
-              <button type="button" class="showroom-size-chip"
-                ng-repeat="sz in rackSizes track by sz"
-                ng-class="{active: quickView.selectedSize === sz}"
-                ng-click="selectQuickViewSize(sz)">
-                {{sz}}
-              </button>
-            </div>
+          <div class="showroom-single-size-meta" ng-if="quickView.product.sareeLength || quickView.product.fabric">
+            <span><i class="fa-solid fa-ruler-horizontal"></i> Free Size &middot; {{quickView.product.sareeLength || '6.3 meters (incl. blouse)'}}</span>
+            <span ng-if="quickView.product.origin"><i class="fa-solid fa-location-dot"></i> {{quickView.product.origin}}</span>
           </div>
 
-          <!-- Primary Actions: Select a size / Add to Bag + Heart + See availability -->
+          <!-- Primary Actions: Add to Bag + Heart + See availability -->
           <div class="flex items-center gap-3 flex-wrap mt-5">
             <button type="button" class="btn btn-primary btn-lg" ng-click="quickViewAddToCart(quickView.product)" ng-disabled="quickView.product.stock <= 0">
               <i class="fa-solid fa-bag-shopping"></i>
-              {{quickView.product.stock <= 0 ? 'Out of Stock' : (quickView.selectedSize ? ('Add to Bag · Size ' + quickView.selectedSize) : 'Select a size')}}
+              {{quickView.product.stock <= 0 ? 'Out of Stock' : 'Add to Bag'}}
             </button>
             <button type="button" class="btn-circle-icon btn-circle-icon--lg" ng-class="{active: quickViewIsWished(quickView.product)}"
               ng-click="quickViewToggleWish(quickView.product)" aria-label="Save to wishlist">

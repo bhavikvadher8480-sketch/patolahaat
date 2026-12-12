@@ -150,30 +150,19 @@
 <!-- =========================================================================
      FEATURE ONE — THE RACK ("Every silk, on the rail.")
      ========================================================================= -->
-<section class="section bg-ivory rack-section" reveal-group>
+<section class="section rack-section rack-section--studio" reveal-group>
   <div class="container">
-    <div class="section-head" data-reveal>
-      <div>
-        <span class="section-eyebrow"><i class="fa-solid fa-shirt"></i> Boutique Chrome Clothes Rail</span>
-        <h2 class="section-title">Every silk, on the rail.</h2>
-        <div class="rack-captions-bar">
-          <span>Explore the collection &middot; {{filteredRackProducts.length}} pieces</span>
-          <span class="rack-caption-dot" aria-hidden="true">&middot;</span>
-          <span>Verified museum &amp; Patan Patola archives</span>
-        </div>
+    <div class="rack-studio-head" data-reveal>
+      <div class="rack-studio-eyebrow">
+        <span class="rack-eyebrow-line" aria-hidden="true"></span>
+        <span>THE COLLECTION</span>
+        <span class="rack-eyebrow-line" aria-hidden="true"></span>
       </div>
-      <div class="carousel-nav-group">
-        <button type="button" class="carousel-arrow-btn" ng-click="scrollRackRail(-1)" aria-label="Scroll clothes rail left">
-          <i class="fa-solid fa-chevron-left"></i>
-        </button>
-        <button type="button" class="carousel-arrow-btn" ng-click="scrollRackRail(1)" aria-label="Scroll clothes rail right">
-          <i class="fa-solid fa-chevron-right"></i>
-        </button>
-      </div>
+      <h2 class="rack-studio-title">Every silk, <span class="rack-title-accent">on the rail.</span></h2>
     </div>
 
     <!-- Real-Count Filter Chips -->
-    <div class="rack-filter-bar" role="group" aria-label="Filter The Rack" data-reveal>
+    <div class="rack-filter-bar rack-filter-bar--centered" role="group" aria-label="Filter The Rack" data-reveal>
       <button type="button"
         class="rack-chip"
         ng-repeat="chip in rackFilters track by chip.slug"
@@ -184,45 +173,56 @@
       </button>
     </div>
 
-    <!-- Chrome Clothes Rail + Wooden Hangers -->
-    <div class="rack-showroom-stage" data-reveal>
+    <!-- Chrome Clothes Rail + Real Wooden Hangers -->
+    <div class="rack-showroom-stage rack-showroom-stage--studio" data-reveal>
       <div class="rack-chrome-rod" aria-hidden="true">
         <span class="rack-chrome-end rack-chrome-end--l"></span>
         <span class="rack-chrome-end rack-chrome-end--r"></span>
       </div>
 
       <div id="patola-rack-rail" class="rack-rail-track rack-rail-track--boutique">
-        <div class="rack-item-wrap rack-item-slide" ng-repeat="prod in filteredRackProducts track by prod.id">
+        <div class="rack-item-wrap rack-item-slide"
+          ng-repeat="prod in filteredRackProducts track by prod.id"
+          data-rack-id="{{prod.id}}"
+          ng-class="{'is-focused': currentRackProduct && currentRackProduct.id === prod.id}">
           <button type="button" class="rack-hanger-btn rack-hanger-btn--boutique"
             ng-mouseenter="hoverRackItem(prod)"
             ng-mouseleave="hoverRackItem(null)"
             ng-focus="hoverRackItem(prod)"
-            ng-click="openRackDetail(prod)"
+            ng-click="openRackDetail(prod, $event)"
             aria-label="Inspect {{prod.name}}">
-            <div class="rack-hook rack-hook--chrome" aria-hidden="true"></div>
-            <div class="rack-wooden-hanger" aria-hidden="true"></div>
-            <div class="rack-saree-drape">
-              <img ng-src="{{prod.rackDisplayImage || prod.image}}" alt="{{prod.name}} hanging on wooden hanger" img-fallback loading="lazy">
-              <div class="rack-drape-folds" aria-hidden="true"></div>
-              <span class="rack-weave-pill">{{prod.weavingType}}</span>
+            <img ng-if="prod.isCutoutHanger"
+              class="rack-cutout-img"
+              ng-src="{{prod.rackDisplayImage}}"
+              alt="{{prod.name}} on wooden hanger"
+              img-fallback loading="lazy" decoding="async">
+
+            <div ng-if="!prod.isCutoutHanger" class="rack-composite-hanger">
+              <img class="rack-hanger-cap"
+                src="assets/images/rail/wooden-hanger-top.png"
+                alt="" aria-hidden="true" loading="lazy" decoding="async">
+              <div class="rack-saree-drape rack-saree-drape--tucked">
+                <img ng-src="{{prod.rackDisplayImage || prod.image}}" alt="{{prod.name}} hanging on wooden hanger" img-fallback loading="lazy" decoding="async">
+                <div class="rack-drape-folds" aria-hidden="true"></div>
+              </div>
             </div>
           </button>
         </div>
       </div>
 
-      <div class="rack-floor-shadow" aria-hidden="true"></div>
-
-      <!-- Hover / Active Name & Price Readout Below the Rail -->
-      <div class="rack-below-readout" ng-if="currentRackProduct">
-        <div class="rack-below-info">
-          <span class="rack-below-tag" ng-if="hoveredRackProduct">Hovered Piece</span>
-          <span class="rack-below-tag" ng-if="!hoveredRackProduct">On the Rail</span>
-          <span class="rack-below-name">{{currentRackProduct.name}}</span>
-          <span class="rack-below-price">{{effectivePrice(currentRackProduct) | inr}}</span>
-        </div>
-        <button type="button" class="btn btn-outline btn-sm" ng-click="openRackDetail(currentRackProduct)">
-          Lift off Rail <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+      <!-- Minimal Centered Active Name & Price Readout -->
+      <div class="rack-minimal-readout-wrap" ng-if="currentRackProduct">
+        <button type="button" class="rack-minimal-readout" ng-click="openRackDetail(currentRackProduct, $event)">
+          <span class="rack-minimal-name">{{currentRackProduct.name}}</span>
+          <span class="rack-readout-sep" aria-hidden="true">&middot;</span>
+          <span class="rack-minimal-price">{{effectivePrice(currentRackProduct) | inr}}</span>
         </button>
+      </div>
+
+      <!-- Studio Footer Captions -->
+      <div class="rack-studio-footer">
+        <span>Explore the collection &middot; {{filteredRackProducts.length}} {{filteredRackProducts.length === 1 ? 'piece' : 'pieces'}}</span>
+        <span>AI-generated studio imagery &middot; Demo collection</span>
       </div>
     </div>
   </div>
@@ -268,7 +268,7 @@
             aria-label="Select look {{$index + 1}} of {{looks.length}}: {{look.shortTitle}}">
             <!-- Editorial model portrait with the selected silk's woven pallu detail -->
             <div class="lookbook-model-plate">
-              <img class="lookbook-model-photo" ng-src="{{look.modelImage}}" alt="{{look.title}} model in a traditional silk saree" img-fallback loading="lazy">
+              <img class="lookbook-model-photo" ng-src="{{look.modelImage}}" alt="{{look.title}} model in a traditional silk saree" img-fallback loading="lazy" decoding="async">
               <div class="lookbook-pallu-ribbon" aria-hidden="true">
                 <img ng-src="{{look.palluImage || look.image}}" alt="" img-fallback>
               </div>
@@ -307,7 +307,7 @@
         <div class="lookbook-items">
           <div class="lookbook-item" ng-repeat="entry in currentLook.items track by entry.product.id">
             <a href="#!/product/{{entry.product.id}}" class="lookbook-item-thumb">
-              <img ng-src="{{entry.product.image}}" alt="{{entry.product.name}}" img-fallback>
+              <img ng-src="{{entry.product.image}}" alt="{{entry.product.name}}" img-fallback loading="lazy" decoding="async">
             </a>
             <div class="lookbook-item-info">
               <div class="lookbook-item-role">{{entry.role}}</div>
@@ -403,7 +403,7 @@
             <span class="pick-silk-editorial">{{silk.name}}</span>
             <span class="pick-silk-index">0{{$index + 1}} / 06</span>
             <span class="pick-silk-art">
-              <img ng-src="{{silk.image}}" alt="" img-fallback loading="lazy">
+              <img ng-src="{{silk.image}}" alt="" img-fallback loading="lazy" decoding="async">
               <span class="pick-silk-art-shade"></span>
             </span>
             <span class="pick-silk-caption">
@@ -423,7 +423,7 @@
         </div>
       </div>
       <div class="pick-silk-preview" aria-label="Drop a silk to preview the look">
-        <img ng-src="{{currentLook.modelImage}}" alt="" img-fallback loading="lazy">
+        <img ng-src="{{currentLook.modelImage}}" alt="" img-fallback loading="lazy" decoding="async">
         <div class="pick-silk-preview-shade"></div>
         <div class="pick-silk-preview-copy">
           <span>YOUR SILK PREVIEW</span>
@@ -469,7 +469,7 @@
           <span class="muse-corner muse-corner--bl" aria-hidden="true"></span>
           <span class="muse-corner muse-corner--br" aria-hidden="true"></span>
 
-          <img ng-src="{{heritageChapters[activeHeritage].image}}" alt="{{heritageChapters[activeHeritage].alt}}" img-fallback>
+          <img ng-src="{{heritageChapters[activeHeritage].image}}" alt="{{heritageChapters[activeHeritage].alt}}" img-fallback loading="lazy" decoding="async">
           <div class="muse-film-vignette"></div>
 
           <div class="muse-film-top-controls">
@@ -552,7 +552,7 @@
         ng-class="{'is-center': $index === activeReelIndex}"
         ng-style="reelStyles[$index]"
         ng-click="selectReel($index)">
-        <img ng-src="{{reelFrameFor(reel, $index)}}" alt="{{reel.title}} – {{reel.location}}" img-fallback>
+        <img ng-src="{{reelFrameFor(reel, $index)}}" alt="{{reel.title}} – {{reel.location}}" img-fallback loading="lazy" decoding="async">
         <div class="reel-card-shade"></div>
 
         <div class="reel-card-top">
@@ -654,7 +654,7 @@
         ng-style="bridalStyles[$index]"
         ng-click="selectBridal($index)">
         <div class="bridal-arch-frame">
-          <img ng-src="{{prod.image}}" alt="{{prod.name}} bridal Patola saree" img-fallback loading="lazy">
+          <img ng-src="{{prod.image}}" alt="{{prod.name}} bridal Patola saree" img-fallback loading="lazy" decoding="async">
           <span class="badge badge-success bridal-discount-badge" ng-if="(prod | discountPct) > 0">
             {{prod | discountPct}}% OFF
           </span>

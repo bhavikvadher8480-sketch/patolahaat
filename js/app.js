@@ -87,7 +87,74 @@
         $scope.quickView.bgItems = list.filter(function (p) { return p.id !== prod.id; }).slice(0, 6);
       }
 
-      $scope.openQuickView = function (product, productList) {
+      function runQuickViewEntrance(originRect) {
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+        $timeout(function () {
+          var frameEl = document.querySelector('.showroom-saree-frame');
+          var detailsEl = document.querySelector('.showroom-product-details');
+          if (!frameEl) return;
+
+          if (originRect && originRect.width > 0 && originRect.height > 0) {
+            var dest = frameEl.getBoundingClientRect();
+            if (dest.width > 0 && dest.height > 0) {
+              var dx = (originRect.left + originRect.width / 2) - (dest.left + dest.width / 2);
+              var dy = (originRect.top + originRect.height / 2) - (dest.top + dest.height / 2);
+              var scale = Math.max(0.28, Math.min(0.88, originRect.width / dest.width));
+              frameEl.style.transition = 'none';
+              frameEl.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0) scale(' + scale.toFixed(3) + ')';
+              frameEl.style.opacity = '0.55';
+              if (detailsEl) {
+                detailsEl.style.transition = 'none';
+                detailsEl.style.opacity = '0';
+                detailsEl.style.transform = 'translate3d(0, 18px, 0)';
+              }
+              void frameEl.offsetWidth;
+              window.requestAnimationFrame(function () {
+                frameEl.style.transition = 'transform 0.54s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease';
+                frameEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                frameEl.style.opacity = '1';
+                if (detailsEl) {
+                  detailsEl.style.transition = 'opacity 0.42s ease 0.1s, transform 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.1s';
+                  detailsEl.style.opacity = '1';
+                  detailsEl.style.transform = 'translate3d(0, 0, 0)';
+                }
+              });
+              return;
+            }
+          }
+
+          frameEl.style.transition = 'none';
+          frameEl.style.transform = 'translate3d(0, 26px, 0) scale(0.92)';
+          frameEl.style.opacity = '0';
+          void frameEl.offsetWidth;
+          window.requestAnimationFrame(function () {
+            frameEl.style.transition = 'transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease';
+            frameEl.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            frameEl.style.opacity = '1';
+          });
+        }, 16);
+      }
+
+      function runQuickViewStep(dir) {
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reducedMotion) return;
+        $timeout(function () {
+          var visual = document.querySelector('.showroom-hanger-visual');
+          if (!visual) return;
+          visual.style.transition = 'none';
+          visual.style.transform = 'translate3d(' + (dir * 28) + 'px, 0, 0) scale(0.98)';
+          visual.style.opacity = '0.5';
+          void visual.offsetWidth;
+          window.requestAnimationFrame(function () {
+            visual.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease';
+            visual.style.transform = 'translate3d(0, 0, 0) scale(1)';
+            visual.style.opacity = '1';
+          });
+        }, 0);
+      }
+
+      $scope.openQuickView = function (product, productList, originRect) {
         if (!product) return;
         var list = (productList && productList.length)
           ? productList.slice()
@@ -103,6 +170,7 @@
         $scope.quickView.list = list;
         loadQuickViewIndex(idx);
         $scope.quickView.open = true;
+        runQuickViewEntrance(originRect);
       };
       $rootScope.openQuickView = $scope.openQuickView;
 
@@ -112,10 +180,12 @@
 
       $scope.prevQuickView = function () {
         loadQuickViewIndex($scope.quickView.index - 1);
+        runQuickViewStep(-1);
       };
 
       $scope.nextQuickView = function () {
         loadQuickViewIndex($scope.quickView.index + 1);
+        runQuickViewStep(1);
       };
 
       $scope.setQuickViewSide = function (side) {
@@ -159,13 +229,8 @@
 
       $scope.quickViewAddToCart = function (p) {
         if (!p || p.stock <= 0) return;
-        if (!$scope.quickView.selectedSize) {
-          $scope.quickView.sizePromptPulse = true;
-          NotificationService.info('Please select a size (34–42) before adding to your bag.');
-          return;
-        }
-        CartService.addItem(p, 1, $scope.quickView.selectedSize);
-        NotificationService.success('Added "' + p.name + '" (Size ' + $scope.quickView.selectedSize + ') to your bag.');
+        CartService.addItem(p, 1);
+        NotificationService.success('Added "' + p.name + '" to your bag.');
       };
 
       $scope.quickViewGoToProduct = function (p) {
@@ -177,8 +242,11 @@
       // Subtle Antique Gold Scroll Progress Thread & Transparent Hero Header State
       $scope.isScrolled = false;
       var progressEl = document.getElementById('scroll-progress-thread');
-      function updateScrollProgress() {
-        var scrolled = window.scrollY > 48;
+      var scrollRafId = null;
+      function flushScrollProgress() {
+        scrollRafId = null;
+        var y = window.scrollY || window.pageYOffset || 0;
+        var scrolled = y > 48;
         if ($scope.isScrolled !== scrolled) {
           $scope.$applyAsync(function () {
             $scope.isScrolled = scrolled;
@@ -186,8 +254,12 @@
         }
         if (!progressEl) return;
         var docH = document.documentElement.scrollHeight - window.innerHeight;
-        var pct = docH > 0 ? Math.min(100, Math.max(0, (window.scrollY / docH) * 100)) : 0;
-        progressEl.style.width = pct.toFixed(2) + '%';
+        var ratio = docH > 0 ? Math.min(1, Math.max(0, y / docH)) : 0;
+        progressEl.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      }
+      function updateScrollProgress() {
+        if (scrollRafId !== null) return;
+        scrollRafId = window.requestAnimationFrame(flushScrollProgress);
       }
       window.addEventListener('scroll', updateScrollProgress, { passive: true });
 
@@ -215,6 +287,7 @@
       window.addEventListener('keydown', handleKeyDown);
       document.addEventListener('click', handleDocClick);
       $scope.$on('$destroy', function () {
+        if (scrollRafId !== null) window.cancelAnimationFrame(scrollRafId);
         window.removeEventListener('scroll', updateScrollProgress);
         window.removeEventListener('keydown', handleKeyDown);
         document.removeEventListener('click', handleDocClick);

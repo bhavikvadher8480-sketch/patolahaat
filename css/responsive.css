@@ -68,6 +68,28 @@
     align-items: start;
   }
 
+  .lookbook-stage--white,
+  .lookbook-panel--white {
+    height: auto;
+  }
+
+  .lookbook-track,
+  .lookbook-track--tall {
+    flex: none;
+    min-height: 0;
+    height: 500px;
+  }
+
+  .lookbook-stage-glow {
+    bottom: 52px;
+  }
+
+  .lookbook-items {
+    flex: none;
+    overflow-y: visible;
+    padding-right: 0;
+  }
+
   .pick-silk-showroom {
     grid-template-columns: minmax(0, 1fr) 200px;
     gap: 14px;
@@ -106,6 +128,49 @@
     border-radius: 0;
     overflow-y: auto;
     box-shadow: var(--shadow-lg);
+  }
+
+  /* Mobile/Tablet GPU & Scroll Optimization */
+  .public-header-shell--hero:not(.is-scrolled) .announcement-bar,
+  .site-header,
+  .site-header--transparent {
+    backdrop-filter: none;
+  }
+
+  .site-header {
+    background: rgba(255, 255, 255, 0.98);
+  }
+
+  .site-header--transparent {
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.84) 0%, rgba(17, 24, 39, 0.36) 100%);
+  }
+
+  .lookbook-card.is-near,
+  .lookbook-card.is-far,
+  .rack-center-slot.is-near,
+  .rack-center-slot.is-far {
+    filter: none;
+  }
+
+  .showroom-fullscreen-backdrop,
+  .rack-modal-backdrop {
+    backdrop-filter: none;
+    background: rgba(248, 245, 239, 0.96);
+  }
+
+  .rack-modal-backdrop {
+    background: rgba(17, 24, 39, 0.84);
+  }
+
+  .showroom-bg-silhouettes {
+    filter: none;
+    opacity: 0.08;
+  }
+
+  .rack-rail-track,
+  .pick-silk-rail {
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y;
   }
 
   /* Collapsible Portal Sidebar */
@@ -182,6 +247,10 @@
     padding: 34px 0 10px;
   }
 
+  .lookbook-stage-bar {
+    padding: var(--space-3) var(--space-4) 0;
+  }
+
   .lookbook-track--tall {
     height: 420px;
   }
@@ -252,6 +321,33 @@
     flex: 0 0 152px;
   }
 
+  .rack-item-slide {
+    flex: 0 0 144px;
+    margin: 0 -18px;
+  }
+
+  .rack-item-slide.is-focused,
+  .rack-item-slide:hover,
+  .rack-item-slide:focus-within {
+    margin: 0 10px;
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  .rack-cutout-img,
+  .rack-composite-hanger {
+    filter: none;
+  }
+
+  .rack-rail-track--boutique {
+    justify-content: flex-start;
+    padding: 4px 16px 20px;
+  }
+
+  .rack-studio-footer {
+    justify-content: center;
+    text-align: center;
+  }
+
   .rack-wooden-hanger {
     width: 126px;
   }
@@ -295,8 +391,13 @@
   }
 
   .showroom-fullscreen-shell {
-    padding: var(--space-10) var(--space-4) var(--space-6);
+    padding: var(--space-12) var(--space-4) var(--space-6);
     max-height: none;
+  }
+
+  .showroom-close-btn {
+    top: 12px;
+    right: 12px;
   }
 
   .showroom-fullscreen-stage {
@@ -444,5 +545,11 @@
     opacity: 1;
     transform: translateY(0);
     padding: 18px var(--space-3) var(--space-3);
+  }
+
+  /* Pause continuous ambient zoom on mobile to eliminate scroll/paint jank */
+  .hero-bg-ambient {
+    animation: none;
+    transform: none;
   }
 }
