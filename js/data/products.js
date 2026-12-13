@@ -379,6 +379,77 @@
         description: 'Evening fancy Patola silk saree pairing deep midnight indigo motifs with a traditional maroon floral border.'
       }),
 
+      makeProduct({
+        id: 'prod-33', idNum: 33, sku: 'PH-LOK-033',
+        name: 'Nari Kunjar Crimson & Bottle Green Rajkot Single Ikat Saree',
+        sellerId: 'seller-1', categorySlug: 'rajkot-single-ikat-patola', categoryName: 'Rajkot Single Ikat Patola',
+        price: 26800, discountPrice: 24500, stock: 4, rating: 4.8, reviewCount: 5, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Nari Kunjar', color: 'Crimson, Bottle Green & Antique Gold',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Rajkot, Gujarat', image: 'assets/images/products/prod-33.webp',
+        description: 'Crimson Nari Kunjar lattice with white elephant motifs, framed by bottle green borders and a woven antique gold zari edge.'
+      }),
+      makeProduct({
+        id: 'prod-34', idNum: 34, sku: 'PH-LOK-034',
+        name: 'Kunjar Bhat Royal Blue & Gold Zari Traditional Patola Saree',
+        sellerId: 'seller-2', categorySlug: 'traditional-patola-sarees', categoryName: 'Traditional Patola Sarees',
+        price: 29800, discountPrice: 26900, stock: 5, rating: 4.8, reviewCount: 6, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Kunjar Bhat', color: 'Royal Blue & Antique Gold',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Rajkot, Gujarat', image: 'assets/images/products/prod-34.webp',
+        description: 'Royal blue field of ikat lattice with a procession of caparisoned elephants across the pallu and a wide gold zari border.'
+      }),
+      makeProduct({
+        id: 'prod-35', idNum: 35, sku: 'PH-LOK-035',
+        name: 'Chhabdi Bhat Royal Blue Elephant Patola Silk Saree',
+        sellerId: 'seller-1', categorySlug: 'traditional-patola-sarees', categoryName: 'Traditional Patola Sarees',
+        price: 32800, discountPrice: 29500, stock: 6, rating: 4.8, reviewCount: 7, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Chhabdi Bhat', color: 'Royal Blue, Ivory & Antique Gold',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Patan, Gujarat', image: 'assets/images/products/prod-35.webp',
+        description: 'Classic Chhabdi basket lattice in royal blue with ivory elephant medallions, a woven gold border and a richly patterned pallu.'
+      }),
+      makeProduct({
+        id: 'prod-36', idNum: 36, sku: 'PH-LOK-036',
+        name: 'Fulvali Bottle Green & Rani Pink Fancy Patola Saree',
+        sellerId: 'seller-2', categorySlug: 'fancy-patola-sarees', categoryName: 'Fancy Patola Sarees',
+        price: 34500, discountPrice: 31200, stock: 7, rating: 4.8, reviewCount: 8, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Fulvali', color: 'Bottle Green, Rani Pink & Gold',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Patan, Gujarat', image: 'assets/images/products/prod-36.webp',
+        description: 'Fulvali floral lattice in deep bottle green with elephant accents, finished with a rani pink pallu and border in festive zari.'
+      }),
+      makeProduct({
+        id: 'prod-37', idNum: 37, sku: 'PH-LOK-037',
+        name: 'Rattan Chok Emerald & Crimson Traditional Patola Saree',
+        sellerId: 'seller-1', categorySlug: 'traditional-patola-sarees', categoryName: 'Traditional Patola Sarees',
+        price: 28200, discountPrice: 25500, stock: 4, rating: 4.8, reviewCount: 9, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Rattan Chok', color: 'Emerald Green, Crimson & Zari Gold',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Rajkot, Gujarat', image: 'assets/images/products/prod-37.webp',
+        description: 'Diamond Rattan Chok lattice in emerald green with crimson elephant-band pallu and a copper-gold zari border.'
+      }),
+      makeProduct({
+        id: 'prod-38', idNum: 38, sku: 'PH-LOK-038',
+        name: 'Teal & Magenta Fulvali Fancy Patola Silk Saree',
+        sellerId: 'seller-2', categorySlug: 'fancy-patola-sarees', categoryName: 'Fancy Patola Sarees',
+        price: 38500, discountPrice: 34900, stock: 5, rating: 4.8, reviewCount: 10, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Fulvali', color: 'Teal, Magenta & Copper Zari',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Patan, Gujarat', image: 'assets/images/products/prod-38.webp',
+        description: 'Evening Fancy Patola in peacock teal with a magenta pallu, copper zari borders and hand-knotted tassels.'
+      }),
+      makeProduct({
+        id: 'prod-39', idNum: 39, sku: 'PH-LOK-039',
+        name: 'Vohra Gaji Midnight Navy & Saffron Traditional Patola Saree',
+        sellerId: 'seller-1', categorySlug: 'traditional-patola-sarees', categoryName: 'Traditional Patola Sarees',
+        price: 31500, discountPrice: 28500, stock: 6, rating: 4.8, reviewCount: 11, featured: false,
+        fabric: 'Pure Mulberry Silk', weavingType: 'Single Ikat', pattern: 'Vohra Gaji', color: 'Midnight Navy, Saffron & Maroon',
+        sareeLength: '6.3 meters', blousePiece: 'Included',
+        origin: 'Rajkot, Gujarat', image: 'assets/images/products/prod-39.webp',
+        description: 'Geometric Vohra Gaji diamonds in midnight navy with saffron borders, a maroon edge and tassel-finished pallu.'
+      }),
+
       // Curated Look Companions (Blouses, Heritage Jewellery & Silk Potlis for "Try the Look")
       makeProduct({
         id: 'comp-blouse-1', idNum: 33, sku: 'PH-ACC-101',

@@ -52,6 +52,7 @@
         index: 0,
         images: [],
         activeImage: '',
+        activeIndex: 0,
         viewSide: 'front',
         hasBackView: false,
         selectedSize: null,
@@ -72,12 +73,15 @@
           if (src && imgs.indexOf(src) === -1) imgs.push(src);
         });
         if (!imgs.length && (prod.rackDisplayImage || prod.image)) imgs.push(prod.rackDisplayImage || prod.image);
+        // Only this saree's own views: the saree itself + the model wearing it
+        imgs = imgs.slice(0, 2);
 
         $scope.quickView.index = safeIdx;
         $scope.quickView.product = prod;
         $scope.quickView.seller = SellerService.getById(prod.sellerId);
         $scope.quickView.images = imgs;
         $scope.quickView.activeImage = imgs[0] || '';
+        $scope.quickView.activeIndex = 0;
         $scope.quickView.archivalSource = prod.archivalSource || '';
         $scope.quickView.viewSide = 'front';
         $scope.quickView.hasBackView = imgs.length > 1;
@@ -174,6 +178,11 @@
       };
       $rootScope.openQuickView = $scope.openQuickView;
 
+      // While the product box is open the rack behind it stays locked (no scroll, no clicks)
+      $scope.$watch('quickView.open', function (isOpen) {
+        document.body.classList.toggle('showroom-open', !!isOpen);
+      });
+
       $scope.closeQuickView = function () {
         $scope.quickView.open = false;
       };
@@ -201,6 +210,7 @@
 
       $scope.selectQuickViewImage = function (img, idx) {
         $scope.quickView.activeImage = img;
+        $scope.quickView.activeIndex = idx;
         $scope.quickView.viewSide = (idx === 1 && $scope.quickView.hasBackView) ? 'back' : 'front';
       };
 

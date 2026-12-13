@@ -4255,3 +4255,87 @@
   object-fit: contain;
   object-position: center bottom;
 }
+
+
+/* ==========================================================================
+   Rack product box: clean, even spacing + 2-view gallery (saree / on model)
+   ========================================================================== */
+body.showroom-open { overflow: hidden; }
+body.showroom-open #patola-rack-rail,
+body.showroom-open .rack-item-wrap { pointer-events: none; }
+
+.showroom-fullscreen-shell { padding: var(--space-10) var(--space-10); }
+.showroom-fullscreen-stage { gap: var(--space-10); align-items: center; }
+.showroom-hanger-visual { gap: var(--space-5); }
+.showroom-saree-frame { max-width: 380px; margin: 0 auto; }
+.showroom-saree-frame.is-model { background: #fff; }
+.showroom-saree-frame.is-model img {
+  object-fit: contain;
+  object-position: center bottom;
+  padding: var(--space-3) var(--space-3) 0;
+}
+.showroom-saree-frame.is-model:hover img { transform: none; }
+
+.rack-detail-thumbs {
+  gap: var(--space-3);
+  margin-top: 0;
+  justify-content: center;
+}
+.rack-thumb-btn {
+  width: 72px;
+  height: 90px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--color-border);
+  background: #fff;
+  opacity: 0.72;
+  transition: opacity 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+.rack-thumb-btn:hover { opacity: 1; transform: translateY(-2px); }
+.rack-thumb-btn.active { opacity: 1; border-color: var(--color-wine); box-shadow: 0 6px 16px rgba(88, 28, 50, 0.18); }
+
+@media (max-width: 767px) {
+  .showroom-fullscreen-shell { padding: var(--space-8) var(--space-4); }
+  .showroom-fullscreen-stage { gap: var(--space-6); }
+  .rack-thumb-btn { width: 60px; height: 76px; }
+}
+
+
+/* ==========================================================================
+   Pick a Patola: every card identical (size, crop, lift) + patola-toned art
+   ========================================================================== */
+.pick-silk-card {
+  flex: 0 0 200px;
+  height: 340px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #7a1a33 0%, #4a0f20 55%, #2a0a14 100%);
+  border: 1px solid rgba(198, 161, 91, 0.35);
+  transform: none;
+}
+.pick-silk-card:hover,
+.pick-silk-card.is-selected {
+  transform: none;
+  border-color: #C6A15B;
+  box-shadow: 0 0 0 2px #C6A15B, 0 18px 36px rgba(88, 28, 50, 0.28);
+}
+.pick-silk-art img,
+.pick-silk-preview > img {
+  object-fit: cover;
+  object-position: center top;
+  opacity: 1;
+}
+.pick-silk-card:hover .pick-silk-art img,
+.pick-silk-card.is-selected .pick-silk-art img { transform: none; }
+.pick-silk-card .pick-silk-art-shade {
+  background: linear-gradient(180deg, rgba(38, 17, 21, 0.12), rgba(38, 17, 21, 0) 40%, rgba(38, 17, 21, 0.82));
+}
+.pick-silk-preview {
+  height: 340px;
+  background: radial-gradient(120% 80% at 50% 0%, #7a1a33 0%, #4a0f20 55%, #2a0a14 100%);
+}
+@media (max-width: 767px) {
+  .pick-silk-card { flex-basis: 170px; height: 300px; }
+  .pick-silk-preview { height: 300px; }
+}
+
+.showroom-single-size-meta { margin-bottom: var(--space-4); }
+.showroom-product-details .showroom-single-size-meta + * { margin-top: 0; }

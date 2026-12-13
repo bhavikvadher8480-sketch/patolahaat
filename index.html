@@ -530,31 +530,16 @@
 
       <div class="showroom-fullscreen-stage">
         <div class="showroom-hanger-visual">
-          <div class="showroom-saree-frame">
+          <div class="showroom-saree-frame" ng-class="{'is-model': quickView.activeIndex === 1}">
             <img ng-src="{{quickView.activeImage}}" alt="{{quickView.product.name}}" img-fallback>
             <div class="rack-drape-folds" aria-hidden="true"></div>
             <span class="badge badge-gold showroom-weave-tag">{{quickView.product.weavingType}}</span>
           </div>
 
-          <!-- Front / Back Toggle -->
-          <div class="rack-view-controls">
-            <button type="button" class="rack-view-pill"
-              ng-class="{active: quickView.viewSide === 'front'}"
-              ng-click="setQuickViewSide('front')">
-              Front
-            </button>
-            <button type="button" class="rack-view-pill"
-              ng-class="{active: quickView.viewSide === 'back'}"
-              ng-disabled="!quickView.hasBackView"
-              ng-click="setQuickViewSide('back')">
-              Back
-            </button>
-          </div>
-
-          <div class="rack-detail-thumbs" ng-if="quickView.images.length > 1">
+          <div class="rack-detail-thumbs" ng-if="quickView.images.length > 1" role="tablist" aria-label="Product views">
             <button type="button" class="rack-thumb-btn"
               ng-repeat="img in quickView.images track by $index"
-              ng-class="{active: quickView.activeImage === img}"
+              ng-class="{active: quickView.activeIndex === $index}"
               ng-click="selectQuickViewImage(img, $index)"
               aria-label="Gallery view {{$index + 1}}">
               <img ng-src="{{img}}" alt="{{quickView.product.name}} view {{$index + 1}}" img-fallback>

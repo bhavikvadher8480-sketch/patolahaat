@@ -237,7 +237,7 @@
       <div>
         <span class="section-eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> Editorial Styling Showcase</span>
         <h2 class="section-title lookbook-heading">Try the Look.</h2>
-        <p class="section-subtitle">Six styles, styled head to toe. Tap a look to see the pieces.</p>
+        <p class="section-subtitle">Seven styles, styled head to toe. Tap a look to see the pieces.</p>
       </div>
       <div class="lookbook-header-controls">
         <span class="lookbook-scroll-hint"><i class="fa-solid fa-arrows-left-right"></i> Scroll or drag</span>
@@ -257,7 +257,7 @@
       <!-- Left: Pure White Stage 8-Look Drag/Scroll Carousel -->
       <div class="lookbook-stage lookbook-stage--white" swipe-stage on-prev="prevLook()" on-next="nextLook()" silk-drop-target="selectSilk">
         <div class="lookbook-stage-glow" aria-hidden="true"></div>
-        <span class="lookbook-drop-hint"><i class="fa-solid fa-arrow-down"></i> Drop a silk here</span>
+        <span class="lookbook-drop-hint"><i class="fa-solid fa-arrow-down"></i> Drop a patola here</span>
         <div class="lookbook-track lookbook-track--tall">
           <button type="button"
             class="lookbook-card lookbook-card--full"
@@ -376,15 +376,15 @@
   <div class="container">
     <div class="section-head" data-reveal>
       <div>
-        <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> The silk edit</span>
-        <h2 class="section-title">Pick a Silk</h2>
-        <p class="section-subtitle">Swipe the rail, tap the dot, or drop a saree into the frame.</p>
+        <span class="section-eyebrow"><i class="fa-solid fa-sparkles"></i> The patola edit</span>
+        <h2 class="section-title">Pick a Patola</h2>
+        <p class="section-subtitle">Swipe the rail, tap a dot, or drop a patola into the frame.</p>
       </div>
       <div class="carousel-nav-group">
-        <button type="button" class="carousel-arrow-btn" ng-click="prevPick()" aria-label="Previous silk collection">
+        <button type="button" class="carousel-arrow-btn" ng-click="prevPick()" aria-label="Previous patola">
           <i class="fa-solid fa-arrow-left"></i>
         </button>
-        <button type="button" class="carousel-arrow-btn" ng-click="nextPick()" aria-label="Next silk collection">
+        <button type="button" class="carousel-arrow-btn" ng-click="nextPick()" aria-label="Next patola">
           <i class="fa-solid fa-arrow-right"></i>
         </button>
       </div>
@@ -392,16 +392,16 @@
 
     <div class="pick-silk-showroom" data-reveal silk-drop-target="selectSilk">
       <div class="pick-silk-rail-wrap">
-        <div class="pick-silk-rail" role="list" aria-label="Silk collections">
+        <div class="pick-silk-rail" role="list" aria-label="Patola weaves">
           <button type="button" class="pick-silk-card"
             ng-repeat="silk in silkCollections track by silk.name"
             ng-class="{'is-selected': $index === pickIndex}"
             ng-click="selectSilk($index)"
             ng-attr-aria-pressed="{{$index === pickIndex}}"
             draggable="true" silk-draggable="silk.lookIndex"
-            aria-label="Try the {{silk.name}} silk look">
+            aria-label="Try the {{silk.name}} patola look">
             <span class="pick-silk-editorial">{{silk.name}}</span>
-            <span class="pick-silk-index">0{{$index + 1}} / 06</span>
+            <span class="pick-silk-index">0{{$index + 1}} / 0{{silkCollections.length}}</span>
             <span class="pick-silk-art">
               <img ng-src="{{silk.image}}" alt="" img-fallback loading="lazy" decoding="async">
               <span class="pick-silk-art-shade"></span>
@@ -413,8 +413,8 @@
           </button>
         </div>
         <div class="pick-silk-rail-footer">
-          <span><i class="fa-solid fa-hand-pointer"></i> Drag a silk into the preview</span>
-          <div class="pick-silk-dots" role="group" aria-label="Choose a silk collection">
+          <span><i class="fa-solid fa-hand-pointer"></i> Drag a patola into the preview</span>
+          <div class="pick-silk-dots" role="group" aria-label="Choose a patola weave">
             <button type="button" class="pick-silk-nav-dot" ng-repeat="silk in silkCollections track by silk.name"
               ng-class="{active: $index === pickIndex}" ng-click="selectSilk($index)"
               aria-label="Show {{silk.name}}"></button>
@@ -422,13 +422,13 @@
           <span>{{pickIndex >= 0 ? silkCollections[pickIndex].name : 'Explore the lookbook'}} <i class="fa-solid fa-arrow-right"></i></span>
         </div>
       </div>
-      <div class="pick-silk-preview" aria-label="Drop a silk to preview the look">
+      <div class="pick-silk-preview" aria-label="Drop a patola to preview the look">
         <img ng-src="{{currentLook.modelImage}}" alt="" img-fallback loading="lazy" decoding="async">
         <div class="pick-silk-preview-shade"></div>
         <div class="pick-silk-preview-copy">
-          <span>YOUR SILK PREVIEW</span>
+          <span>YOUR PATOLA PREVIEW</span>
           <strong>{{currentLook.shortTitle}}</strong>
-          <small><i class="fa-solid fa-arrow-down"></i> Drop a silk here</small>
+          <small><i class="fa-solid fa-arrow-down"></i> Drop a patola here</small>
         </div>
       </div>
     </div>
