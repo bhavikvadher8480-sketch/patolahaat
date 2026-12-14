@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#581C32">
   <title>PatolaHaat – India's Patola Marketplace</title>
   <meta name="description"
     content="PatolaHaat is India's curated Patola marketplace connecting master weavers and heritage silk houses of Gujarat with collectors worldwide.">
@@ -30,9 +31,10 @@
   <link rel="stylesheet" href="css/admin.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/mobile.css">
 </head>
 
-<body ng-controller="MainCtrl">
+<body ng-controller="MainCtrl" ng-class="{'has-tabbar': layoutMode() === 'public' || layoutMode() === 'customer'}">
   <div class="scroll-progress-thread" id="scroll-progress-thread" aria-hidden="true"></div>
 
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -226,6 +228,15 @@
       </nav>
     </aside>
   </div>
+
+  <!-- MOBILE BOTTOM TAB BAR -->
+  <nav class="m-tabbar" ng-show="layoutMode() === 'public' || layoutMode() === 'customer'" aria-label="Quick navigation">
+    <a href="#!/" class="m-tab" ng-class="{active: isActiveRoute('/', true)}"><i class="fa-solid fa-house"></i>Home</a>
+    <a href="#!/shop" class="m-tab" ng-class="{active: isActiveRoute('/shop') || isActiveRoute('/product') || isActiveRoute('/categor')}"><i class="fa-solid fa-store"></i>Shop</a>
+    <a href="#!/account/wishlist" class="m-tab" ng-class="{active: isActiveRoute('/account/wishlist')}"><i class="fa-regular fa-heart"></i>Wishlist<span class="m-badge" ng-if="wishlistCount() > 0">{{wishlistCount()}}</span></a>
+    <a href="#!/cart" class="m-tab" ng-class="{active: isActiveRoute('/cart') || isActiveRoute('/checkout')}"><i class="fa-solid fa-bag-shopping"></i>Cart<span class="m-badge" ng-if="cartCount() > 0">{{cartCount()}}</span></a>
+    <button type="button" class="m-tab" ng-click="toggleMobileDrawer(true)"><i class="fa-solid fa-bars"></i>Menu</button>
+  </nav>
 
   <!-- UNIFIED SHELL WITH SINGLE ng-view -->
   <div ng-class="{'portal-shell': layoutMode() !== 'public'}">

@@ -422,13 +422,28 @@
           <span>{{pickIndex >= 0 ? silkCollections[pickIndex].name : 'Explore the lookbook'}} <i class="fa-solid fa-arrow-right"></i></span>
         </div>
       </div>
-      <div class="pick-silk-preview" aria-label="Drop a patola to preview the look">
-        <img ng-src="{{currentLook.modelImage}}" alt="" img-fallback loading="lazy" decoding="async">
-        <div class="pick-silk-preview-shade"></div>
-        <div class="pick-silk-preview-copy">
-          <span>YOUR PATOLA PREVIEW</span>
-          <strong>{{currentLook.shortTitle}}</strong>
-          <small><i class="fa-solid fa-arrow-down"></i> Drop a patola here</small>
+      <div class="pick-silk-preview-panel">
+        <div class="pick-silk-preview" aria-label="Drop a patola to preview the look">
+          <img ng-src="{{currentLook.modelImage}}" alt="{{currentLook.shortTitle}}" img-fallback loading="lazy" decoding="async">
+          <div class="pick-silk-preview-shade"></div>
+          <div class="pick-silk-preview-copy">
+            <span>YOUR PATOLA PREVIEW</span>
+            <strong>{{currentLook.shortTitle}}</strong>
+            <small><i class="fa-solid fa-arrow-down"></i> Drop a patola here</small>
+          </div>
+        </div>
+        <div class="pick-silk-preview-details" ng-if="currentLook.saree">
+          <div>
+            <span class="pick-silk-preview-label">{{currentLook.saree.weavingType || 'Handwoven Patola'}}</span>
+            <h3>{{currentLook.saree.name}}</h3>
+          </div>
+          <div class="pick-silk-preview-price">
+            <strong>{{effectivePrice(currentLook.saree) | inr}}</strong>
+            <small ng-if="currentLook.saree.discountPrice">Original {{currentLook.saree.price | inr}}</small>
+          </div>
+          <a class="pick-silk-view-button" ng-href="#!/product/{{currentLook.saree.id}}">
+            View details <i class="fa-solid fa-arrow-right"></i>
+          </a>
         </div>
       </div>
     </div>
