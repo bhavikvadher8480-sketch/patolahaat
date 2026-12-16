@@ -339,7 +339,8 @@
           rackDisplayImage: 'assets/images/rail/hanger-prod-1.png',
           rackGallery: [
             'assets/images/rail/rail-look-navratna-crimson.jpg',
-            'assets/images/rack-models/look-navratna-crimson.webp',
+            'assets/images/looks/look-nari-kunjar-crimson.webp',
+            'assets/images/rack-models/look-navratna-crimson-seated.jpg',
             'assets/images/rail/patola-rijks-navratna-drape.webp',
             'assets/images/products/prod-1.webp'
           ],
@@ -351,7 +352,8 @@
           rackDisplayImage: 'assets/images/rail/hanger-prod-4.png',
           rackGallery: [
             'assets/images/rail/rail-look-rattan-chok-zari.jpg',
-            'assets/images/rack-models/look-rattan-chok-zari.webp',
+            'assets/images/looks/look-rattan-chok-emerald.webp',
+            'assets/images/rack-models/look-rattan-chok-zari-seated.jpg',
             'assets/images/rail/patola-lacma-wedding-drape.webp',
             'assets/images/products/prod-4.webp'
           ],
@@ -363,7 +365,8 @@
           rackDisplayImage: 'assets/images/rail/hanger-prod-5.png',
           rackGallery: [
             'assets/images/rail/rail-look-bridal-maroon.jpg',
-            'assets/images/rack-models/look-bridal-maroon.webp',
+            'assets/images/looks/look-vohra-gaji-navy-saffron.webp',
+            'assets/images/rack-models/look-bridal-maroon-seated.jpg',
             'assets/images/rail/patola-honolulu-heirloom-drape.webp',
             'assets/images/products/prod-5.webp'
           ],
@@ -375,7 +378,8 @@
           rackDisplayImage: 'assets/images/rail/hanger-prod-6.png',
           rackGallery: [
             'assets/images/rail/rail-look-chhabdi-basket.jpg',
-            'assets/images/rack-models/look-chhabdi-basket.webp',
+            'assets/images/looks/look-chhabdi-royal-blue.webp',
+            'assets/images/rack-models/look-chhabdi-basket-seated.jpg',
             'assets/images/rail/patola-cooperhewitt-purple-drape.webp',
             'assets/images/products/prod-6.webp'
           ],
@@ -387,7 +391,8 @@
           rackDisplayImage: 'assets/images/rail/hanger-prod-19.png',
           rackGallery: [
             'assets/images/rail/rail-look-ivory-elephant.jpg',
-            'assets/images/rack-models/look-ivory-elephant.webp',
+            'assets/images/looks/look-royal-kunjar-blue.webp',
+            'assets/images/rack-models/look-ivory-elephant-seated.jpg',
             'assets/images/rail/patola-cma-kunjar-drape.webp',
             'assets/images/products/prod-19.webp'
           ],
@@ -399,7 +404,8 @@
           rackDisplayImage: 'assets/images/rail/hanger-prod-9.png',
           rackGallery: [
             'assets/images/rail/rail-look-popat-kunjar-twill.jpg',
-            'assets/images/rack-models/look-popat-kunjar-twill.webp',
+            'assets/images/looks/look-fulvali-green-pink.webp',
+            'assets/images/rack-models/look-popat-kunjar-twill-seated.jpg',
             'assets/images/rail/patola-commons-magenta-drape.webp',
             'assets/images/products/prod-9.webp'
           ],

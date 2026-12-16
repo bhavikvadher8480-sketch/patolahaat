@@ -25,13 +25,13 @@
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components.css">
-  <link rel="stylesheet" href="css/public.css">
+  <link rel="stylesheet" href="css/public.css?v=6">
   <link rel="stylesheet" href="css/customer.css">
   <link rel="stylesheet" href="css/seller.css">
   <link rel="stylesheet" href="css/admin.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
   <link rel="stylesheet" href="css/motion.css">
-  <link rel="stylesheet" href="css/mobile.css">
+  <link rel="stylesheet" href="css/mobile.css?v=6">
 </head>
 
 <body ng-controller="MainCtrl" ng-class="{'has-tabbar': layoutMode() === 'public' || layoutMode() === 'customer'}">
@@ -543,7 +543,7 @@
         <div class="showroom-hanger-visual">
           <div class="showroom-saree-frame" ng-class="{'is-model': quickView.activeIndex === 1}">
             <img ng-src="{{quickView.activeImage}}" alt="{{quickView.product.name}}" img-fallback>
-            <div class="rack-drape-folds" aria-hidden="true"></div>
+            <div class="rack-drape-folds" ng-if="quickView.activeIndex === 0" aria-hidden="true"></div>
             <span class="badge badge-gold showroom-weave-tag">{{quickView.product.weavingType}}</span>
           </div>
 
@@ -662,7 +662,7 @@
 
   <!-- Utilities & Core App -->
   <script src="js/utils/formatters.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=3"></script>
   <script src="js/routes.js"></script>
 
   <!-- Services -->
@@ -686,7 +686,7 @@
   <script src="js/filters/commonFilters.js"></script>
 
   <!-- Controllers -->
-  <script src="js/controllers/publicControllers.js"></script>
+  <script src="js/controllers/publicControllers.js?v=5"></script>
   <script src="js/controllers/authControllers.js"></script>
   <script src="js/controllers/customerControllers.js"></script>
   <script src="js/controllers/sellerControllers.js"></script>

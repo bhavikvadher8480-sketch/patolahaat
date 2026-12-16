@@ -73,8 +73,8 @@
           if (src && imgs.indexOf(src) === -1) imgs.push(src);
         });
         if (!imgs.length && (prod.rackDisplayImage || prod.image)) imgs.push(prod.rackDisplayImage || prod.image);
-        // Only this saree's own views: the saree itself + the model wearing it
-        imgs = imgs.slice(0, 2);
+        // Show this saree's design, standing model, and seated model views
+        imgs = imgs.slice(0, 3);
 
         $scope.quickView.index = safeIdx;
         $scope.quickView.product = prod;
