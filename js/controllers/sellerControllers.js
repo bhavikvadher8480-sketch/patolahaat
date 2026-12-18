@@ -14,7 +14,7 @@
       var sid = getSellerId(AuthService);
       $scope.seller = SellerService.getById(sid);
       $scope.products = ProductService.getBySeller(sid, true);
-      $scope.orders = OrderService.getBySeller(sid);
+      $scope.orders = [];
       $scope.earnings = CommissionService.getSellerEarnings(sid);
 
       $scope.activeProductsCount = $scope.products.filter(function (p) { return p.status === 'approved'; }).length;
@@ -32,9 +32,15 @@
 
       $scope.recentActivity = [
         { text: 'Commission rate active at ' + $scope.earnings.commissionRate + '% (simulated)', time: 'Active policy' },
-        { text: $scope.orders.length + ' total order(s) recorded for your atelier', time: 'Synced with LocalStorage' },
+        { text: 'Seller orders are securely loaded from the server.', time: 'Order management' },
         { text: $scope.pendingProductsCount + ' product(s) awaiting admin moderation', time: 'Catalog status' }
       ];
+      OrderService.fetchAll().then(function (orders) {
+        $scope.orders = orders;
+        $scope.recentActivity[1].text = orders.length + ' order(s) recorded for your atelier';
+      }, function (error) {
+        $scope.orderError = OrderService.getErrorMessage(error, 'Could not load seller orders.');
+      });
     }
   ]);
 
@@ -172,12 +178,22 @@
   app.controller('SellerOrdersCtrl', [
     '$scope', 'AuthService', 'OrderService', 'NotificationService',
     function ($scope, AuthService, OrderService, NotificationService) {
-      var sid = getSellerId(AuthService);
       $scope.statusFilter = '';
-      $scope.statuses = window.PATOLA_MOCK.orderStatuses || ['New', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+      $scope.statuses = window.PATOLA_MOCK.orderStatuses || ['New', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'In Transit', 'Out for Delivery', 'Delivered', 'Cancelled', 'Delivery Failed'];
+      $scope.orders = [];
+      $scope.loadingOrders = true;
+      $scope.orderError = '';
 
       $scope.reload = function () {
-        $scope.orders = OrderService.getBySeller(sid);
+        $scope.loadingOrders = true;
+        $scope.orderError = '';
+        OrderService.fetchAll().then(function (orders) {
+          $scope.orders = orders;
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load seller orders.');
+        }).finally(function () {
+          $scope.loadingOrders = false;
+        });
       };
       $scope.reload();
 
@@ -186,9 +202,14 @@
         return $scope.orders.filter(function (o) { return o.status === $scope.statusFilter; });
       };
 
-      $scope.changeStatus = function (order, newStatus) {
-        OrderService.updateStatus(order.id, newStatus);
-        NotificationService.success('Order ' + order.id + ' updated to "' + newStatus + '".');
+      $scope.changeStatus = function (order, newStatus, reason) {
+        OrderService.updateSellerStatus(order.id, newStatus, reason).then(function () {
+          $scope.reload();
+          NotificationService.success('Order ' + order.id + ' updated to "' + newStatus + '".');
+        }, function (error) {
+          $scope.reload();
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not update this order.'));
+        });
       };
     }
   ]);
@@ -196,13 +217,89 @@
   app.controller('SellerOrderDetailCtrl', [
     '$scope', '$routeParams', 'OrderService', 'NotificationService',
     function ($scope, $routeParams, OrderService, NotificationService) {
-      $scope.order = OrderService.getById($routeParams.id);
-      $scope.statuses = window.PATOLA_MOCK.orderStatuses || ['New', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+      $scope.order = null;
+      $scope.loadingOrder = true;
+      $scope.orderError = '';
+      $scope.actionBusy = false;
+      $scope.manualEvent = { description: '' };
+      $scope.shipping = {
+        courierCompany: 'Delhivery',
+        otherCourier: '',
+        trackingNumber: '',
+        shipmentDate: new Date(),
+        trackingUrl: ''
+      };
 
-      $scope.updateStatus = function () {
-        if (!$scope.order) return;
-        OrderService.updateStatus($scope.order.id, $scope.order.status);
-        NotificationService.success('Order status saved as "' + $scope.order.status + '".');
+      function reloadOrder() {
+        $scope.loadingOrder = true;
+        OrderService.fetchById($routeParams.id).then(function (order) {
+          $scope.order = order;
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load this order.');
+        }).finally(function () {
+          $scope.loadingOrder = false;
+        });
+      }
+      reloadOrder();
+
+      $scope.changeStatus = function (status, reason) {
+        if (!$scope.order || $scope.actionBusy) return;
+        $scope.actionBusy = true;
+        OrderService.updateSellerStatus($scope.order.id, status, reason).then(function (order) {
+          $scope.order = order;
+          NotificationService.success('Order status updated to ' + status + '.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not update this order.'));
+        }).finally(function () {
+          $scope.actionBusy = false;
+        });
+      };
+
+      $scope.markAsShipped = function () {
+        if (!$scope.order || $scope.actionBusy) return;
+        $scope.actionBusy = true;
+        var shipping = angular.copy($scope.shipping);
+        if (shipping.shipmentDate instanceof Date) {
+          var year = shipping.shipmentDate.getFullYear();
+          var month = String(shipping.shipmentDate.getMonth() + 1).padStart(2, '0');
+          var day = String(shipping.shipmentDate.getDate()).padStart(2, '0');
+          shipping.shipmentDate = year + '-' + month + '-' + day;
+        }
+        OrderService.shipOrder($scope.order.id, shipping).then(function (order) {
+          $scope.order = order;
+          NotificationService.success('Shipment details saved and the order is marked as shipped.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not save shipment details.'));
+        }).finally(function () {
+          $scope.actionBusy = false;
+        });
+      };
+
+      $scope.addManualTrackingEvent = function () {
+        if (!$scope.order || $scope.actionBusy) return;
+        $scope.actionBusy = true;
+        OrderService.addManualTrackingEvent($scope.order.id, $scope.manualEvent).then(function (order) {
+          $scope.order = order;
+          $scope.manualEvent.description = '';
+          NotificationService.success('Manual tracking update added.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not add the tracking update.'));
+        }).finally(function () {
+          $scope.actionBusy = false;
+        });
+      };
+
+      $scope.refreshTracking = function () {
+        if (!$scope.order || $scope.actionBusy) return;
+        $scope.actionBusy = true;
+        OrderService.refreshTracking($scope.order.id).then(function (result) {
+          $scope.order = result.order;
+          NotificationService.info(result.changed ? 'Courier tracking information updated.' : 'No new courier tracking update was available.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not refresh courier tracking.'));
+        }).finally(function () {
+          $scope.actionBusy = false;
+        });
       };
     }
   ]);
@@ -334,7 +431,7 @@
     $scope.guides = [
       { title: 'How to Upload Local Product Previews', body: 'In Add Product or Edit Product, click the image upload box to pick local JPEG/PNG/SVG files. Browser FileReader previews them instantly without a backend server.' },
       { title: 'Understanding the 5% Simulated Commission', body: 'Every non-cancelled order deducts the configurable platform commission (default 5%) from gross sales to compute net seller payout.' },
-      { title: 'Order Status Lifecycle', body: 'Transition incoming orders from New -> Confirmed -> Processing -> Shipped -> Delivered inside Manage Orders. Customers see updates immediately in their Order Details timeline.' }
+      { title: 'Order Status Lifecycle', body: 'Confirm incoming orders, move them through Processing and Packed, then submit courier details to mark them Shipped. Only a verified courier update or an audited admin override can mark an order Delivered.' }
     ];
   }]);
 })();

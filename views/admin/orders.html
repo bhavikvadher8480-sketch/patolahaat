@@ -1,12 +1,18 @@
-<div class="mb-6">
-  <h1>Manage Orders ({{orders.length}})</h1>
-  <p class="text-muted">Monitor platform-wide demo orders, commissions, and fulfillment stages.</p>
+<div class="flex items-start justify-between flex-wrap gap-3 mb-6">
+  <div>
+    <h1 style="margin-bottom:4px;">Order &amp; Delivery Monitoring</h1>
+    <p class="text-muted" style="margin:0;">Review seller fulfillment, courier updates, failed deliveries and customer support cases.</p>
+  </div>
+  <button type="button" class="btn" ng-class="monitoringOnly ? 'btn-secondary' : 'btn-outline'" ng-click="toggleMonitoring()">
+    {{monitoringOnly ? 'Show All Orders' : 'Delayed & Failed Deliveries'}}
+  </button>
 </div>
 
+<div class="alert alert-danger" ng-if="orderError"><i class="fa-solid fa-circle-exclamation"></i><span>{{orderError}}</span></div>
 <div class="shop-toolbar mb-6">
   <div class="flex items-center gap-3 flex-wrap" style="flex:1;">
-    <input type="search" class="form-control" style="max-width:260px;" ng-model="searchText" placeholder="Search order ID or customer...">
-    <select class="form-select" style="width:auto;" ng-model="statusFilter">
+    <input type="search" class="form-control" style="max-width:320px;" ng-model="searchText" placeholder="Search order, customer, seller, AWB...">
+    <select class="form-select" style="width:auto;" ng-model="statusFilter" aria-label="Filter orders by status">
       <option value="">All Statuses</option>
       <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
     </select>
@@ -14,25 +20,30 @@
   <span class="text-muted">{{filtered().length}} order(s)</span>
 </div>
 
-<div class="card">
+<div class="empty-state" ng-if="loadingOrders"><p>Loading orders...</p></div>
+<div class="card" ng-if="!loadingOrders && filtered().length">
   <div class="table-wrap">
     <table class="data-table">
-      <thead><tr><th>Order ID</th><th>Customer</th><th>Seller</th><th>Total</th><th>Commission</th><th>Status</th><th>Action</th></tr></thead>
+      <thead>
+        <tr><th>Order</th><th>Customer</th><th>Seller</th><th>Courier / AWB</th><th>Total</th><th>Status</th><th>Action</th></tr>
+      </thead>
       <tbody>
         <tr ng-repeat="o in filtered() track by o.id">
-          <td class="fw-600"><a href="#!/admin/orders/{{o.id}}" class="text-wine">{{o.id}}</a></td>
-          <td>{{o.customerName}}</td>
-          <td>{{sellerName(o.sellerId)}}</td>
+          <td class="fw-600"><a href="#!/admin/orders/{{o.id}}" class="text-wine">{{o.id}}</a><div class="text-muted" style="font-size:0.76rem;">{{o.createdAt | date:'mediumDate'}}</div></td>
+          <td>{{o.customerName}}<div class="text-muted" style="font-size:0.76rem;">{{o.shippingAddress.city}} · {{o.shippingAddress.pincode}}</div></td>
+          <td>{{o.sellerName}}</td>
+          <td ng-if="o.trackingNumber">{{o.courierCompany}}<div class="text-muted">{{o.trackingNumber}}</div></td>
+          <td ng-if="!o.trackingNumber" class="text-muted">Not shipped</td>
           <td class="fw-600">{{o.total | inr}}</td>
-          <td class="text-success">{{o.commissionAmount | inr}}</td>
-          <td>
-            <select class="form-select" style="min-height:36px;padding:4px 8px;" ng-model="o.status" ng-change="changeStatus(o)" aria-label="Status for {{o.id}}">
-              <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
-            </select>
-          </td>
-          <td><a href="#!/admin/orders/{{o.id}}" class="btn btn-secondary btn-sm">Details</a></td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span><div><span class="badge badge-neutral" ng-if="o.adminDeliveryOverride">Admin override</span></div></td>
+          <td><a href="#!/admin/orders/{{o.id}}" class="btn btn-secondary btn-sm">Review</a></td>
         </tr>
       </tbody>
     </table>
   </div>
+</div>
+
+<div class="empty-state" ng-if="!loadingOrders && !filtered().length">
+  <h3>No matching orders</h3>
+  <p class="text-muted">Orders created through the secure checkout will appear here.</p>
 </div>

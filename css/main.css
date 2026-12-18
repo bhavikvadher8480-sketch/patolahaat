@@ -275,6 +275,17 @@ ul, ol {
   color: var(--color-warm-white);
 }
 
+.portal-nav-mobile-utility {
+  display: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .portal-sidebar--seller .portal-nav-link:hover,
 .portal-sidebar--admin .portal-nav-link:hover {
   background: rgba(248, 245, 239, 0.1);

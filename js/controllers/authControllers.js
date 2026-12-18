@@ -28,25 +28,32 @@
         $scope.loginForm.password = acc.password;
       };
 
+      function requestError(error) {
+        return error && error.data && error.data.error
+          ? error.data.error
+          : 'The server could not complete this request. Check the connection and try again.';
+      }
+
       $scope.quickLogin = function (role) {
-        var user = AuthService.quickDemoLogin(role);
-        if (user) {
+        $scope.errorMsg = '';
+        AuthService.quickDemoLogin(role).then(function (res) {
           NotificationService.success('Signed in with demo ' + role + ' account.');
           var target = ($scope.nextPath && role === $scope.requestedRole) ? $scope.nextPath : AuthService.redirectForRole(role);
           $location.path(target).search({});
-        }
+        }, function (error) {
+          $scope.errorMsg = requestError(error);
+        });
       };
 
       $scope.submitLogin = function () {
         $scope.errorMsg = '';
-        var res = AuthService.login($scope.loginForm.email, $scope.loginForm.password);
-        if (!res.ok) {
-          $scope.errorMsg = res.message;
-          return;
-        }
-        NotificationService.success('Welcome back, ' + res.user.name + '!');
-        var target = ($scope.nextPath && res.user.role === $scope.requestedRole) ? $scope.nextPath : res.redirectTo;
-        $location.path(target).search({});
+        AuthService.login($scope.loginForm.email, $scope.loginForm.password).then(function (res) {
+          NotificationService.success('Welcome back, ' + res.user.name + '!');
+          var target = ($scope.nextPath && res.user.role === $scope.requestedRole) ? $scope.nextPath : res.redirectTo;
+          $location.path(target).search({});
+        }, function (error) {
+          $scope.errorMsg = requestError(error);
+        });
       };
 
       $scope.submitCustomerRegister = function () {
@@ -55,13 +62,12 @@
           $scope.errorMsg = 'Please fill all required fields.';
           return;
         }
-        var res = AuthService.registerCustomer($scope.registerForm);
-        if (!res.ok) {
-          $scope.errorMsg = res.message;
-          return;
-        }
-        NotificationService.success('Demo customer account created!');
-        $location.path('/account');
+        AuthService.registerCustomer($scope.registerForm).then(function () {
+          NotificationService.success('Customer account created.');
+          $location.path('/account');
+        }, function (error) {
+          $scope.errorMsg = requestError(error);
+        });
       };
 
       $scope.submitSellerRegister = function () {
@@ -70,13 +76,12 @@
           $scope.errorMsg = 'Please complete all required shop fields.';
           return;
         }
-        var res = AuthService.registerSeller($scope.sellerForm);
-        if (!res.ok) {
-          $scope.errorMsg = res.message;
-          return;
-        }
-        NotificationService.success('Demo seller shop registered! Your studio status is: ' + res.seller.status.toUpperCase());
-        $location.path('/seller-dashboard');
+        AuthService.registerSeller($scope.sellerForm).then(function (res) {
+          NotificationService.success('Seller registration received. Your studio status is: ' + res.seller.status.toUpperCase());
+          $location.path('/seller-dashboard');
+        }, function (error) {
+          $scope.errorMsg = requestError(error);
+        });
       };
 
       $scope.submitForgot = function () {

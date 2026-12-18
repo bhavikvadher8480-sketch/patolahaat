@@ -1,7 +1,7 @@
 <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
   <div>
-    <h1 style="margin-bottom:4px;">Manage Orders ({{orders.length}})</h1>
-    <p class="text-muted" style="margin:0;">Update simulated order fulfillment statuses for your shop.</p>
+    <h1 style="margin-bottom:4px;">Manage Orders ({{filteredOrders().length}})</h1>
+    <p class="text-muted" style="margin:0;">Accept orders, prepare parcels, and add your courier details before dispatch.</p>
   </div>
   <select class="form-select" style="width:auto;" ng-model="statusFilter" aria-label="Filter seller orders">
     <option value="">All Statuses</option>
@@ -9,30 +9,39 @@
   </select>
 </div>
 
-<div class="card">
-  <div class="table-wrap" ng-if="filteredOrders().length > 0">
+<div class="alert alert-danger" ng-if="orderError"><i class="fa-solid fa-circle-exclamation"></i><span>{{orderError}}</span></div>
+<div class="empty-state" ng-if="loadingOrders">
+  <p>Loading your orders...</p>
+</div>
+
+<div class="card" ng-if="!loadingOrders && filteredOrders().length">
+  <div class="table-wrap">
     <table class="data-table">
       <thead>
-        <tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Total</th><th>Current Status</th><th>Update Status</th><th>Details</th></tr>
+        <tr><th>Order</th><th>Customer</th><th>Product</th><th>Total</th><th>Status</th><th>Shipping</th><th>Action</th></tr>
       </thead>
       <tbody>
         <tr ng-repeat="o in filteredOrders() track by o.id">
-          <td class="fw-600">{{o.id}}</td>
+          <td class="fw-600">{{o.id}}<div class="text-muted" style="font-size:0.76rem;">{{o.createdAt | date:'mediumDate'}}</div></td>
           <td>{{o.customerName}}<div class="text-muted" style="font-size:0.76rem;">{{o.shippingAddress.city}}</div></td>
-          <td>{{o.items[0].productName}}</td>
+          <td>{{o.items[0].productName}} <span class="text-muted" ng-if="o.items.length > 1">+{{o.items.length - 1}}</span></td>
           <td class="fw-600">{{o.total | inr}}</td>
-          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
+          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span><div><span class="badge badge-neutral" ng-if="o.adminDeliveryOverride">Admin override</span></div></td>
           <td>
-            <select class="form-select" style="min-height:36px;padding:4px 10px;" ng-model="o.status" ng-change="changeStatus(o, o.status)" aria-label="Change status for {{o.id}}">
-              <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
-            </select>
+            <span ng-if="o.trackingNumber">{{o.courierCompany}}<br><span class="text-muted">{{o.trackingNumber}}</span></span>
+            <span class="text-muted" ng-if="!o.trackingNumber">Not shipped</span>
           </td>
-          <td><a href="#!/seller-dashboard/orders/{{o.id}}" class="btn btn-secondary btn-sm">View</a></td>
+          <td class="flex gap-2">
+            <button type="button" class="btn btn-primary btn-sm" ng-if="o.status === 'New'"
+              ng-click="changeStatus(o, 'Confirmed')">Accept</button>
+            <a href="#!/seller-dashboard/orders/{{o.id}}" class="btn btn-secondary btn-sm">Details</a>
+          </td>
         </tr>
       </tbody>
     </table>
   </div>
-  <div class="empty-state" ng-if="filteredOrders().length === 0">
-    <h3>No orders match this status</h3>
-  </div>
+</div>
+
+<div class="empty-state" ng-if="!loadingOrders && !filteredOrders().length">
+  <h3>No orders match this status</h3>
 </div>

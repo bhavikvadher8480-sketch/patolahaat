@@ -1,10 +1,13 @@
 <div class="breadcrumbs">
   <a href="#!/seller-dashboard">Dashboard</a><span>/</span>
   <a href="#!/seller-dashboard/orders">Orders</a><span>/</span>
-  <span>{{order.id}}</span>
+  <span>{{order.id || 'Order Details'}}</span>
 </div>
 
-<div class="empty-state" ng-if="!order">
+<div class="alert alert-danger" ng-if="orderError"><i class="fa-solid fa-circle-exclamation"></i><span>{{orderError}}</span></div>
+<div class="empty-state" ng-if="loadingOrder"><p>Loading order...</p></div>
+
+<div class="empty-state" ng-if="!loadingOrder && !order">
   <h3>Order Not Found</h3>
   <a href="#!/seller-dashboard/orders" class="btn btn-primary mt-3">Back to Orders</a>
 </div>
@@ -13,38 +16,113 @@
   <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
     <div>
       <h1 style="margin-bottom:4px;">Order {{order.id}}</h1>
-      <p class="text-muted" style="margin:0;">Placed {{order.createdAt}} by {{order.customerName}}</p>
+      <p class="text-muted" style="margin:0;">Placed {{order.createdAt | date:'medium'}} by {{order.customerName}}</p>
     </div>
-    <div class="flex items-center gap-2">
-      <label for="so-status" class="fw-500">Status:</label>
-      <select id="so-status" class="form-select" style="width:auto;" ng-model="order.status" ng-change="updateStatus()">
-        <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
-      </select>
-    </div>
+    <span class="badge" ng-class="order.status | statusBadgeClass" style="font-size:0.9rem;padding:8px 16px;">{{order.status}}</span>
   </div>
 
-  <div class="admin-split-grid">
+  <div class="admin-split-grid mb-6">
     <div class="card card-padded">
-      <h2 style="font-size:1.2rem;">Line Items</h2>
-      <div ng-repeat="item in order.items" class="flex items-center gap-4 py-3" style="padding:12px 0;border-bottom:1px solid var(--color-border);">
-        <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:64px;height:80px;object-fit:cover;border-radius:6px;">
-        <div style="flex:1;">
-          <div class="fw-600">{{item.productName}}</div>
-          <div class="text-muted" style="font-size:0.85rem;">Qty: {{item.quantity}} &times; {{item.price | inr}}</div>
-        </div>
-        <div class="fw-600">{{(item.price * item.quantity) | inr}}</div>
+      <h2 style="font-size:1.2rem;">Customer &amp; Delivery</h2>
+      <p class="text-muted" style="font-size:0.9rem;">
+        <strong>{{order.shippingAddress.fullName}}</strong><br>
+        {{order.shippingAddress.line1}}<br>
+        {{order.shippingAddress.city}}, {{order.shippingAddress.state}} - {{order.shippingAddress.pincode}}<br>
+        {{order.shippingAddress.phone}}
+      </p>
+      <h3 style="font-size:1rem;">Items</h3>
+      <div ng-repeat="item in order.items track by $index" class="flex items-center gap-3 py-3" style="border-top:1px solid var(--color-border);">
+        <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:52px;height:66px;object-fit:cover;border-radius:6px;">
+        <div style="flex:1;"><strong>{{item.productName}}</strong><div class="text-muted">Qty: {{item.quantity}}</div></div>
+        <strong>{{(item.price * item.quantity) | inr}}</strong>
       </div>
     </div>
 
     <div class="card card-padded">
-      <h2 style="font-size:1.2rem;">Financial &amp; Shipping</h2>
-      <p class="text-muted" style="font-size:0.88rem;">
-        <strong>{{order.shippingAddress.fullName}}</strong><br>
-        {{order.shippingAddress.line1}}, {{order.shippingAddress.city}}, {{order.shippingAddress.state}} - {{order.shippingAddress.pincode}}
-      </p>
-      <div class="summary-row"><span>Order Gross</span><span>{{order.total | inr}}</span></div>
-      <div class="summary-row"><span>Platform Commission ({{order.commissionRate}}%)</span><span class="text-danger">-{{order.commissionAmount | inr}}</span></div>
-      <div class="summary-row summary-total"><span>Your Net Payout (Demo)</span><span class="text-success">{{order.sellerNet | inr}}</span></div>
+      <h2 style="font-size:1.2rem;">Seller Fulfillment</h2>
+      <p class="text-muted">Accept the order, prepare and pack it, then enter the courier details when the parcel is dispatched.</p>
+
+      <div class="flex flex-wrap gap-2" ng-if="order.status === 'New'">
+        <button type="button" class="btn btn-primary" ng-click="changeStatus('Confirmed')" ng-disabled="actionBusy">Accept Order</button>
+      </div>
+      <div ng-if="order.status === 'Confirmed'">
+        <p class="text-success"><i class="fa-solid fa-circle-check"></i> Order accepted.</p>
+        <button type="button" class="btn btn-primary" ng-click="changeStatus('Processing')" ng-disabled="actionBusy">Start Processing</button>
+      </div>
+      <div ng-if="order.status === 'Processing'">
+        <p>Prepare the item and secure packaging. Mark it packed when it is ready for dispatch.</p>
+        <button type="button" class="btn btn-primary" ng-click="changeStatus('Packed')" ng-disabled="actionBusy">Mark as Packed</button>
+      </div>
+
+      <form ng-if="order.status === 'Packed'" ng-submit="markAsShipped()" novalidate>
+        <p>Enter the courier and AWB details after handing the parcel to the carrier.</p>
+        <div class="form-group">
+          <label class="form-label" for="ship-courier">Courier company</label>
+          <select id="ship-courier" class="form-control" ng-model="shipping.courierCompany" required>
+            <option>Delhivery</option><option>DTDC</option><option>Blue Dart</option><option>India Post</option><option>Other</option>
+          </select>
+        </div>
+        <div class="form-group" ng-if="shipping.courierCompany === 'Other'">
+          <label class="form-label" for="ship-other">Other courier name</label>
+          <input id="ship-other" class="form-control" ng-model="shipping.otherCourier" maxlength="100" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-awb">Tracking / AWB number</label>
+          <input id="ship-awb" class="form-control" ng-model="shipping.trackingNumber" minlength="3" maxlength="64" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-date">Shipment date</label>
+          <input id="ship-date" type="date" class="form-control" ng-model="shipping.shipmentDate" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ship-url">Official courier tracking URL (optional)</label>
+          <input id="ship-url" type="url" class="form-control" ng-model="shipping.trackingUrl" placeholder="https://...">
+        </div>
+        <button type="submit" class="btn btn-primary" ng-disabled="actionBusy">Mark as Shipped</button>
+      </form>
+
+      <div ng-if="order.status === 'Cancelled'"><span class="text-danger">This order was rejected/cancelled.</span></div>
+      <div ng-if="order.status === 'Delivered' && order.hasVerifiedDelivery"><span class="text-success">Courier-confirmed delivery.</span></div>
+      <div ng-if="order.status === 'Delivered' && order.adminDeliveryOverride"><span class="text-warning">An admin recorded a delivery override; this is not courier confirmation.</span></div>
+    </div>
+  </div>
+
+  <div class="card card-padded mb-6" ng-if="order.trackingNumber">
+    <div class="flex items-start justify-between flex-wrap gap-3">
+      <div>
+        <h2 style="font-size:1.15rem;">Shipment tracking</h2>
+        <p class="mb-1"><strong>{{order.courierCompany}}</strong> · AWB <strong>{{order.trackingNumber}}</strong></p>
+        <p class="text-muted" ng-if="order.shipmentDate">Shipped {{order.shipmentDate | date:'mediumDate'}}</p>
+        <a ng-if="order.trackingUrl" ng-href="{{order.trackingUrl}}" target="_blank" rel="noopener noreferrer">Open official courier tracking page</a>
+        <p class="text-muted" ng-if="order.estimatedDeliveryAt">Estimated delivery: {{order.estimatedDeliveryAt | date:'mediumDate'}}</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" ng-click="refreshTracking()" ng-disabled="actionBusy">Refresh courier status</button>
+    </div>
+
+    <div class="mt-5" ng-if="order.status !== 'Delivered'">
+      <h3 style="font-size:1rem;">Add manual courier update</h3>
+      <p class="text-muted">Seller notes are added to tracking history only. They do not claim a courier status, change the order status, or confirm delivery.</p>
+      <form ng-submit="addManualTrackingEvent()" class="grid grid-2">
+        <div class="form-group">
+          <label class="form-label" for="manual-description">Tracking note</label>
+          <input id="manual-description" class="form-control" ng-model="manualEvent.description" minlength="3" maxlength="500" required>
+        </div>
+        <button type="submit" class="btn btn-secondary" ng-disabled="actionBusy">Add Note</button>
+      </form>
+    </div>
+
+    <div class="order-tracking-events mt-5">
+      <h3 style="font-size:1rem;">Shipment events</h3>
+      <div class="tracking-event" ng-repeat="event in order.trackingEvents track by event.id">
+        <span class="tracking-event-marker" aria-hidden="true"></span>
+        <div>
+          <strong>{{event.status}}</strong>
+          <span class="badge badge-gold" ng-if="event.verified">Courier verified</span>
+          <div>{{event.description}}</div>
+          <div class="text-muted" ng-if="event.verified && event.location">{{event.location}}</div>
+          <time class="text-muted" datetime="{{event.occurredAt}}">{{event.occurredAt | date:'medium'}}</time>
+        </div>
+      </div>
     </div>
   </div>
 </div>

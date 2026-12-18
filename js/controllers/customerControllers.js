@@ -9,7 +9,12 @@
       $scope.user = AuthService.getCurrentUser();
       $scope.customer = CustomerService.getCurrentCustomer();
       var custId = $scope.customer ? $scope.customer.id : $scope.user.id;
-      $scope.orders = OrderService.getByCustomer(custId);
+      $scope.orders = [];
+      OrderService.fetchAll().then(function (orders) {
+        $scope.orders = orders;
+      }, function (error) {
+        $scope.orderError = OrderService.getErrorMessage(error, 'Could not load your orders.');
+      });
       $scope.wishlistCount = WishlistService.getCount();
       $scope.addressCount = ($scope.customer && $scope.customer.addresses) ? $scope.customer.addresses.length : 0;
       $scope.myReviews = DataService.get('reviews', []).filter(function (r) { return r.customerId === custId; });
@@ -83,9 +88,25 @@
   app.controller('CustomerOrdersCtrl', [
     '$scope', 'OrderService', 'AuthService',
     function ($scope, OrderService, AuthService) {
-      var u = AuthService.getCurrentUser();
-      $scope.orders = OrderService.getByCustomer(u.customerId || u.id);
+      $scope.orders = [];
+      $scope.loadingOrders = true;
+      $scope.orderError = '';
       $scope.statusFilter = '';
+      $scope.statuses = ['New', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'In Transit',
+        'Out for Delivery', 'Delivered', 'Cancelled', 'Return Requested', 'Returned', 'Refunded', 'Delivery Failed'];
+
+      $scope.reloadOrders = function () {
+        $scope.loadingOrders = true;
+        $scope.orderError = '';
+        OrderService.fetchAll().then(function (orders) {
+          $scope.orders = orders;
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load your orders.');
+        }).finally(function () {
+          $scope.loadingOrders = false;
+        });
+      };
+      $scope.reloadOrders();
 
       $scope.filteredOrders = function () {
         if (!$scope.statusFilter) return $scope.orders;
@@ -95,19 +116,92 @@
   ]);
 
   app.controller('CustomerOrderDetailCtrl', [
-    '$scope', '$routeParams', 'OrderService', 'SellerService',
-    function ($scope, $routeParams, OrderService, SellerService) {
-      $scope.order = OrderService.getById($routeParams.id);
-      $scope.steps = ['New', 'Confirmed', 'Processing', 'Shipped', 'Delivered'];
+    '$scope', '$routeParams', 'OrderService', 'SellerService', 'NotificationService',
+    function ($scope, $routeParams, OrderService, SellerService, NotificationService) {
+      $scope.order = null;
+      $scope.loadingOrder = true;
+      $scope.orderError = '';
+      $scope.trackingBusy = false;
+      $scope.caseBusy = false;
+      $scope.cases = [];
+      $scope.caseError = '';
+      $scope.caseForm = { subject: '', description: '' };
+      $scope.caseFormOpen = false;
+      $scope.steps = [
+        { status: 'New', label: 'Order Placed' },
+        { status: 'Confirmed', label: 'Order Confirmed' },
+        { status: 'Processing', label: 'Processing' },
+        { status: 'Packed', label: 'Packed' },
+        { status: 'Shipped', label: 'Shipped' },
+        { status: 'In Transit', label: 'In Transit' },
+        { status: 'Out for Delivery', label: 'Out for Delivery' },
+        { status: 'Delivered', label: 'Delivered' }
+      ];
+      OrderService.fetchById($routeParams.id).then(function (order) {
+        $scope.order = order;
+      }, function (error) {
+        $scope.orderError = OrderService.getErrorMessage(error, 'Could not load order details.');
+      }).finally(function () {
+        $scope.loadingOrder = false;
+      });
+      OrderService.fetchCases($routeParams.id).then(function (cases) {
+        $scope.cases = cases;
+      }, function (error) {
+        $scope.cases = [];
+        $scope.caseError = OrderService.getErrorMessage(error, 'Could not load support cases.');
+      });
 
       $scope.stepDone = function (step) {
         if (!$scope.order || $scope.order.status === 'Cancelled') return false;
-        return $scope.steps.indexOf(step) <= $scope.steps.indexOf($scope.order.status);
+        if (['Return Requested', 'Returned', 'Refunded', 'Delivery Failed'].indexOf($scope.order.status) !== -1) {
+          return $scope.order.trackingEvents.some(function (event) { return event.status === step.status; });
+        }
+        if (step.status === 'Delivered') {
+          return $scope.order.hasVerifiedDelivery || $scope.order.adminDeliveryOverride;
+        }
+        var progress = $scope.steps.map(function (item) { return item.status; });
+        return progress.indexOf(step.status) <= progress.indexOf($scope.order.status);
+      };
+
+      $scope.stepEvent = function (step) {
+        if (!$scope.order) return null;
+        var matches = $scope.order.trackingEvents.filter(function (event) {
+          return event.status === step.status;
+        });
+        return matches.length ? matches[matches.length - 1] : null;
       };
 
       $scope.sellerName = function (id) {
         var s = SellerService.getById(id);
         return s ? s.shopName : 'Verified Seller';
+      };
+
+      $scope.refreshTracking = function () {
+        if (!$scope.order || $scope.trackingBusy) return;
+        $scope.trackingBusy = true;
+        OrderService.refreshTracking($scope.order.id).then(function (result) {
+          $scope.order = result.order;
+          NotificationService.info(result.changed ? 'Courier tracking information updated.' : 'No new courier tracking update was available.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not refresh courier tracking.'));
+        }).finally(function () {
+          $scope.trackingBusy = false;
+        });
+      };
+
+      $scope.submitSupportCase = function () {
+        if (!$scope.order || $scope.caseBusy) return;
+        $scope.caseBusy = true;
+        OrderService.openCase($scope.order.id, $scope.caseForm).then(function (supportCase) {
+          $scope.cases.unshift(supportCase);
+          $scope.caseForm = { subject: '', description: '' };
+          $scope.caseFormOpen = false;
+          NotificationService.success('Your order support request has been sent to PatolaHaat.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not send your support request.'));
+        }).finally(function () {
+          $scope.caseBusy = false;
+        });
       };
     }
   ]);
@@ -219,6 +313,7 @@
       };
 
       $scope.paymentMethod = 'Simulated UPI';
+      $scope.orderSubmitting = false;
       $scope.paymentOptions = [
         { id: 'Simulated UPI', label: 'Simulated UPI (GPay / PhonePe Demo)', icon: 'fa-mobile-screen' },
         { id: 'Simulated Credit/Debit Card', label: 'Simulated Credit / Debit Card', icon: 'fa-credit-card' },
@@ -244,21 +339,35 @@
           NotificationService.error('Please enter complete shipping address details.');
           return;
         }
-        var order = OrderService.placeDemoOrder({
-          customerId: $scope.customer ? $scope.customer.id : 'cust-1',
+        $scope.orderSubmitting = true;
+        var request = OrderService.placeDemoOrder({
           address: address,
           paymentMethod: $scope.paymentMethod
         });
-        if (order) {
-          NotificationService.success('Demo order ' + order.id + ' placed!');
-          $location.path('/payment-result');
+        if (!request) {
+          $scope.orderSubmitting = false;
+          NotificationService.error('Your cart is empty.');
+          return;
         }
+        request.then(function (orders) {
+          $scope.orderSubmitting = false;
+          NotificationService.success(orders.length === 1
+            ? 'Order ' + orders[0].id + ' placed.'
+            : orders.length + ' seller orders placed.');
+          $location.path('/payment-result');
+        }, function (error) {
+          $scope.orderSubmitting = false;
+          NotificationService.error(error && error.data && error.data.error
+            ? error.data.error
+            : 'Could not place the order. Please try again.', 'Order Not Placed');
+        });
       };
     }
   ]);
 
   app.controller('PaymentResultCtrl', ['$scope', 'OrderService', 'AuthService', function ($scope, OrderService, AuthService) {
-    $scope.order = OrderService.getLastOrder();
+    $scope.orders = OrderService.getLastOrders();
+    $scope.order = $scope.orders.length ? $scope.orders[0] : OrderService.getLastOrder();
     $scope.user = AuthService.getCurrentUser();
   }]);
 

@@ -1,10 +1,10 @@
-# PatolaHaat – Multi-Vendor Patola Marketplace (Frontend Prototype)
+# PatolaHaat – Multi-Vendor Patola Marketplace
 
 **Tagline:** *"Connecting Tradition with the World."*
 
-PatolaHaat is a complete, responsive, frontend-only multi-vendor ecommerce marketplace prototype built with **AngularJS 1.x**, **HTML5**, **CSS3**, and **browser LocalStorage**. It demonstrates how independent Patola weavers and textile houses across Gujarat can showcase and sell through six fixed collections: Double Ikat Patola, Rajkot Single Ikat Patola, Semi Ikat Patola, Traditional Patola Sarees, Fancy Patola Sarees, and Twill Ikat Sarees.
+PatolaHaat is a responsive multi-vendor marketplace with an **AngularJS 1.x** storefront and a **Node.js/Express + PostgreSQL** backend. Sellers fulfill their own orders and provide courier/AWB details; customers and admins can review order progress in the existing portals.
 
-> **Prototype Disclaimer:** This is a frontend-only prototype. There is no backend server, database, real authentication, or real payment gateway. All data and actions run locally in your browser using mock datasets and `localStorage`.
+> **Payment limitation:** Checkout currently records a simulated payment. Connect a real payment provider before accepting real payments.
 
 ---
 
@@ -17,6 +17,8 @@ PatolaHaat is a complete, responsive, frontend-only multi-vendor ecommerce marke
 - **Icons:** Font Awesome 6 (CDN)
 - **Visual Assets:** Custom local SVG textile patterns, hero artwork, category visuals, and seller emblems (`assets/images/`)
 - **Persistence:** Browser `localStorage` (`patolahaat_v1_*` namespace)
+- **Backend:** Node.js 20+, Express, PostgreSQL, server-side sessions
+- **Courier tracking:** Manual seller updates by default; optional Shiprocket API and webhook support
 
 ---
 
@@ -63,30 +65,47 @@ patola/
 
 ---
 
-## How to Run the Application
+## Run the Application
 
-Because AngularJS `ngRoute` loads HTML view templates via XHR, serve the folder using any local static HTTP server:
+1. Install Node.js 20+ and PostgreSQL. Create a database named `patolahaat` and a database user with permission to connect and create tables.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` and a random `SESSION_SECRET` of at least 32 characters.
+3. Install dependencies, create the schema, and load the development catalog and demo accounts:
 
-```bash
-# Windows (PowerShell / Command Prompt)
-python -m http.server 8080
-# or:
-py -m http.server 8080
-
-# macOS / Linux
-python3 -m http.server 8080
-
-# Or using Node.js (if Python is unavailable)
-npx serve -l 8080
+```powershell
+npm install
+npm run db:migrate
+npm run db:seed
+npm start
 ```
 
-Then open `http://localhost:8080/` in your browser.
+Open `http://localhost:3000/`. Express serves both the app and its `/api` endpoints. Do not use a separate static server for this backend setup.
+
+The development seeder is intended for local/demo use. It does not create demo accounts in production unless `ALLOW_DEMO_SEED=true` is explicitly set.
+
+### Environment variables
+
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `SESSION_SECRET` | Yes | Random server-side session signing secret; 32+ characters |
+| `SESSION_SECURE_COOKIE` | Production | Set `true` when served over HTTPS |
+| `DATABASE_SSL` | No | Set `true` when PostgreSQL requires verified TLS |
+| `DATABASE_POOL_SIZE` | No | PostgreSQL connection pool size (default `10`) |
+| `TRUST_PROXY` | No | Set `true` behind one trusted reverse proxy |
+| `SHIPROCKET_EMAIL` | No | Shiprocket API account email; enables live AWB tracking |
+| `SHIPROCKET_PASSWORD` | No | Shiprocket API password |
+| `SHIPROCKET_API_BASE_URL` | No | Defaults to `https://apiv2.shiprocket.in/v1/external` |
+| `SHIPROCKET_WEBHOOK_SECRET` | No | HMAC-SHA256 signing secret for authenticated courier webhooks |
+
+Keep `.env` out of source control and configure courier credentials only on the server. Without Shiprocket credentials, sellers can still enter shipping details and seller-reported tracking notes; live courier events and verified delivery are unavailable.
+
+To receive Shiprocket webhook events, configure the provider to call `https://<your-host>/api/webhooks/shiprocket` and send an HMAC-SHA256 signature of the exact raw request body in `x-shiprocket-signature` (hex, optionally prefixed with `sha256=`). Configure the same signing secret in `SHIPROCKET_WEBHOOK_SECRET`. The endpoint stores provider event IDs and deduplicates replayed events; only enable it if the courier provider supports signed webhooks with this format.
 
 ---
 
-## Demo Account Credentials (Simulated)
+### Demo accounts
 
-You can sign in via `#!/login` or use the 1-click role switcher buttons in the top **Demo Environment** strip:
+After running `npm run db:seed`, sign in via `#!/login` or use the demo role switcher:
 
 | Role | Email | Password | Portal Route |
 | :--- | :--- | :--- | :--- |
@@ -94,7 +113,16 @@ You can sign in via `#!/login` or use the 1-click role switcher buttons in the t
 | **Seller** | `seller@patolahaat.demo` | `seller123` | `#!/seller-dashboard` |
 | **Admin** | `admin@patolahaat.demo` | `admin123` | `#!/admin` |
 
-*(Demo coupon codes for Cart/Checkout: `HERITAGE10`, `PATOLA15`, `FESTIVE2500`, `WELCOME500`)*
+Change or remove these demo credentials before exposing a deployment to the public internet.
+
+### Shipping workflow
+
+- Checkout prices and available stock are loaded from PostgreSQL; mixed-vendor carts become separate seller orders.
+- Sellers confirm orders, move them through processing and packing, then submit courier, AWB, shipment date, and optional HTTPS tracking URL. Seller status changes are limited to Confirmed, Processing, Packed, and Shipped.
+- Sellers can add non-verified tracking-history notes. These do not change the order status or confirm courier movement.
+- Customer and seller order pages can request a Shiprocket refresh. Signed webhooks and authenticated API refreshes store verified courier events; only a verified courier event can automatically set `In Transit`, `Out for Delivery`, or `Delivered`.
+- Admins can view all orders, support cases, and audit history. Status corrections require a reason and are logged with the admin ID. Setting Delivered without courier proof is labeled as an admin override and does not invent a delivery date.
+- Existing payments remain simulated; cancellation/refund statuses do not issue a real payment refund.
 
 ---
 
@@ -111,7 +139,7 @@ You can sign in via `#!/login` or use the 1-click role switcher buttons in the t
 - `#!/about`, `#!/contact`, `#!/faq`, `#!/how-it-works`, `#!/become-a-seller`
 - `#!/privacy-policy`, `#!/terms`, `#!/refund-policy`, `#!/shipping-policy`
 
-### Authentication (Simulated)
+### Authentication
 - `#!/login`, `#!/register`, `#!/seller-register`, `#!/forgot-password`, `#!/reset-password`
 
 ### Customer Portal
@@ -125,9 +153,10 @@ You can sign in via `#!/login` or use the 1-click role switcher buttons in the t
 
 ---
 
-## Prototype Limitations
+## Current Limitations
 
 - Product category selections and seller listings are persisted in browser `localStorage` (`patolahaat_v1_*`); the shop filters that catalog by category. Existing demo products are migrated from legacy category slugs into the six fixed categories on load.
-- This prototype has no server-side database; clearing browser storage or clicking **Reset Demo Data** in Admin Settings restores defaults.
+- Order, user, shipment, notification, audit, and support-case data are stored in PostgreSQL. Catalog/profile management screens that have not been migrated still use the existing browser demo data.
 - Image uploads inside the Seller Portal use browser `FileReader` to store base64 previews locally (large images are subject to browser `localStorage` quota limits).
-- Authentication and role protection are client-side UI simulations only.
+- API authentication and role checks use server-side sessions. Demo role-switch buttons only work when the seeded demo accounts exist.
+- Shiprocket integration is optional; automatic courier updates require valid account credentials and a correctly configured webhook. No live tracking is fabricated when it is unavailable.

@@ -1,59 +1,133 @@
 <div class="breadcrumbs">
-  <a href="#!/account">Account</a><span>/</span><a href="#!/account/orders">Orders</a><span>/</span><span>{{order.id || 'Not Found'}}</span>
+  <a href="#!/account">Account</a><span>/</span><a href="#!/account/orders">Orders</a><span>/</span><span>{{order.id || 'Order Details'}}</span>
 </div>
 
-<div class="empty-state" ng-if="!order">
+<div class="alert alert-danger" ng-if="orderError"><i class="fa-solid fa-circle-exclamation"></i><span>{{orderError}}</span></div>
+<div class="empty-state" ng-if="loadingOrder"><p>Loading order tracking...</p></div>
+<div class="empty-state" ng-if="!loadingOrder && !order">
   <h3>Order Not Found</h3>
   <a href="#!/account/orders" class="btn btn-primary mt-3">Back to My Orders</a>
 </div>
 
 <div ng-if="order">
-  <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+  <div class="flex items-start justify-between flex-wrap gap-3 mb-6">
     <div>
       <h1 style="margin-bottom:4px;">Order {{order.id}}</h1>
-      <p class="text-muted" style="margin:0;">Placed on {{order.createdAt}} &middot; {{order.paymentMethod}} ({{order.paymentStatus}})</p>
+      <p class="text-muted" style="margin:0;">Placed {{order.createdAt | date:'medium'}} · {{order.paymentMethod}}</p>
     </div>
     <span class="badge" ng-class="order.status | statusBadgeClass" style="font-size:0.9rem;padding:8px 16px;">{{order.status}}</span>
   </div>
+  <div class="alert alert-info" ng-if="order.status === 'Delivered' && order.adminDeliveryOverride">
+    <strong>Admin delivery override.</strong> An administrator corrected this order to Delivered. This is not a courier-confirmed delivery, and no delivery date is inferred.
+  </div>
 
-  <!-- Timeline -->
   <div class="card card-padded mb-6">
-    <h2 style="font-size:1.15rem;">Fulfillment Status (Demo)</h2>
-    <div class="alert alert-danger" ng-if="order.status === 'Cancelled'">
-      <i class="fa-solid fa-ban"></i><span>This simulated order was marked as Cancelled.</span>
+    <div class="flex items-center justify-between flex-wrap gap-3">
+      <div>
+        <h2 style="font-size:1.15rem;">Shipment tracking</h2>
+        <p class="text-muted" ng-if="!order.trackingNumber">The seller has not dispatched this order yet. Courier details will appear here after shipment.</p>
+        <div ng-if="order.trackingNumber">
+          <p class="mb-1"><strong>{{order.courierCompany}}</strong> · AWB <strong>{{order.trackingNumber}}</strong></p>
+          <p class="text-muted" ng-if="order.shipmentDate">Shipped {{order.shipmentDate | date:'mediumDate'}}</p>
+          <p class="text-success" ng-if="order.hasVerifiedDelivery && order.deliveredAt">Courier-confirmed delivery: {{order.deliveredAt | date:'medium'}}</p>
+          <p class="text-muted" ng-if="order.estimatedDeliveryAt">Estimated delivery: {{order.estimatedDeliveryAt | date:'mediumDate'}}</p>
+          <a ng-if="order.trackingUrl" ng-href="{{order.trackingUrl}}" target="_blank" rel="noopener noreferrer">Open official courier tracking page</a>
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" ng-if="order.trackingNumber"
+        ng-click="refreshTracking()" ng-disabled="trackingBusy">
+        {{trackingBusy ? 'Refreshing...' : 'Refresh Tracking'}}
+      </button>
     </div>
-    <div class="order-timeline" ng-if="order.status !== 'Cancelled'">
-      <div class="timeline-step" ng-repeat="st in steps" ng-class="{done: stepDone(st)}">
-        <div><i class="fa-solid" ng-class="stepDone(st) ? 'fa-circle-check' : 'fa-circle'"></i></div>
-        <div class="mt-2">{{st}}</div>
+    <p class="text-muted mt-3" style="font-size:0.82rem;">Verified events come from the courier integration. Seller-entered updates are labeled separately; delivery is never inferred.</p>
+  </div>
+
+  <div class="card card-padded mb-6" ng-if="order.status === 'Cancelled' || order.status === 'Return Requested' || order.status === 'Returned' || order.status === 'Refunded' || order.status === 'Delivery Failed'">
+    <h2 style="font-size:1.15rem;">Order status update</h2>
+    <p class="mb-0">{{order.status}}<span ng-if="order.paymentStatus"> · {{order.paymentStatus}}</span></p>
+  </div>
+
+  <div class="card card-padded mb-6">
+    <h2 style="font-size:1.15rem;">Order progress</h2>
+    <div class="order-progress-list">
+      <div class="order-progress-step" ng-repeat="step in steps" ng-class="{done: stepDone(step)}">
+        <span class="order-progress-dot"><i class="fa-solid" ng-class="stepDone(step) ? 'fa-circle-check' : 'fa-circle'"></i></span>
+        <div>
+          <strong>{{step.label}}</strong>
+          <div class="text-muted" ng-if="stepEvent(step)">
+            <span ng-if="!(step.status === 'Delivered' && stepEvent(step).source === 'admin')">{{stepEvent(step).occurredAt | date:'medium'}}</span>
+            <span ng-if="step.status === 'Delivered' && stepEvent(step).source === 'admin'">Override recorded {{stepEvent(step).occurredAt | date:'medium'}}</span>
+            <span ng-if="stepEvent(step).verified && stepEvent(step).location"> · {{stepEvent(step).location}}</span>
+            <span class="badge badge-gold" ng-if="stepEvent(step).verified">Courier verified</span>
+            <span class="badge badge-neutral" ng-if="step.status === 'Delivered' && stepEvent(step).source === 'admin'">Admin override</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="order-tracking-events mt-5" ng-if="order.trackingEvents.length">
+      <h3 style="font-size:1rem;">Tracking event history</h3>
+      <div class="tracking-event" ng-repeat="event in order.trackingEvents track by event.id">
+        <span class="tracking-event-marker" aria-hidden="true"></span>
+        <div>
+          <strong>{{event.status}}</strong>
+          <span class="badge badge-gold" ng-if="event.verified">Courier verified</span>
+          <span class="badge badge-neutral" ng-if="event.source === 'admin'">Admin override / correction</span>
+          <span class="badge badge-neutral" ng-if="event.source === 'manual'">Seller-reported update</span>
+          <div>{{event.description}}</div>
+          <div class="text-muted" ng-if="event.verified && event.location">{{event.location}}</div>
+          <div class="text-muted" ng-if="event.status === 'Delivered' && event.source === 'admin'">Override recorded {{event.occurredAt | date:'medium'}}</div>
+          <time class="text-muted" ng-if="!(event.status === 'Delivered' && event.source === 'admin')" datetime="{{event.occurredAt}}">{{event.occurredAt | date:'medium'}}</time>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="admin-split-grid">
+  <div class="admin-split-grid mb-6">
     <div class="card card-padded">
-      <h2 style="font-size:1.2rem;">Ordered Items</h2>
-      <div ng-repeat="item in order.items track by $index" class="flex items-center gap-4 py-3" style="padding:14px 0;border-bottom:1px solid var(--color-border);">
-        <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:72px;height:90px;object-fit:cover;border-radius:8px;">
-        <div style="flex:1;">
-          <a href="#!/product/{{item.productId}}" class="fw-600">{{item.productName}}</a>
-          <div class="text-muted" style="font-size:0.85rem;">Seller: {{sellerName(item.sellerId)}} &middot; Qty: {{item.quantity}}</div>
-        </div>
-        <div class="fw-600">{{(item.price * item.quantity) | inr}}</div>
+      <h2 style="font-size:1.15rem;">Your items</h2>
+      <div ng-repeat="item in order.items track by $index" class="flex items-center gap-3 py-3" style="border-top:1px solid var(--color-border);">
+        <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:60px;height:76px;object-fit:cover;border-radius:8px;">
+        <div style="flex:1;"><a href="#!/product/{{item.productId}}" class="fw-600">{{item.productName}}</a><div class="text-muted">Seller: {{sellerName(item.sellerId)}} · Qty: {{item.quantity}}</div></div>
+        <strong>{{(item.price * item.quantity) | inr}}</strong>
       </div>
     </div>
-
     <div class="card card-padded">
-      <h2 style="font-size:1.2rem;">Delivery &amp; Summary</h2>
-      <p class="text-muted" style="font-size:0.9rem;">
+      <h2 style="font-size:1.15rem;">Delivery address &amp; payment</h2>
+      <p class="text-muted">
         <strong>{{order.shippingAddress.fullName}}</strong><br>
         {{order.shippingAddress.line1}}<br>
         {{order.shippingAddress.city}}, {{order.shippingAddress.state}} - {{order.shippingAddress.pincode}}<br>
-        Phone: {{order.shippingAddress.phone}}
+        {{order.shippingAddress.phone}}
       </p>
       <div class="summary-row"><span>Subtotal</span><span>{{order.subtotal | inr}}</span></div>
-      <div class="summary-row" ng-if="order.discount > 0"><span>Coupon ({{order.couponCode}})</span><span class="text-success">-{{order.discount | inr}}</span></div>
-      <div class="summary-row summary-total"><span>Total Paid (Demo)</span><span>{{order.total | inr}}</span></div>
+      <div class="summary-row" ng-if="order.discount > 0"><span>Discount</span><span class="text-success">-{{order.discount | inr}}</span></div>
+      <div class="summary-row"><span>Shipping</span><span>{{order.shipping | inr}}</span></div>
+      <div class="summary-row summary-total"><span>Total</span><span>{{order.total | inr}}</span></div>
+      <div class="text-muted mt-3">{{order.paymentMethod}} · {{order.paymentStatus}}</div>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <h2 style="font-size:1.15rem;margin:0;">Order support</h2>
+      <button type="button" class="btn btn-outline btn-sm" ng-click="caseFormOpen = !caseFormOpen">Report a delivery issue</button>
+    </div>
+    <div class="alert alert-danger mt-3" ng-if="caseError">{{caseError}}</div>
+    <form class="mt-4" ng-if="caseFormOpen" ng-submit="submitSupportCase()">
+      <div class="form-group">
+        <label class="form-label" for="case-subject">Subject</label>
+        <input id="case-subject" class="form-control" ng-model="caseForm.subject" maxlength="160" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="case-description">How can we help?</label>
+        <textarea id="case-description" class="form-control" ng-model="caseForm.description" rows="3" maxlength="2000" required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary" ng-disabled="caseBusy">Send to Support</button>
+    </form>
+    <div class="support-case" ng-repeat="supportCase in cases track by supportCase.id">
+      <div class="flex items-center justify-between gap-2"><strong>{{supportCase.subject}}</strong><span class="badge" ng-class="supportCase.status === 'resolved' ? 'badge-success' : 'badge-gold'">{{supportCase.status}}</span></div>
+      <p class="mb-1">{{supportCase.description}}</p>
+      <p class="text-muted mb-0" ng-if="supportCase.resolutionNote">Resolution: {{supportCase.resolutionNote}}</p>
     </div>
   </div>
 </div>

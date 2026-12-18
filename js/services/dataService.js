@@ -145,6 +145,7 @@
       StorageService.set('wishlist', ['prod-1', 'prod-4']);
       StorageService.set('appliedCoupon', null);
       StorageService.set('lastOrder', null);
+      StorageService.set('lastOrders', []);
       StorageService.set('newsletterSubscribers', []);
       StorageService.set('contactMessages', []);
       StorageService.set('sellerPromotions', [

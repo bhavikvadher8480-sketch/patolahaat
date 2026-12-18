@@ -1,39 +1,50 @@
 <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
   <div>
     <h1 style="margin-bottom:4px;">My Orders</h1>
-    <p class="text-muted" style="margin:0;">Track your simulated PatolaHaat purchases.</p>
+    <p class="text-muted" style="margin:0;">View each seller's fulfillment and track courier updates here.</p>
   </div>
   <select class="form-select" style="width:auto;" ng-model="statusFilter" aria-label="Filter orders by status">
     <option value="">All Statuses</option>
-    <option value="New">New</option>
-    <option value="Confirmed">Confirmed</option>
-    <option value="Processing">Processing</option>
-    <option value="Shipped">Shipped</option>
-    <option value="Delivered">Delivered</option>
-    <option value="Cancelled">Cancelled</option>
+    <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
   </select>
 </div>
 
-<div class="card">
-  <div class="table-wrap" ng-if="filteredOrders().length > 0">
-    <table class="data-table">
-      <thead>
-        <tr><th>Order ID</th><th>Date</th><th>Products</th><th>Payment</th><th>Total</th><th>Status</th><th>Action</th></tr>
-      </thead>
-      <tbody>
-        <tr ng-repeat="o in filteredOrders() track by o.id">
-          <td class="fw-600">{{o.id}}</td>
-          <td>{{o.createdAt}}</td>
-          <td>{{o.items[0].productName}} <span class="text-muted" ng-if="o.items.length > 1">(+{{o.items.length - 1}})</span></td>
-          <td>{{o.paymentMethod}}</td>
-          <td class="fw-600">{{o.total | inr}}</td>
-          <td><span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span></td>
-          <td><a href="#!/account/orders/{{o.id}}" class="btn btn-outline btn-sm">View Order</a></td>
-        </tr>
-      </tbody>
-    </table>
+<div class="alert alert-danger" ng-if="orderError"><i class="fa-solid fa-circle-exclamation"></i><span>{{orderError}}</span></div>
+<div class="empty-state" ng-if="loadingOrders"><p>Loading your orders...</p></div>
+
+<div ng-if="!loadingOrders">
+  <div class="card card-padded mb-4" ng-repeat="order in filteredOrders() track by order.id">
+    <div class="flex items-start justify-between flex-wrap gap-3 mb-4">
+      <div>
+        <a class="fw-600 text-wine" href="#!/account/orders/{{order.id}}">Order {{order.id}}</a>
+        <div class="text-muted" style="font-size:0.84rem;">Placed {{order.createdAt | date:'mediumDate'}} · {{order.sellerName}}</div>
+      </div>
+      <div>
+        <span class="badge" ng-class="order.status | statusBadgeClass">{{order.status}}</span>
+        <div><span class="badge badge-neutral" ng-if="order.adminDeliveryOverride">Admin override — not courier-confirmed</span></div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 mb-4" ng-repeat="item in order.items track by $index">
+      <img ng-src="{{item.image}}" alt="{{item.productName}}" img-fallback style="width:60px;height:76px;object-fit:cover;border-radius:8px;">
+      <div style="flex:1;min-width:0;">
+        <div class="fw-600">{{item.productName}}</div>
+        <div class="text-muted">Qty: {{item.quantity}} · Seller: {{order.sellerName}}</div>
+      </div>
+      <strong>{{(item.price * item.quantity) | inr}}</strong>
+    </div>
+    <div class="shipment-summary" ng-if="order.trackingNumber">
+      <div><span class="text-muted">Courier</span><strong>{{order.courierCompany}}</strong></div>
+      <div><span class="text-muted">Tracking / AWB</span><strong>{{order.trackingNumber}}</strong></div>
+      <div ng-if="order.estimatedDeliveryAt"><span class="text-muted">Estimated delivery</span><strong>{{order.estimatedDeliveryAt | date:'mediumDate'}}</strong></div>
+    </div>
+    <p class="text-muted" ng-if="!order.trackingNumber">Courier and tracking details will appear after the seller dispatches your order.</p>
+    <div class="flex flex-wrap gap-2 mt-4">
+      <a href="#!/account/orders/{{order.id}}" class="btn btn-primary btn-sm">Track Shipment</a>
+      <a ng-if="order.trackingUrl" ng-href="{{order.trackingUrl}}" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">Official courier tracking</a>
+    </div>
   </div>
-  <div class="empty-state" ng-if="filteredOrders().length === 0">
+
+  <div class="empty-state" ng-if="!filteredOrders().length">
     <h3>No orders match this status</h3>
     <a href="#!/shop" class="btn btn-primary mt-3">Shop Patola</a>
   </div>

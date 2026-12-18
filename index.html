@@ -282,6 +282,9 @@
         <a href="#!/cart" class="portal-nav-link"><i class="fa-solid fa-bag-shopping"></i> Shopping Cart
           ({{cartCount()}})</a>
         <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-house"></i> Public Home</a>
+        <button type="button" class="portal-nav-link portal-nav-mobile-utility" ng-click="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
       </nav>
     </aside>
 
@@ -340,8 +343,12 @@
         <a href="#!/seller-dashboard/help" class="portal-nav-link"
           ng-class="{active: isActiveRoute('/seller-dashboard/help')}"><i class="fa-regular fa-circle-question"></i>
           Seller Help Center</a>
-        <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public
-          Storefront</a>
+        <a href="#!/seller/{{currentUser().sellerId}}" class="portal-nav-link">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Public Storefront
+        </a>
+        <button type="button" class="portal-nav-link portal-nav-mobile-utility" ng-click="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
       </nav>
     </aside>
 
@@ -392,6 +399,9 @@
         <a href="#!/admin/profile" class="portal-nav-link" ng-class="{active: isActiveRoute('/admin/profile')}"><i
             class="fa-solid fa-user-shield"></i> Admin Profile</a>
         <a href="#!/" class="portal-nav-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> Public Website</a>
+        <button type="button" class="portal-nav-link portal-nav-mobile-utility" ng-click="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
       </nav>
     </aside>
 
@@ -399,26 +409,26 @@
     <div ng-class="{'portal-main': layoutMode() !== 'public'}">
       <!-- Portal Topbar -->
       <header class="portal-topbar" ng-show="layoutMode() !== 'public'">
-        <div class="flex items-center gap-3">
-          <button type="button" class="btn btn-secondary btn-sm mobile-only" ng-click="togglePortalSidebar(true)"
+        <div class="portal-topbar-heading">
+          <button type="button" class="btn btn-secondary btn-sm mobile-only portal-menu-button" ng-click="togglePortalSidebar(true)"
             aria-label="Open portal sidebar">
             <i class="fa-solid fa-bars"></i>
           </button>
-          <span class="fw-600" ng-if="layoutMode() === 'customer'">Customer Portal</span>
-          <span class="fw-600" ng-if="layoutMode() === 'seller'">Seller Studio &middot; {{currentUser().shopName ||
+          <span class="fw-600 portal-topbar-title" ng-if="layoutMode() === 'customer'">Customer Portal</span>
+          <span class="fw-600 portal-topbar-title" ng-if="layoutMode() === 'seller'">Seller Studio &middot; {{currentUser().shopName ||
             currentUser().name}}</span>
-          <span class="fw-600" ng-if="layoutMode() === 'admin'">Platform Administration</span>
+          <span class="fw-600 portal-topbar-title" ng-if="layoutMode() === 'admin'">Platform Administration</span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <a href="#!/shop" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'customer'">Continue Shopping</a>
+        <div class="portal-topbar-actions">
+          <a href="#!/shop" class="btn btn-outline btn-sm portal-topbar-secondary" ng-if="layoutMode() === 'customer'">Continue Shopping</a>
           <a href="#!/cart" class="btn btn-secondary btn-sm" ng-if="layoutMode() === 'customer'"><i
               class="fa-solid fa-bag-shopping"></i> Cart ({{cartCount()}})</a>
-          <a href="#!/seller/{{currentUser().sellerId}}" class="btn btn-outline btn-sm"
+          <a href="#!/seller/{{currentUser().sellerId}}" class="btn btn-outline btn-sm portal-topbar-secondary"
             ng-if="layoutMode() === 'seller'">View Public Store</a>
           <a href="#!/seller-dashboard/products/add" class="btn btn-primary btn-sm" ng-if="layoutMode() === 'seller'">+
             Add Product</a>
           <a href="#!/" class="btn btn-outline btn-sm" ng-if="layoutMode() === 'admin'">Storefront</a>
-          <button type="button" class="btn btn-secondary btn-sm" ng-click="logout()">Sign Out</button>
+          <button type="button" class="btn btn-secondary btn-sm portal-topbar-secondary" ng-click="logout()">Sign Out</button>
         </div>
       </header>
 

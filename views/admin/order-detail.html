@@ -1,38 +1,116 @@
 <div class="breadcrumbs">
-  <a href="#!/admin">Admin</a><span>/</span><a href="#!/admin/orders">Orders</a><span>/</span><span>{{order.id}}</span>
+  <a href="#!/admin">Admin</a><span>/</span><a href="#!/admin/orders">Orders</a><span>/</span><span>{{order.id || 'Order Details'}}</span>
 </div>
 
-<div class="empty-state" ng-if="!order">
+<div class="alert alert-danger" ng-if="orderError"><i class="fa-solid fa-circle-exclamation"></i><span>{{orderError}}</span></div>
+<div class="empty-state" ng-if="loadingOrder"><p>Loading order and audit information...</p></div>
+<div class="empty-state" ng-if="!loadingOrder && !order">
   <h3>Order Not Found</h3>
   <a href="#!/admin/orders" class="btn btn-primary mt-3">Back to Orders</a>
 </div>
 
 <div ng-if="order">
-  <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+  <div class="flex items-start justify-between flex-wrap gap-3 mb-6">
     <div>
       <h1 style="margin-bottom:4px;">Order {{order.id}}</h1>
-      <p class="text-muted" style="margin:0;">Customer: {{order.customerName}} &middot; Seller: {{seller.shopName}}</p>
+      <p class="text-muted" style="margin:0;">Placed {{order.createdAt | date:'medium'}} · Customer {{order.customerName}} · {{order.shippingAddress.phone}}</p>
     </div>
-    <div class="flex items-center gap-2">
-      <select class="form-select" style="width:auto;" ng-model="order.status" ng-change="saveStatus()">
-        <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
-      </select>
+    <span class="badge" ng-class="order.status | statusBadgeClass" style="font-size:0.9rem;padding:8px 16px;">{{order.status}}</span>
+  </div>
+
+  <div class="admin-split-grid mb-6">
+    <div class="card card-padded">
+      <h2 style="font-size:1.15rem;">Seller &amp; customer</h2>
+      <div class="summary-row"><span>Seller</span><strong>{{order.sellerName}}</strong></div>
+      <div class="summary-row"><span>Seller ID</span><span>{{order.sellerId}}</span></div>
+      <div class="summary-row"><span>Customer</span><strong>{{order.customerName}}</strong></div>
+      <div class="summary-row"><span>Customer ID</span><span>{{order.customerId}}</span></div>
+      <div class="summary-row"><span>Delivery address</span><span>{{order.shippingAddress.line1}}, {{order.shippingAddress.city}}, {{order.shippingAddress.state}} {{order.shippingAddress.pincode}}</span></div>
+      <h3 style="font-size:1rem;">Items</h3>
+      <div ng-repeat="item in order.items track by $index" class="flex justify-between gap-3 py-3" style="border-top:1px solid var(--color-border);">
+        <span>{{item.productName}} × {{item.quantity}}</span><strong>{{(item.price * item.quantity) | inr}}</strong>
+      </div>
+    </div>
+
+    <div class="card card-padded">
+      <div class="flex items-center justify-between gap-2">
+        <h2 style="font-size:1.15rem;margin:0;">Courier shipment</h2>
+        <button type="button" class="btn btn-outline btn-sm" ng-if="order.trackingNumber"
+          ng-click="refreshTracking()" ng-disabled="refreshingTracking">
+          {{refreshingTracking ? 'Refreshing...' : 'Refresh'}}
+        </button>
+      </div>
+      <p class="text-muted" ng-if="!order.trackingNumber">Seller has not submitted shipment details.</p>
+      <div ng-if="order.trackingNumber">
+        <div class="summary-row"><span>Courier</span><strong>{{order.courierCompany}}</strong></div>
+        <div class="summary-row"><span>AWB / Tracking</span><strong>{{order.trackingNumber}}</strong></div>
+        <div class="summary-row" ng-if="order.shipmentDate"><span>Shipment date</span><span>{{order.shipmentDate | date:'mediumDate'}}</span></div>
+        <div class="summary-row" ng-if="order.estimatedDeliveryAt"><span>Estimated delivery</span><span>{{order.estimatedDeliveryAt | date:'mediumDate'}}</span></div>
+        <div class="summary-row" ng-if="order.deliveredAt && order.hasVerifiedDelivery"><span>Courier-confirmed delivery</span><span>{{order.deliveredAt | date:'medium'}}</span></div>
+        <div class="summary-row" ng-if="order.adminDeliveryOverride"><span>Delivery status</span><strong>Admin override — not courier-confirmed</strong></div>
+        <a ng-if="order.trackingUrl" ng-href="{{order.trackingUrl}}" target="_blank" rel="noopener noreferrer">Open official courier tracking</a>
+      </div>
+
+      <h3 class="mt-5" style="font-size:1rem;">Tracking events</h3>
+      <p class="text-muted" ng-if="!order.trackingEvents.length">No tracking events have been recorded.</p>
+      <div class="tracking-event" ng-repeat="event in order.trackingEvents track by event.id">
+        <span class="tracking-event-marker" aria-hidden="true"></span>
+        <div>
+          <strong>{{event.status}}</strong>
+          <span class="badge badge-gold" ng-if="event.verified">Courier verified</span>
+          <span class="badge badge-neutral" ng-if="event.source === 'admin'">Admin override / correction</span>
+          <span class="badge badge-neutral" ng-if="event.source === 'manual'">Seller-reported</span>
+          <div>{{event.description}}</div>
+          <div class="text-muted" ng-if="event.verified && event.location">{{event.location}}</div>
+          <div class="text-muted" ng-if="event.status === 'Delivered' && event.source === 'admin'">Override recorded {{event.occurredAt | date:'medium'}}</div>
+          <time class="text-muted" ng-if="!(event.status === 'Delivered' && event.source === 'admin')" datetime="{{event.occurredAt}}">{{event.occurredAt | date:'medium'}}</time>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div class="admin-split-grid">
-    <div class="card card-padded">
-      <h2 style="font-size:1.2rem;">Line Items</h2>
-      <div ng-repeat="item in order.items" class="flex justify-between py-3" style="padding:10px 0;border-bottom:1px solid var(--color-border);">
-        <span>{{item.productName}} &times; {{item.quantity}}</span>
-        <span class="fw-600">{{(item.price * item.quantity) | inr}}</span>
+  <div class="card card-padded mb-6">
+    <h2 style="font-size:1.15rem;">Correct order status</h2>
+    <p class="text-muted">Every correction is recorded with your admin ID and reason. Setting Delivered without a verified courier event creates a clearly identified admin override and does not create a delivery date.</p>
+    <div class="grid grid-3">
+      <div class="form-group">
+        <label class="form-label" for="admin-order-status">New status</label>
+        <select id="admin-order-status" class="form-control" ng-model="nextStatus">
+          <option ng-repeat="st in statuses" value="{{st}}">{{st}}</option>
+        </select>
+      </div>
+      <div class="form-group" style="grid-column:span 2;">
+        <label class="form-label" for="admin-status-reason">Audit reason</label>
+        <input id="admin-status-reason" class="form-control" ng-model="statusReason" maxlength="500" required>
       </div>
     </div>
-    <div class="card card-padded">
-      <h2 style="font-size:1.2rem;">Commercial Split</h2>
-      <div class="summary-row"><span>Order Total</span><span>{{order.total | inr}}</span></div>
-      <div class="summary-row"><span>Platform Commission ({{order.commissionRate}}%)</span><span class="text-success">{{order.commissionAmount | inr}}</span></div>
-      <div class="summary-row summary-total"><span>Seller Net</span><span>{{order.sellerNet | inr}}</span></div>
+    <button type="button" class="btn btn-primary" ng-click="saveStatus()">Save correction</button>
+  </div>
+
+  <div class="card card-padded mb-6">
+    <h2 style="font-size:1.15rem;">Customer complaints &amp; delivery disputes</h2>
+    <p class="text-muted" ng-if="!cases.length">No support cases have been submitted for this order.</p>
+    <div class="support-case" ng-repeat="supportCase in cases track by supportCase.id">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <strong>{{supportCase.subject}}</strong>
+        <span class="badge" ng-class="supportCase.status === 'resolved' ? 'badge-success' : 'badge-gold'">{{supportCase.status}}</span>
+      </div>
+      <p class="mb-1">{{supportCase.description}}</p>
+      <p class="text-muted">Reported by {{supportCase.openedByName}} · {{supportCase.createdAt | date:'medium'}}</p>
+      <p ng-if="supportCase.resolutionNote">Resolution: {{supportCase.resolutionNote}}</p>
+      <div ng-if="supportCase.status === 'open'" class="flex gap-2">
+        <input class="form-control" ng-model="supportCase.resolutionNote" maxlength="2000" placeholder="Resolution and action taken">
+        <button type="button" class="btn btn-secondary btn-sm" ng-click="resolveCase(supportCase)">Resolve</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-padded">
+    <h2 style="font-size:1.15rem;">Admin audit log</h2>
+    <p class="text-muted" ng-if="!audit.length">No admin corrections recorded.</p>
+    <div class="tracking-event" ng-repeat="entry in audit track by entry.id">
+      <span class="tracking-event-marker" aria-hidden="true"></span>
+      <div><strong>{{entry.oldStatus}} → {{entry.newStatus}}</strong> <span class="badge badge-neutral" ng-if="entry.action === 'admin_delivery_override'">Delivery override</span><div>{{entry.reason}}</div><div class="text-muted">{{entry.actorName}} (Admin ID: {{entry.actorId}}) · {{entry.createdAt | date:'medium'}}</div></div>
     </div>
   </div>
 </div>

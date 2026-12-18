@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  angular.module('patolaApp').factory('OrderService', ['DataService', 'CartService', 'CommissionService', function (DataService, CartService, CommissionService) {
+  angular.module('patolaApp').factory('OrderService', ['DataService', 'CartService', 'CommissionService', '$http', function (DataService, CartService, CommissionService, $http) {
     function getAll() {
       return DataService.get('orders', []);
     }
@@ -35,58 +35,33 @@
       return null;
     }
 
-    function placeDemoOrder(payload) {
+    function placeOrder(payload) {
       var cartItems = CartService.getItems();
       if (!cartItems.length) return null;
-
       var summary = CartService.getSummary();
-      var rate = CommissionService.getRate();
-      var orders = getAll();
-      var products = DataService.get('products', []);
-
-      // Group or create order using primary sellerId of first item (and list all items)
-      var primarySellerId = cartItems[0].sellerId;
-      var commissionAmount = Math.round((summary.total * rate) / 100);
-      var newOrder = {
-        id: 'ORD-' + Math.floor(26200 + Math.random() * 7000),
-        customerId: payload.customerId || 'cust-1',
-        customerName: payload.address.fullName,
-        sellerId: primarySellerId,
-        items: angular.copy(cartItems),
-        subtotal: summary.subtotal,
-        discount: summary.discount,
-        shipping: summary.shipping,
-        couponCode: summary.coupon ? summary.coupon.code : '',
-        total: summary.total,
-        commissionRate: rate,
-        commissionAmount: commissionAmount,
-        sellerNet: summary.total - commissionAmount,
-        status: 'New',
-        createdAt: new Date().toISOString().slice(0, 10),
+      return $http.post('/api/orders', {
+        items: cartItems.map(function (item) {
+          return { productId: item.productId, quantity: item.quantity };
+        }),
+        shippingAddress: angular.copy(payload.address),
         paymentMethod: payload.paymentMethod || 'Simulated UPI',
-        paymentStatus: 'Paid (Simulated)',
-        shippingAddress: angular.copy(payload.address)
-      };
-
-      // Decrement product stock
-      cartItems.forEach(function (item) {
-        for (var i = 0; i < products.length; i++) {
-          if (products[i].id === item.productId) {
-            products[i].stock = Math.max(0, (products[i].stock || 1) - item.quantity);
-          }
-        }
+        couponCode: summary.coupon ? summary.coupon.code : ''
+      }).then(function (response) {
+        var orders = response.data.orders || [];
+        if (!orders.length) throw new Error('The server did not return the created orders.');
+        DataService.set('lastOrders', orders);
+        DataService.set('lastOrder', orders[0]);
+        CartService.clearCart();
+        return orders;
       });
-
-      orders.unshift(newOrder);
-      DataService.set('products', products);
-      DataService.set('orders', orders);
-      DataService.set('lastOrder', newOrder);
-      CartService.clearCart();
-      return newOrder;
     }
 
     function getLastOrder() {
       return DataService.get('lastOrder', null);
+    }
+
+    function getLastOrders() {
+      return DataService.get('lastOrders', []);
     }
 
     return {
@@ -94,9 +69,63 @@
       getById: getById,
       getByCustomer: getByCustomer,
       getBySeller: getBySeller,
+      fetchAll: function () {
+        return $http.get('/api/orders').then(function (response) { return response.data.orders; });
+      },
+      fetchById: function (id) {
+        return $http.get('/api/orders/' + encodeURIComponent(id)).then(function (response) { return response.data.order; });
+      },
+      fetchCases: function (id) {
+        return $http.get('/api/orders/' + encodeURIComponent(id) + '/cases').then(function (response) { return response.data.cases; });
+      },
+      openCase: function (id, supportCase) {
+        return $http.post('/api/orders/' + encodeURIComponent(id) + '/cases', supportCase)
+          .then(function (response) { return response.data.supportCase; });
+      },
+      resolveCase: function (orderId, caseId, resolutionNote) {
+        return $http.patch('/api/orders/' + encodeURIComponent(orderId) + '/cases/' + encodeURIComponent(caseId), { resolutionNote: resolutionNote })
+          .then(function (response) { return response.data.supportCase; });
+      },
+      fetchAudit: function (id) {
+        return $http.get('/api/orders/' + encodeURIComponent(id) + '/audit').then(function (response) { return response.data.audit; });
+      },
+      createOrder: placeOrder,
+      updateSellerStatus: function (id, status, reason) {
+        return $http.patch('/api/orders/' + encodeURIComponent(id) + '/status', { status: status, reason: reason || '' })
+          .then(function (response) { return response.data.order; });
+      },
+      shipOrder: function (id, shipping) {
+        return $http.post('/api/orders/' + encodeURIComponent(id) + '/shipping', shipping)
+          .then(function (response) { return response.data.order; });
+      },
+      addManualTrackingEvent: function (id, event) {
+        return $http.post('/api/orders/' + encodeURIComponent(id) + '/tracking-events', event)
+          .then(function (response) { return response.data.order; });
+      },
+      refreshTracking: function (id) {
+        return $http.post('/api/orders/' + encodeURIComponent(id) + '/tracking/refresh')
+          .then(function (response) { return response.data; });
+      },
+      correctAdminStatus: function (id, status, reason) {
+        return $http.patch('/api/orders/' + encodeURIComponent(id) + '/admin-status', { status: status, reason: reason })
+          .then(function (response) { return response.data.order; });
+      },
+      fetchAdminMonitoring: function () {
+        return $http.get('/api/orders/admin/monitoring').then(function (response) { return response.data.orders; });
+      },
+      fetchNotifications: function () {
+        return $http.get('/api/notifications').then(function (response) { return response.data.notifications; });
+      },
+      markNotificationRead: function (id) {
+        return $http.post('/api/notifications/' + encodeURIComponent(id) + '/read');
+      },
+      getErrorMessage: function (error, fallback) {
+        return error && error.data && error.data.error ? error.data.error : (fallback || 'Could not load order information.');
+      },
       updateStatus: updateStatus,
-      placeDemoOrder: placeDemoOrder,
-      getLastOrder: getLastOrder
+      placeDemoOrder: placeOrder,
+      getLastOrder: getLastOrder,
+      getLastOrders: getLastOrders
     };
   }]);
 })();

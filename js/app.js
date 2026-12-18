@@ -32,14 +32,44 @@
   ]);
 
   app.controller('MainCtrl', [
-    '$rootScope', '$scope', '$location', '$timeout', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'SellerService', 'ProductService', 'NotificationService',
-    function ($rootScope, $scope, $location, $timeout, AuthService, CartService, WishlistService, DataService, SellerService, ProductService, NotificationService) {
+    '$rootScope', '$scope', '$location', '$timeout', '$interval', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'SellerService', 'ProductService', 'OrderService', 'NotificationService',
+    function ($rootScope, $scope, $location, $timeout, $interval, AuthService, CartService, WishlistService, DataService, SellerService, ProductService, OrderService, NotificationService) {
       $scope.mobileDrawerOpen = false;
       $scope.portalSidebarOpen = false;
       $scope.openDropdown = '';
       $scope.globalSearch = '';
       $scope.toasts = NotificationService.toasts;
       $scope.modalState = NotificationService.modalState;
+      var notifiedOrderEvents = {};
+      var notificationPollFailed = false;
+
+      function loadOrderNotifications() {
+        if (!AuthService.isAuthenticated()) return;
+        OrderService.fetchNotifications().then(function (notifications) {
+          notificationPollFailed = false;
+          notifications.filter(function (item) { return !item.readAt; }).slice(0, 5).reverse().forEach(function (item) {
+            if (notifiedOrderEvents[item.id]) return;
+            notifiedOrderEvents[item.id] = true;
+            NotificationService.info(item.message, item.title);
+            OrderService.markNotificationRead(item.id).then(angular.noop, function () {
+              if (!notificationPollFailed) {
+                notificationPollFailed = true;
+                NotificationService.error('Could not mark an order notification as read.');
+              }
+            });
+          });
+        }, function (error) {
+          if (!notificationPollFailed) {
+            notificationPollFailed = true;
+            NotificationService.error(OrderService.getErrorMessage(error, 'Could not load order notifications.'));
+          }
+        });
+      }
+
+      var notificationPoll = $interval(loadOrderNotifications, 60000);
+      $scope.$on('$destroy', function () {
+        $interval.cancel(notificationPoll);
+      });
 
       // Global Full-Screen Patola Showroom / Rack Detail Experience
       $scope.rackSizes = [34, 36, 38, 40, 42];
@@ -385,18 +415,29 @@
       };
 
       $scope.quickSwitchRole = function (role) {
-        var user = AuthService.quickDemoLogin(role);
-        if (user) {
+        AuthService.quickDemoLogin(role).then(function (res) {
+          var user = res.user;
           $scope.closeAllMenus();
           NotificationService.success('Signed in as ' + role.charAt(0).toUpperCase() + role.slice(1) + ' (' + user.name + ').');
           $location.path(AuthService.redirectForRole(role)).search({});
-        }
+        }, function (error) {
+          var message = error && error.data && error.data.error
+            ? error.data.error
+            : 'Could not connect to the PatolaHaat server.';
+          NotificationService.error(message, 'Sign In Failed');
+        });
       };
 
       $scope.logout = function () {
         $scope.closeAllMenus();
-        AuthService.logout();
-        NotificationService.info('You have been signed out.');
+        AuthService.logout().then(function () {
+          NotificationService.info('You have been signed out.');
+        }, function (error) {
+          var message = error && error.data && error.data.error
+            ? error.data.error
+            : 'The server session could not be closed. Your local session has been cleared.';
+          NotificationService.error(message, 'Sign Out Issue');
+        });
       };
 
       $scope.goToAccount = function () {
@@ -411,6 +452,7 @@
       $scope.$on('$routeChangeSuccess', function () {
         $scope.closeAllMenus();
         $scope.navCategories = DataService.get('categories', []);
+        loadOrderNotifications();
         $timeout(function () {
           updateScrollProgress();
         }, 80);

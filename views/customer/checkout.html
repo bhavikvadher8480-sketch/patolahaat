@@ -3,7 +3,7 @@
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><a href="#!/cart">Shopping Bag</a><span>/</span><span>Checkout</span></div>
     <span class="section-eyebrow"><i class="fa-solid fa-shield-halved"></i> Insured Order Placement</span>
     <h1>Luxury Atelier Checkout</h1>
-    <p>Confirm your delivery address and simulated payment preference to record your local PatolaHaat order.</p>
+    <p>Confirm your delivery address and simulated payment preference to place your order.</p>
   </div>
 </section>
 
@@ -96,7 +96,9 @@
           <div class="summary-row"><span>Shipping (Demo)</span><span>{{summary().shipping === 0 ? 'FREE' : (summary().shipping | inr)}}</span></div>
           <div class="summary-row summary-total"><span>Total</span><span class="text-wine">{{summary().total | inr}}</span></div>
         </div>
-        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()">Place Demo Order</button>
+        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()" ng-disabled="orderSubmitting">
+          {{orderSubmitting ? 'Placing Order...' : 'Place Order'}}
+        </button>
       </div>
     </div>
   </div>

@@ -8,9 +8,9 @@
     function ($scope, SellerService, ProductService, OrderService, CustomerService, CommissionService) {
       var sellers = SellerService.getAll(true);
       var products = ProductService.getAll(true);
-      var orders = OrderService.getAll();
       var customers = CustomerService.getAll();
       var platform = CommissionService.getPlatformSummary();
+      $scope.orders = [];
 
       $scope.stats = {
         totalSellers: sellers.length,
@@ -18,7 +18,7 @@
         pendingSellers: sellers.filter(function (s) { return s.status === 'pending'; }).length,
         totalProducts: products.length,
         pendingProducts: products.filter(function (p) { return p.status === 'pending'; }).length,
-        totalOrders: orders.length,
+        totalOrders: 0,
         gmv: platform.gmv,
         commission: platform.commission,
         commissionRate: platform.commissionRate,
@@ -27,7 +27,16 @@
 
       $scope.pendingSellerList = sellers.filter(function (s) { return s.status === 'pending'; });
       $scope.pendingProductList = products.filter(function (p) { return p.status === 'pending'; });
-      $scope.recentOrders = orders.slice(0, 6);
+      $scope.recentOrders = [];
+      OrderService.fetchAll().then(function (orders) {
+        $scope.orders = orders;
+        $scope.recentOrders = orders.slice(0, 6);
+        $scope.stats.totalOrders = orders.length;
+        $scope.stats.gmv = orders.reduce(function (sum, order) { return sum + Number(order.total || 0); }, 0);
+        $scope.stats.commission = orders.reduce(function (sum, order) { return sum + Number(order.commissionAmount || 0); }, 0);
+      }, function (error) {
+        $scope.orderError = OrderService.getErrorMessage(error, 'Could not load platform orders.');
+      });
     }
   ]);
 
@@ -83,7 +92,10 @@
         $scope.seller = SellerService.getById($routeParams.id);
         if ($scope.seller) {
           $scope.products = ProductService.getBySeller($scope.seller.id, true);
-          $scope.orders = OrderService.getBySeller($scope.seller.id);
+          $scope.orders = [];
+          OrderService.fetchAll().then(function (orders) {
+            $scope.orders = orders.filter(function (order) { return order.sellerId === $scope.seller.id; });
+          });
         }
       };
       $scope.reload();
@@ -203,14 +215,34 @@
     function ($scope, OrderService, SellerService, NotificationService) {
       $scope.statusFilter = '';
       $scope.searchText = '';
-      $scope.statuses = window.PATOLA_MOCK.orderStatuses || ['New', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
-      $scope.orders = OrderService.getAll();
+      $scope.statuses = ['New', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'In Transit',
+        'Out for Delivery', 'Delivered', 'Cancelled', 'Return Requested', 'Returned', 'Refunded', 'Delivery Failed'];
+      $scope.orders = [];
+      $scope.loadingOrders = true;
+      $scope.orderError = '';
+      $scope.monitoringOnly = false;
+      $scope.monitoringIds = {};
+
+      $scope.reload = function () {
+        $scope.loadingOrders = true;
+        $scope.orderError = '';
+        OrderService.fetchAll().then(function (orders) {
+          $scope.orders = orders;
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load platform orders.');
+        }).finally(function () {
+          $scope.loadingOrders = false;
+        });
+      };
+      $scope.reload();
 
       $scope.filtered = function () {
         var q = ($scope.searchText || '').trim().toLowerCase();
         return $scope.orders.filter(function (o) {
           if ($scope.statusFilter && o.status !== $scope.statusFilter) return false;
-          if (q && (o.id + ' ' + o.customerName).toLowerCase().indexOf(q) === -1) return false;
+          if ($scope.monitoringOnly && !$scope.monitoringIds[o.id]) return false;
+          if (q && (o.id + ' ' + o.customerName + ' ' + o.sellerName + ' ' +
+            (o.courierCompany || '') + ' ' + (o.trackingNumber || '')).toLowerCase().indexOf(q) === -1) return false;
           return true;
         });
       };
@@ -220,9 +252,18 @@
         return s ? s.shopName : sid;
       };
 
-      $scope.changeStatus = function (o) {
-        OrderService.updateStatus(o.id, o.status);
-        NotificationService.success('Order ' + o.id + ' updated to ' + o.status + '.');
+      $scope.toggleMonitoring = function () {
+        if ($scope.monitoringOnly) {
+          $scope.monitoringOnly = false;
+          return;
+        }
+        OrderService.fetchAdminMonitoring().then(function (orders) {
+          $scope.monitoringIds = {};
+          orders.forEach(function (order) { $scope.monitoringIds[order.id] = true; });
+          $scope.monitoringOnly = true;
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not load delivery monitoring.'));
+        });
       };
     }
   ]);
@@ -230,13 +271,82 @@
   app.controller('AdminOrderDetailCtrl', [
     '$scope', '$routeParams', 'OrderService', 'SellerService', 'NotificationService',
     function ($scope, $routeParams, OrderService, SellerService, NotificationService) {
-      $scope.order = OrderService.getById($routeParams.id);
-      $scope.seller = $scope.order ? SellerService.getById($scope.order.sellerId) : null;
-      $scope.statuses = window.PATOLA_MOCK.orderStatuses || ['New', 'Confirmed', 'Processing', 'Shipped', 'Delivered', 'Cancelled'];
+      $scope.order = null;
+      $scope.nextStatus = '';
+      $scope.seller = null;
+      $scope.statuses = ['New', 'Confirmed', 'Processing', 'Packed', 'Shipped', 'In Transit',
+        'Out for Delivery', 'Delivered', 'Cancelled', 'Return Requested', 'Returned', 'Refunded', 'Delivery Failed'];
+      $scope.statusReason = '';
+      $scope.audit = [];
+      $scope.cases = [];
+      $scope.orderError = '';
+      $scope.loadingOrder = true;
+      $scope.refreshingTracking = false;
+
+      function loadAudit() {
+        OrderService.fetchAudit($routeParams.id).then(function (audit) {
+          $scope.audit = audit;
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load the order audit history.');
+        });
+      }
+      function loadCases() {
+        OrderService.fetchCases($routeParams.id).then(function (cases) {
+          $scope.cases = cases.map(function (supportCase) {
+            supportCase.resolutionNote = '';
+            return supportCase;
+          });
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load support cases.');
+        });
+      }
+      OrderService.fetchById($routeParams.id).then(function (order) {
+        $scope.order = order;
+        $scope.nextStatus = order.status;
+        $scope.seller = SellerService.getById(order.sellerId);
+        loadAudit();
+        loadCases();
+      }, function (error) {
+        $scope.orderError = OrderService.getErrorMessage(error, 'Could not load this order.');
+      }).finally(function () {
+        $scope.loadingOrder = false;
+      });
 
       $scope.saveStatus = function () {
-        OrderService.updateStatus($scope.order.id, $scope.order.status);
-        NotificationService.success('Order status updated.');
+        if (!$scope.order) return;
+        OrderService.correctAdminStatus($scope.order.id, $scope.nextStatus, $scope.statusReason).then(function (order) {
+          $scope.order = order;
+          $scope.nextStatus = order.status;
+          $scope.statusReason = '';
+          loadAudit();
+          NotificationService.success('Order status correction saved to the audit log.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not correct this order status.'));
+        });
+      };
+
+      $scope.refreshTracking = function () {
+        if (!$scope.order || $scope.refreshingTracking) return;
+        $scope.refreshingTracking = true;
+        OrderService.refreshTracking($scope.order.id).then(function (result) {
+          $scope.order = result.order;
+          $scope.nextStatus = result.order.status;
+          loadAudit();
+          NotificationService.info(result.changed ? 'Courier update received.' : 'No new courier update was available.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not refresh tracking.'));
+        }).finally(function () {
+          $scope.refreshingTracking = false;
+        });
+      };
+
+      $scope.resolveCase = function (supportCase) {
+        OrderService.resolveCase($scope.order.id, supportCase.id, supportCase.resolutionNote).then(function (updatedCase) {
+          angular.extend(supportCase, updatedCase);
+          NotificationService.success('Support case resolved.');
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not resolve this support case.'));
+        });
       };
     }
   ]);
@@ -265,7 +375,14 @@
     '$scope', '$routeParams', 'CustomerService', 'OrderService',
     function ($scope, $routeParams, CustomerService, OrderService) {
       $scope.customer = CustomerService.getById($routeParams.id);
-      $scope.orders = $scope.customer ? OrderService.getByCustomer($scope.customer.id) : [];
+      $scope.orders = [];
+      if ($scope.customer) {
+        OrderService.fetchAll().then(function (orders) {
+          $scope.orders = orders.filter(function (order) { return order.customerId === $scope.customer.id; });
+        }, function (error) {
+          $scope.orderError = OrderService.getErrorMessage(error, 'Could not load customer orders.');
+        });
+      }
     }
   ]);
 
