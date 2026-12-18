@@ -19,8 +19,9 @@
         <p class="text-muted" style="margin:0;">{{seller.ownerName}} &middot; {{seller.email}} &middot; {{seller.phone}}</p>
       </div>
       <div class="flex gap-2">
-        <button type="button" class="btn btn-success" ng-click="setStatus('approved')">Approve Seller</button>
-        <button type="button" class="btn btn-danger" ng-click="setStatus('rejected')">Reject Seller</button>
+        <button type="button" class="btn btn-success" ng-if="seller.status !== 'approved'" ng-click="setStatus('approved')">Approve Seller</button>
+        <button type="button" class="btn btn-danger" ng-if="seller.status !== 'rejected'" ng-click="setStatus('rejected')">Reject Seller</button>
+        <button type="button" class="btn btn-danger" ng-if="seller.status !== 'suspended'" ng-click="setStatus('suspended')">Suspend Seller</button>
       </div>
     </div>
     <p class="text-muted mt-4" style="margin-bottom:0;">{{seller.address}}, {{seller.city}}, {{seller.state}} - {{seller.pincode}} &middot; GST: {{seller.gstNumber || 'N/A'}}</p>
@@ -39,6 +40,15 @@
       <div ng-repeat="o in orders" class="flex justify-between py-2" style="padding:8px 0;border-bottom:1px solid var(--color-border);">
         <a href="#!/admin/orders/{{o.id}}" class="text-wine fw-500">{{o.id}} ({{o.total | inr}})</a>
         <span class="badge" ng-class="o.status | statusBadgeClass">{{o.status}}</span>
+      </div>
+    </div>
+
+    <div class="card card-padded mt-6">
+      <h2 style="font-size:1.2rem;">Seller Status Audit</h2>
+      <p class="text-muted" ng-if="audit.length === 0">No status changes have been recorded.</p>
+      <div ng-repeat="entry in audit track by entry.id" class="py-2" style="border-bottom:1px solid var(--color-border);">
+        <strong>{{entry.oldStatus | uppercase}} &rarr; {{entry.newStatus | uppercase}}</strong>
+        <div class="text-muted">{{entry.reason}} &middot; {{entry.actorName}} &middot; {{entry.createdAt | date:'medium'}}</div>
       </div>
     </div>
   </div>

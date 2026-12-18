@@ -30,6 +30,19 @@ function requireRole(...roles) {
   };
 }
 
+function requireApprovedSeller(pool) {
+  return function (req, res, next) {
+    pool.query('SELECT status FROM sellers WHERE id=$1', [req.session.user.sellerId])
+      .then((result) => {
+        if (!result.rows.length || result.rows[0].status !== 'approved') {
+          return res.status(403).json({ error: 'Your seller account must be approved and active before you can fulfill orders.' });
+        }
+        next();
+      })
+      .catch(next);
+  };
+}
+
 function asyncRoute(handler) {
   return function (req, res, next) {
     Promise.resolve(handler(req, res, next)).catch(next);
@@ -179,4 +192,4 @@ function establishSession(req, res, user, extra) {
   });
 }
 
-module.exports = { createAuthRouter, requireAuth, requireRole, publicUser };
+module.exports = { createAuthRouter, requireAuth, requireRole, requireApprovedSeller, asyncRoute, publicUser };

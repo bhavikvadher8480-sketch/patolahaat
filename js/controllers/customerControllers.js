@@ -294,11 +294,10 @@
   ]);
 
   app.controller('CheckoutCtrl', [
-    '$scope', '$location', 'CartService', 'CustomerService', 'AuthService', 'OrderService', 'NotificationService',
-    function ($scope, $location, CartService, CustomerService, AuthService, OrderService, NotificationService) {
+    '$scope', 'CartService', 'CustomerService', 'NotificationService',
+    function ($scope, CartService, CustomerService, NotificationService) {
       $scope.items = CartService.getItems();
       $scope.summary = function () { return CartService.getSummary(); };
-      $scope.user = AuthService.getCurrentUser();
       $scope.customer = CustomerService.getCurrentCustomer() || CustomerService.getById('cust-1');
       $scope.savedAddresses = ($scope.customer && $scope.customer.addresses) ? $scope.customer.addresses : [];
 
@@ -312,64 +311,15 @@
         pincode: '380015'
       };
 
-      $scope.paymentMethod = 'Simulated UPI';
-      $scope.orderSubmitting = false;
-      $scope.paymentOptions = [
-        { id: 'Simulated UPI', label: 'Simulated UPI (GPay / PhonePe Demo)', icon: 'fa-mobile-screen' },
-        { id: 'Simulated Credit/Debit Card', label: 'Simulated Credit / Debit Card', icon: 'fa-credit-card' },
-        { id: 'Simulated NetBanking', label: 'Simulated NetBanking', icon: 'fa-building-columns' },
-        { id: 'Simulated Cash on Delivery', label: 'Simulated Cash on Delivery', icon: 'fa-money-bill-wave' }
-      ];
-
       $scope.selectAddress = function (id) {
         $scope.selectedAddressId = id;
       };
 
       $scope.placeOrder = function () {
-        if (!$scope.items.length) {
-          NotificationService.error('Your cart is empty.');
-          return;
-        }
-        var address = $scope.customAddress;
-        if ($scope.selectedAddressId !== 'custom') {
-          var found = $scope.savedAddresses.filter(function (a) { return a.id === $scope.selectedAddressId; })[0];
-          if (found) address = found;
-        }
-        if (!address.fullName || !address.line1 || !address.city || !address.pincode) {
-          NotificationService.error('Please enter complete shipping address details.');
-          return;
-        }
-        $scope.orderSubmitting = true;
-        var request = OrderService.placeDemoOrder({
-          address: address,
-          paymentMethod: $scope.paymentMethod
-        });
-        if (!request) {
-          $scope.orderSubmitting = false;
-          NotificationService.error('Your cart is empty.');
-          return;
-        }
-        request.then(function (orders) {
-          $scope.orderSubmitting = false;
-          NotificationService.success(orders.length === 1
-            ? 'Order ' + orders[0].id + ' placed.'
-            : orders.length + ' seller orders placed.');
-          $location.path('/payment-result');
-        }, function (error) {
-          $scope.orderSubmitting = false;
-          NotificationService.error(error && error.data && error.data.error
-            ? error.data.error
-            : 'Could not place the order. Please try again.', 'Order Not Placed');
-        });
+        NotificationService.error('Online payments are not configured yet. No order has been placed.');
       };
     }
   ]);
-
-  app.controller('PaymentResultCtrl', ['$scope', 'OrderService', 'AuthService', function ($scope, OrderService, AuthService) {
-    $scope.orders = OrderService.getLastOrders();
-    $scope.order = $scope.orders.length ? $scope.orders[0] : OrderService.getLastOrder();
-    $scope.user = AuthService.getCurrentUser();
-  }]);
 
   app.controller('CustomerReviewsCtrl', [
     '$scope', 'DataService', 'ProductService', 'AuthService', 'NotificationService',

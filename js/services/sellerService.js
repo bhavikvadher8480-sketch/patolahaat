@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  angular.module('patolaApp').factory('SellerService', ['DataService', function (DataService) {
+  angular.module('patolaApp').factory('SellerService', ['DataService', '$http', function (DataService, $http) {
     function getAll(includePending) {
       var list = DataService.get('sellers', []);
       if (includePending) return list;
@@ -51,7 +51,22 @@
       getFeatured: getFeatured,
       updateSeller: updateSeller,
       setStatus: setStatus,
-      toggleFeatured: toggleFeatured
+      toggleFeatured: toggleFeatured,
+      fetchAdminSellers: function () {
+        return $http.get('/api/admin/sellers').then(function (response) { return response.data.sellers; });
+      },
+      fetchAdminSeller: function (id) {
+        return $http.get('/api/admin/sellers/' + encodeURIComponent(id)).then(function (response) { return response.data.seller; });
+      },
+      updateAdminStatus: function (id, status, reason) {
+        return $http.patch('/api/admin/sellers/' + encodeURIComponent(id) + '/status', {
+          status: status,
+          reason: reason
+        }).then(function (response) { return response.data.seller; });
+      },
+      fetchAdminAudit: function (id) {
+        return $http.get('/api/admin/sellers/' + encodeURIComponent(id) + '/audit').then(function (response) { return response.data.audit; });
+      }
     };
   }]);
 })();

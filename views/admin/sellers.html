@@ -11,10 +11,14 @@
       <option value="approved">Approved</option>
       <option value="pending">Pending</option>
       <option value="rejected">Rejected</option>
+      <option value="suspended">Suspended</option>
     </select>
   </div>
   <span class="text-muted" style="font-size:0.88rem;">{{filtered().length}} seller(s)</span>
 </div>
+
+<div class="alert alert-danger mb-4" ng-if="sellerError">{{sellerError}}</div>
+<div class="text-muted mb-4" ng-if="loadingSellers">Loading seller applications...</div>
 
 <div class="card">
   <div class="table-wrap">
@@ -35,6 +39,7 @@
               <a href="#!/admin/sellers/{{s.id}}" class="btn btn-secondary btn-sm">Details</a>
               <button type="button" class="btn btn-success btn-sm" ng-if="s.status !== 'approved'" ng-click="approve(s)">Approve</button>
               <button type="button" class="btn btn-danger btn-sm" ng-if="s.status !== 'rejected'" ng-click="reject(s)">Reject</button>
+              <button type="button" class="btn btn-danger btn-sm" ng-if="s.status !== 'suspended'" ng-click="suspend(s)">Suspend</button>
             </div>
           </td>
         </tr>

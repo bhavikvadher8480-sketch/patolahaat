@@ -4,7 +4,7 @@
 
 PatolaHaat is a responsive multi-vendor marketplace with an **AngularJS 1.x** storefront and a **Node.js/Express + PostgreSQL** backend. Sellers fulfill their own orders and provide courier/AWB details; customers and admins can review order progress in the existing portals.
 
-> **Payment limitation:** Checkout currently records a simulated payment. Connect a real payment provider before accepting real payments.
+> **Payment limitation:** Checkout is disabled until a verified online payment provider is integrated. The app does not accept COD or create orders from simulated payments.
 
 ---
 
@@ -31,6 +31,8 @@ patola/
 ├── assets/
 │   └── images/
 │       ├── logo-patolahaat.svg
+│       ├── patolahaat-logo.png
+│       ├── patolahaat-wordmark.png
 │       ├── hero-patola.svg
 │       ├── craft-story.svg
 │       ├── placeholder-patola.svg
@@ -78,7 +80,7 @@ npm run db:seed
 npm start
 ```
 
-Open `http://localhost:3000/`. Express serves both the app and its `/api` endpoints. Do not use a separate static server for this backend setup.
+Open `http://localhost:1000/`. Express serves both the app and its `/api` endpoints. Do not use a separate static server for this backend setup.
 
 The development seeder is intended for local/demo use. It does not create demo accounts in production unless `ALLOW_DEMO_SEED=true` is explicitly set.
 
@@ -122,7 +124,7 @@ Change or remove these demo credentials before exposing a deployment to the publ
 - Sellers can add non-verified tracking-history notes. These do not change the order status or confirm courier movement.
 - Customer and seller order pages can request a Shiprocket refresh. Signed webhooks and authenticated API refreshes store verified courier events; only a verified courier event can automatically set `In Transit`, `Out for Delivery`, or `Delivered`.
 - Admins can view all orders, support cases, and audit history. Status corrections require a reason and are logged with the admin ID. Setting Delivered without courier proof is labeled as an admin override and does not invent a delivery date.
-- Existing payments remain simulated; cancellation/refund statuses do not issue a real payment refund.
+- Real payment capture and refunds are not yet integrated; checkout remains disabled until a verified online payment provider is configured.
 
 ---
 

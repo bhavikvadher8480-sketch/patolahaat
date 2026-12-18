@@ -159,12 +159,11 @@
       .when('/checkout', {
         templateUrl: 'views/customer/checkout.html',
         controller: 'CheckoutCtrl',
-        title: 'Simulated Checkout'
+        title: 'Checkout'
       })
       .when('/payment-result', {
         templateUrl: 'views/customer/payment-result.html',
-        controller: 'PaymentResultCtrl',
-        title: 'Payment Result Demo'
+        title: 'Online Payment Setup'
       })
       .when('/account/reviews', {
         templateUrl: 'views/customer/reviews.html',

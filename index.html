@@ -89,12 +89,8 @@
           <i class="fa-solid fa-bars"></i>
         </button>
 
-        <a href="#!/" class="brand-logo" aria-label="PatolaHaat Home">
-          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat Heritage Emblem">
-          <span class="brand-wordmark">
-            <span class="brand-name">PatolaHaat</span>
-            <span class="brand-tagline">India's Patola Marketplace</span>
-          </span>
+        <a href="#!/" class="brand-logo brand-logo--header" aria-label="PatolaHaat Home">
+          <span class="brand-name">PatolaHaat</span>
         </a>
 
         <nav class="main-nav" aria-label="Primary navigation">
@@ -194,8 +190,7 @@
     <div class="mobile-drawer-backdrop" ng-if="mobileDrawerOpen" ng-click="toggleMobileDrawer(false)"></div>
     <aside class="mobile-drawer" ng-if="mobileDrawerOpen" aria-label="Mobile Navigation">
       <div class="flex items-center justify-between mb-4">
-        <a href="#!/" class="brand-logo" ng-click="closeAllMenus()">
-          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
+        <a href="#!/" class="brand-logo brand-logo--mobile" ng-click="closeAllMenus()" aria-label="PatolaHaat Home">
           <span class="brand-name">PatolaHaat</span>
         </a>
         <button type="button" class="btn btn-icon btn-secondary" ng-click="toggleMobileDrawer(false)"
@@ -247,12 +242,8 @@
     <aside class="portal-sidebar" ng-show="layoutMode() === 'customer'" ng-class="{open: portalSidebarOpen}"
       aria-label="Customer Portal Navigation">
       <div class="portal-brand">
-        <a href="#!/" class="brand-logo">
-          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
-          <span class="brand-wordmark">
-            <span class="brand-name" style="font-size:1.1rem;">PatolaHaat</span>
-            <span class="brand-tagline">Customer Account</span>
-          </span>
+        <a href="#!/" class="brand-logo brand-logo--portal" aria-label="PatolaHaat Home">
+          <span class="brand-name">PatolaHaat</span>
         </a>
         <button type="button" class="btn btn-icon btn-secondary mobile-only" ng-click="togglePortalSidebar(false)"
           aria-label="Close customer sidebar">
@@ -292,12 +283,8 @@
     <aside class="portal-sidebar portal-sidebar--seller" ng-show="layoutMode() === 'seller'"
       ng-class="{open: portalSidebarOpen}" aria-label="Seller Portal Navigation">
       <div class="portal-brand">
-        <a href="#!/seller-dashboard" class="brand-logo">
-          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
-          <span class="brand-wordmark">
-            <span class="brand-name" style="font-size:1.1rem;color:var(--color-warm-white);">PatolaHaat</span>
-            <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Seller Studio</span>
-          </span>
+        <a href="#!/seller-dashboard" class="brand-logo brand-logo--portal" aria-label="PatolaHaat Seller Studio">
+          <span class="brand-name">PatolaHaat</span>
         </a>
         <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)"
           aria-label="Close seller sidebar">
@@ -356,12 +343,8 @@
     <aside class="portal-sidebar portal-sidebar--admin" ng-show="layoutMode() === 'admin'"
       ng-class="{open: portalSidebarOpen}" aria-label="Admin Portal Navigation">
       <div class="portal-brand">
-        <a href="#!/admin" class="brand-logo">
-          <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
-          <span class="brand-wordmark">
-            <span class="brand-name" style="font-size:1.1rem;color:var(--color-warm-white);">PatolaHaat</span>
-            <span class="brand-tagline" style="color:var(--color-antique-gold-light);">Admin Console</span>
-          </span>
+        <a href="#!/admin" class="brand-logo brand-logo--portal" aria-label="PatolaHaat Admin Console">
+          <span class="brand-name">PatolaHaat</span>
         </a>
         <button type="button" class="btn btn-icon btn-outline-light mobile-only" ng-click="togglePortalSidebar(false)"
           aria-label="Close admin sidebar">
@@ -442,12 +425,8 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div class="brand-logo mb-4">
-            <img src="assets/images/logo-patolahaat.svg" alt="PatolaHaat">
-            <div class="brand-wordmark">
-              <span class="brand-name" style="color:var(--color-warm-white);">PatolaHaat</span>
-              <span class="brand-tagline" style="color:var(--color-antique-gold-light);">India's Patola Marketplace</span>
-            </div>
+          <div class="brand-logo brand-logo--footer mb-4">
+            <img src="assets/images/patolahaat-wordmark.png" alt="PatolaHaat — Tradition, Style, Online" width="1480" height="750">
           </div>
           <p style="font-size:0.875rem;max-width:340px;">
             Uniting master Patan Double Ikat weavers, Rajkot silk ateliers, and discerning textile collectors across the world.

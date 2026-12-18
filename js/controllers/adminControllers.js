@@ -47,27 +47,45 @@
       $scope.statusFilter = '';
 
       $scope.reload = function () {
-        $scope.sellers = SellerService.getAll(true);
+        $scope.loadingSellers = true;
+        return SellerService.fetchAdminSellers().then(function (sellers) {
+          $scope.sellers = sellers;
+          $scope.loadingSellers = false;
+        }, function (error) {
+          $scope.loadingSellers = false;
+          $scope.sellerError = error && error.data && error.data.error
+            ? error.data.error
+            : 'Could not load seller applications.';
+        });
       };
       $scope.reload();
 
       $scope.filtered = function () {
         var q = ($scope.searchText || '').trim().toLowerCase();
-        return $scope.sellers.filter(function (s) {
+        return ($scope.sellers || []).filter(function (s) {
           if ($scope.statusFilter && s.status !== $scope.statusFilter) return false;
-          if (q && (s.shopName + ' ' + s.ownerName + ' ' + s.city).toLowerCase().indexOf(q) === -1) return false;
+          if (q && (s.shopName + ' ' + s.ownerName + ' ' + (s.city || '')).toLowerCase().indexOf(q) === -1) return false;
           return true;
         });
       };
 
       $scope.productCount = function (sid) {
+        var seller = ($scope.sellers || []).filter(function (s) { return s.id === sid; })[0];
+        if (seller) return seller.productCount;
         return ProductService.getBySeller(sid, true).length;
       };
 
       $scope.approve = function (s) {
-        SellerService.setStatus(s.id, 'approved');
-        $scope.reload();
-        NotificationService.success('Approved seller "' + s.shopName + '".');
+        SellerService.updateAdminStatus(s.id, 'approved', 'Admin approved seller account.')
+          .then(function () {
+            return $scope.reload();
+          })
+          .then(function () { NotificationService.success('Approved seller "' + s.shopName + '".'); })
+          .catch(function (error) {
+            NotificationService.error(error && error.data && error.data.error
+              ? error.data.error
+              : 'Could not approve this seller.');
+          });
       };
 
       $scope.reject = function (s) {
@@ -77,9 +95,32 @@
           confirmText: 'Reject Seller',
           danger: true
         }).then(function () {
-          SellerService.setStatus(s.id, 'rejected');
-          $scope.reload();
-          NotificationService.warning('Seller "' + s.shopName + '" marked as rejected.');
+          SellerService.updateAdminStatus(s.id, 'rejected', 'Admin rejected seller application.')
+            .then(function () { return $scope.reload(); })
+            .then(function () { NotificationService.warning('Seller "' + s.shopName + '" marked as rejected.'); })
+            .catch(function (error) {
+              NotificationService.error(error && error.data && error.data.error
+                ? error.data.error
+                : 'Could not reject this seller.');
+            });
+        });
+      };
+
+      $scope.suspend = function (s) {
+        NotificationService.confirm({
+          title: 'Suspend Seller',
+          message: 'Suspend "' + s.shopName + '"? They will no longer be able to fulfill orders.',
+          confirmText: 'Suspend',
+          danger: true
+        }).then(function () {
+          SellerService.updateAdminStatus(s.id, 'suspended', 'Admin suspended seller account.')
+            .then(function () { return $scope.reload(); })
+            .then(function () { NotificationService.warning('Seller "' + s.shopName + '" suspended.'); })
+            .catch(function (error) {
+              NotificationService.error(error && error.data && error.data.error
+                ? error.data.error
+                : 'Could not suspend this seller.');
+            });
         });
       };
     }
@@ -88,35 +129,66 @@
   app.controller('AdminSellerDetailCtrl', [
     '$scope', '$routeParams', 'SellerService', 'ProductService', 'OrderService', 'NotificationService',
     function ($scope, $routeParams, SellerService, ProductService, OrderService, NotificationService) {
+      $scope.products = [];
+      $scope.orders = [];
+      $scope.audit = [];
+
       $scope.reload = function () {
-        $scope.seller = SellerService.getById($routeParams.id);
-        if ($scope.seller) {
+        return SellerService.fetchAdminSeller($routeParams.id).then(function (seller) {
+          $scope.seller = seller;
           $scope.products = ProductService.getBySeller($scope.seller.id, true);
           $scope.orders = [];
-          OrderService.fetchAll().then(function (orders) {
-            $scope.orders = orders.filter(function (order) { return order.sellerId === $scope.seller.id; });
+          $scope.audit = [];
+          SellerService.fetchAdminAudit($scope.seller.id).then(function (audit) {
+            $scope.audit = audit;
+          }, function (error) {
+            NotificationService.error(error && error.data && error.data.error
+              ? error.data.error
+              : 'Could not load seller audit history.');
           });
-        }
+          return OrderService.fetchAll().then(function (orders) {
+            $scope.orders = orders.filter(function (order) { return order.sellerId === $scope.seller.id; });
+          }, function (error) {
+            NotificationService.error(OrderService.getErrorMessage(error, 'Could not load seller orders.'));
+          });
+        }, function (error) {
+          $scope.seller = null;
+          NotificationService.error(error && error.data && error.data.error
+            ? error.data.error
+            : 'Could not load seller details.');
+        });
       };
       $scope.reload();
 
       $scope.setStatus = function (status) {
-        if (status === 'rejected') {
+        if (status === 'rejected' || status === 'suspended') {
+          var action = status === 'rejected' ? 'reject' : 'suspend';
           NotificationService.confirm({
-            title: 'Reject Seller',
-            message: 'Are you sure you want to reject "' + $scope.seller.shopName + '"?',
-            confirmText: 'Reject',
+            title: action === 'reject' ? 'Reject Seller' : 'Suspend Seller',
+            message: 'Are you sure you want to ' + action + ' "' + $scope.seller.shopName + '"?',
+            confirmText: action === 'reject' ? 'Reject' : 'Suspend',
             danger: true
           }).then(function () {
-            SellerService.setStatus($scope.seller.id, status);
-            $scope.reload();
-            NotificationService.warning('Seller rejected.');
+            var statusDescription = status === 'rejected' ? 'rejected' : 'suspended';
+            SellerService.updateAdminStatus($scope.seller.id, status, 'Admin ' + statusDescription + ' seller account.')
+              .then(function () { return $scope.reload(); })
+              .then(function () { NotificationService.warning('Seller ' + statusDescription + '.'); })
+              .catch(function (error) {
+                NotificationService.error(error && error.data && error.data.error
+                  ? error.data.error
+                  : 'Could not reject this seller.');
+              });
           });
           return;
         }
-        SellerService.setStatus($scope.seller.id, status);
-        $scope.reload();
-        NotificationService.success('Seller status set to ' + status + '.');
+        SellerService.updateAdminStatus($scope.seller.id, status, 'Admin set seller status to ' + status + '.')
+          .then(function () { return $scope.reload(); })
+          .then(function () { NotificationService.success('Seller status set to ' + status + '.'); })
+          .catch(function (error) {
+            NotificationService.error(error && error.data && error.data.error
+              ? error.data.error
+              : 'Could not update seller status.');
+          });
       };
     }
   ]);

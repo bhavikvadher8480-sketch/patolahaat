@@ -8,11 +8,11 @@
 <section class="section">
   <div class="container" style="max-width:860px;">
     <div class="card card-padded">
-      <p><strong>Frontend-Only Prototype:</strong> PatolaHaat operates exclusively in your web browser without any remote backend server, external database, or real user tracking.</p>
+      <p><strong>Application data:</strong> PatolaHaat uses a browser frontend with a Node.js/Express backend and PostgreSQL database for account and order workflows.</p>
       <h3>1. Local Browser Storage</h3>
-      <p class="text-muted">Demo session state, shopping cart items, wishlist selections, seller product edits, and simulated orders are stored in your browser's <code>localStorage</code> under the <code>patolahaat_v1_</code> namespace.</p>
+      <p class="text-muted">Shopping cart, wishlist, and some catalog/profile preferences may be stored in your browser's <code>localStorage</code> under the <code>patolahaat_v1_</code> namespace. Account and order data handled by the backend is stored in PostgreSQL.</p>
       <h3>2. Simulated Accounts</h3>
-      <p class="text-muted">Predefined demo accounts and newly registered demo profiles are for interactive UI evaluation only. Do not enter sensitive real-world personal or financial information.</p>
+      <p class="text-muted">Seeded demo accounts are for local evaluation only. Checkout is currently disabled; no payment is accepted or simulated. Do not enter sensitive real-world personal or financial information into a demo deployment.</p>
       <h3>3. Clearing Stored Data</h3>
       <p class="text-muted" style="margin:0;">You may clear all stored demo data at any time by using the <strong>Reset Demo Data</strong> button in Admin Settings or clearing your browser's site data.</p>
     </div>

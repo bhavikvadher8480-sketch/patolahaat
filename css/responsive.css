@@ -244,6 +244,12 @@
   }
 }
 
+@media (max-width: 1023px) {
+  .brand-logo--footer img {
+    width: 160px;
+  }
+}
+
 @media (max-width: 767px) {
   .container {
     padding: 0 var(--space-4);
@@ -883,11 +889,6 @@
   .brand-logo {
     gap: var(--space-2);
     min-width: 0;
-  }
-
-  .brand-logo img {
-    width: 32px;
-    height: 32px;
   }
 
   .brand-name {

@@ -143,14 +143,34 @@
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   flex-shrink: 0;
+  line-height: normal;
 }
 
 .brand-logo img {
-  width: 42px;
-  height: 42px;
-  border-radius: 10px;
+  display: block;
+  width: 150px;
+  height: auto;
+  aspect-ratio: 1480 / 750;
+  object-fit: contain;
+  border: 1px solid rgba(198, 161, 91, 0.72);
+  border-radius: 9px;
+  box-shadow: 0 3px 12px rgba(17, 24, 39, 0.16);
+  transition: box-shadow 180ms ease, transform 180ms ease;
+}
+
+.brand-logo:hover img {
+  box-shadow: 0 6px 18px rgba(17, 24, 39, 0.22);
+  transform: translateY(-1px);
+}
+
+.brand-logo--portal img {
+  width: 160px;
+}
+
+.brand-logo--footer img {
+  width: 200px;
 }
 
 .brand-wordmark {
@@ -165,6 +185,11 @@
   font-weight: 700;
   color: var(--color-wine);
   letter-spacing: -0.01em;
+}
+
+.portal-sidebar--seller .brand-name,
+.portal-sidebar--admin .brand-name {
+  color: var(--color-warm-white);
 }
 
 .brand-tagline {

@@ -10,7 +10,7 @@ async function start() {
   try {
     await migrate(pool);
     const app = createApp(pool);
-    const port = Number(process.env.PORT || 3000);
+    const port = Number(process.env.PORT || 1000);
     const server = app.listen(port, () => {
       console.log(`PatolaHaat server listening on port ${port}.`);
     });

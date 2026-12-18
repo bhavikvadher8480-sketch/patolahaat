@@ -16,7 +16,7 @@
     .filter('statusBadgeClass', function () {
       return function (status) {
         var s = String(status || '').toLowerCase();
-        if (s === 'approved' || s === 'delivered' || s === 'active' || s === 'paid (simulated)') return 'badge-success';
+        if (s === 'approved' || s === 'delivered' || s === 'active' || s === 'paid' || s === 'captured') return 'badge-success';
         if (s === 'pending' || s === 'new' || s === 'processing' || s === 'confirmed') return 'badge-warning';
         if (s === 'shipped') return 'badge-info';
         if (s === 'rejected' || s === 'cancelled' || s === 'suspended' || s === 'inactive') return 'badge-danger';

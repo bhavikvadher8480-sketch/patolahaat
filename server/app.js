@@ -6,6 +6,7 @@ const session = require('express-session');
 const connectPgSimple = require('connect-pg-simple');
 const helmet = require('helmet');
 const { createAuthRouter, requireAuth } = require('./auth');
+const { registerAdminRoutes } = require('./admin-routes');
 const { registerOrderRoutes } = require('./order-routes');
 const shiprocket = require('./shiprocket');
 
@@ -68,6 +69,7 @@ function createApp(pool, env = process.env) {
     }
   });
   app.use('/api/auth', createAuthRouter(pool));
+  registerAdminRoutes(app, pool);
   registerOrderRoutes(app, pool, shiprocket);
 
   app.get('/api/notifications', requireAuth, async (req, res, next) => {

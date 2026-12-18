@@ -27,6 +27,22 @@
     }
 
     function syncCategoryCatalog(mock) {
+      function isUnverifiedDemoOrder(order) {
+        var paymentDetails = String(order.paymentMethod || '') + ' ' + String(order.paymentStatus || '');
+        return /simulated|cash\s+on\s+delivery/i.test(paymentDetails);
+      }
+
+      var orders = StorageService.get('orders', []);
+      var verifiedOrders = orders.filter(function (order) { return !isUnverifiedDemoOrder(order); });
+      if (verifiedOrders.length !== orders.length) StorageService.set('orders', verifiedOrders);
+
+      var lastOrders = StorageService.get('lastOrders', []);
+      var verifiedLastOrders = lastOrders.filter(function (order) { return !isUnverifiedDemoOrder(order); });
+      if (verifiedLastOrders.length !== lastOrders.length) StorageService.set('lastOrders', verifiedLastOrders);
+
+      var lastOrder = StorageService.get('lastOrder', null);
+      if (lastOrder && isUnverifiedDemoOrder(lastOrder)) StorageService.set('lastOrder', null);
+
       var categories = clone(mock.categories || []);
       var categoryBySlug = {};
       var legacyCategoryMap = {

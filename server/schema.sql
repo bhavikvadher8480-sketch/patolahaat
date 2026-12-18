@@ -6,8 +6,10 @@ CREATE TABLE IF NOT EXISTS sellers (
   phone TEXT NOT NULL DEFAULT '',
   city TEXT NOT NULL DEFAULT '',
   state TEXT NOT NULL DEFAULT '',
-  status TEXT NOT NULL DEFAULT 'approved'
+  status TEXT NOT NULL DEFAULT 'pending'
 );
+
+ALTER TABLE sellers ALTER COLUMN status SET DEFAULT 'pending';
 
 CREATE TABLE IF NOT EXISTS customers (
   id TEXT PRIMARY KEY,
@@ -30,6 +32,16 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CHECK ((role = 'seller' AND seller_id IS NOT NULL) OR role != 'seller'),
   CHECK ((role = 'customer' AND customer_id IS NOT NULL) OR role != 'customer')
+);
+
+CREATE TABLE IF NOT EXISTS seller_status_audit (
+  id BIGSERIAL PRIMARY KEY,
+  seller_id TEXT NOT NULL REFERENCES sellers(id),
+  actor_user_id TEXT NOT NULL REFERENCES users(id),
+  old_status TEXT NOT NULL,
+  new_status TEXT NOT NULL CHECK (new_status IN ('approved', 'rejected', 'suspended')),
+  reason TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS products (
@@ -70,8 +82,8 @@ CREATE TABLE IF NOT EXISTS orders (
   commission_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
   seller_net NUMERIC(12, 2) NOT NULL DEFAULT 0,
   coupon_code TEXT NOT NULL DEFAULT '',
-  payment_method TEXT NOT NULL DEFAULT 'Simulated UPI',
-  payment_status TEXT NOT NULL DEFAULT 'Paid (Simulated)',
+  payment_method TEXT NOT NULL DEFAULT 'Online',
+  payment_status TEXT NOT NULL DEFAULT 'Pending',
   shipping_address JSONB NOT NULL,
   courier_company TEXT,
   tracking_number TEXT,
@@ -84,6 +96,16 @@ CREATE TABLE IF NOT EXISTS orders (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   tracking_source TEXT
 );
+
+ALTER TABLE orders ALTER COLUMN payment_method SET DEFAULT 'Online';
+ALTER TABLE orders ALTER COLUMN payment_status SET DEFAULT 'Pending';
+
+UPDATE orders
+SET payment_method='Legacy demo (no payment)', payment_status='Not paid - legacy demo'
+WHERE payment_method ILIKE '%simulated%'
+   OR payment_method ILIKE '%cash on delivery%'
+   OR payment_status ILIKE '%simulated%'
+   OR payment_status ILIKE '%demo%';
 
 CREATE INDEX IF NOT EXISTS orders_customer_created_idx ON orders(customer_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS orders_seller_created_idx ON orders(seller_id, created_at DESC);

@@ -1,6 +1,5 @@
 'use strict';
 
-const { randomBytes } = require('node:crypto');
 const express = require('express');
 const {
   COURIERS,
@@ -8,11 +7,12 @@ const {
   canCourierTransition,
   canSellerTransition,
   deliveryConfirmationSource,
+  isPaymentSettled,
   isValidAdminCorrection,
   makeDedupeKey,
   mapCourierStatus
 } = require('./domain');
-const { requireAuth, requireRole } = require('./auth');
+const { requireAuth, requireRole, requireApprovedSeller } = require('./auth');
 const { verifyWebhookSignature } = require('./webhook-security');
 
 const ORDER_SELECT = `
@@ -146,140 +146,10 @@ function registerOrderRoutes(app, pool, shiprocket) {
     }
   });
 
-  router.post('/', requireRole('customer'), async (req, res, next) => {
-    const items = req.body.items;
-    const address = req.body.shippingAddress;
-    if (!Array.isArray(items) || !items.length || items.length > 50) {
-      return res.status(400).json({ error: 'Add at least one product to the order.' });
-    }
-    if (!address || !String(address.fullName || '').trim() || !String(address.line1 || '').trim() ||
-        !String(address.city || '').trim() || !/^\d{6}$/.test(String(address.pincode || ''))) {
-      return res.status(400).json({ error: 'Enter the recipient name and a complete delivery address with a 6-digit PIN code.' });
-    }
-
-    const quantities = new Map();
-    for (const item of items) {
-      const productId = String(item.productId || '');
-      const quantity = Number(item.quantity);
-      if (!productId || !Number.isInteger(quantity) || quantity < 1 || quantity > 20) {
-        return res.status(400).json({ error: 'Order items contain an invalid product or quantity.' });
-      }
-      quantities.set(productId, (quantities.get(productId) || 0) + quantity);
-    }
-    if (Array.from(quantities.values()).some((quantity) => quantity > 20)) {
-      return res.status(400).json({ error: 'A product quantity cannot exceed 20.' });
-    }
-
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
-      const productIds = Array.from(quantities.keys());
-      const productResult = await client.query(
-        'SELECT id, seller_id, name, image, price, stock FROM products WHERE id = ANY($1::text[]) AND active = TRUE FOR UPDATE',
-        [productIds]
-      );
-      if (productResult.rows.length !== productIds.length) {
-        await client.query('ROLLBACK');
-        return res.status(400).json({ error: 'One or more products are unavailable. Refresh your cart and try again.' });
-      }
-
-      const productsBySeller = new Map();
-      let subtotal = 0;
-      for (const product of productResult.rows) {
-        const quantity = quantities.get(product.id);
-        if (product.stock < quantity) {
-          await client.query('ROLLBACK');
-          return res.status(409).json({ error: `Not enough stock is available for ${product.name}.` });
-        }
-        const lineTotal = Number(product.price) * quantity;
-        subtotal += lineTotal;
-        if (!productsBySeller.has(product.seller_id)) productsBySeller.set(product.seller_id, []);
-        productsBySeller.get(product.seller_id).push({ ...product, quantity, lineTotal });
-      }
-
-      let discount = 0;
-      const couponCode = String(req.body.couponCode || '').trim().toUpperCase();
-      if (couponCode) {
-        const couponResult = await client.query(
-          `SELECT kind, value, min_order, max_discount
-           FROM coupons WHERE code = $1 AND active = TRUE
-             AND (expires_at IS NULL OR expires_at >= CURRENT_DATE)`,
-          [couponCode]
-        );
-        const coupon = couponResult.rows[0];
-        if (!coupon || subtotal < Number(coupon.min_order)) {
-          await client.query('ROLLBACK');
-          return res.status(400).json({ error: 'This coupon is not valid for the current order.' });
-        }
-        discount = coupon.kind === 'percent'
-          ? Math.round(subtotal * Number(coupon.value) / 100)
-          : Number(coupon.value);
-        if (coupon.max_discount !== null) discount = Math.min(discount, Number(coupon.max_discount));
-        discount = Math.min(discount, subtotal);
-      }
-
-      const shipping = subtotal === 0 ? 0 : (subtotal >= 15000 ? 0 : 250);
-      const groups = Array.from(productsBySeller.entries());
-      let allocatedDiscount = 0;
-      let allocatedShipping = 0;
-      const createdIds = [];
-      const rate = 5;
-      const addressSnapshot = JSON.stringify({
-        fullName: String(address.fullName).trim().slice(0, 120),
-        phone: String(address.phone || '').slice(0, 40),
-        line1: String(address.line1).trim().slice(0, 240),
-        city: String(address.city).trim().slice(0, 100),
-        state: String(address.state || '').trim().slice(0, 100),
-        pincode: String(address.pincode)
-      });
-
-      for (let index = 0; index < groups.length; index++) {
-        const [sellerId, sellerItems] = groups[index];
-        const groupSubtotal = sellerItems.reduce((sum, item) => sum + item.lineTotal, 0);
-        const groupDiscount = index === groups.length - 1
-          ? discount - allocatedDiscount
-          : Math.floor(discount * groupSubtotal / subtotal);
-        const groupShipping = index === groups.length - 1
-          ? shipping - allocatedShipping
-          : Math.floor(shipping * groupSubtotal / subtotal);
-        allocatedDiscount += groupDiscount;
-        allocatedShipping += groupShipping;
-        const total = groupSubtotal - groupDiscount + groupShipping;
-        const commission = Math.round(total * rate / 100);
-        const orderId = 'ORD-' + Date.now().toString(36).toUpperCase() + '-' + randomBytes(3).toString('hex').toUpperCase();
-        await client.query(
-          `INSERT INTO orders
-             (id, customer_id, seller_id, customer_name, status, subtotal, discount, shipping, total,
-              commission_rate, commission_amount, seller_net, coupon_code, payment_method, shipping_address)
-           VALUES ($1,$2,$3,$4,'New',$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb)`,
-          [orderId, req.session.user.customerId, sellerId, addressSnapshot && JSON.parse(addressSnapshot).fullName,
-            groupSubtotal, groupDiscount, groupShipping, total, rate, commission, total - commission,
-            couponCode, String(req.body.paymentMethod || 'Simulated UPI').slice(0, 80), addressSnapshot]
-        );
-        for (const item of sellerItems) {
-          await client.query(
-            `INSERT INTO order_items (order_id, product_id, product_name, image, price, quantity, seller_id)
-             VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-            [orderId, item.id, item.name, item.image, item.price, item.quantity, sellerId]
-          );
-          await client.query('UPDATE products SET stock = stock - $1 WHERE id = $2', [item.quantity, item.id]);
-        }
-        const event = publicTrackingEvent(orderId, 'New', 'Order placed', 'manual', new Date(), null, false, null, orderId);
-        await addTrackingEvent(client, event);
-        await notifyOrderParticipants(client, { id: orderId, customer_id: req.session.user.customerId, seller_id: sellerId },
-          'order-placed', 'New order received', `Order ${orderId} has been placed.`);
-        createdIds.push(orderId);
-      }
-      await client.query('COMMIT');
-      const createdOrders = [];
-      for (const orderId of createdIds) createdOrders.push(await getOrder(pool, orderId));
-      res.status(201).json({ orders: createdOrders });
-    } catch (error) {
-      await client.query('ROLLBACK');
-      next(error);
-    } finally {
-      client.release();
-    }
+  router.post('/', requireRole('customer'), (req, res) => {
+    res.status(503).json({
+      error: 'Online payments are not configured. No order has been placed; try again after a verified payment provider is enabled.'
+    });
   });
 
   router.get('/:id', async (req, res, next) => {
@@ -376,7 +246,7 @@ function registerOrderRoutes(app, pool, shiprocket) {
     }
   });
 
-  router.patch('/:id/status', requireRole('seller'), async (req, res, next) => {
+  router.patch('/:id/status', requireRole('seller'), requireApprovedSeller(pool), async (req, res, next) => {
     const status = String(req.body.status || '');
     const reason = String(req.body.reason || '').trim();
     const user = req.session.user;
@@ -388,6 +258,10 @@ function registerOrderRoutes(app, pool, shiprocket) {
       if (!order || order.seller_id !== user.sellerId) {
         await client.query('ROLLBACK');
         return res.status(404).json({ error: 'Order not found for this seller.' });
+      }
+      if (!isPaymentSettled(order.payment_status)) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Only successfully paid orders can be processed.' });
       }
       if (!canSellerTransition(order.status, status)) {
         await client.query('ROLLBACK');
@@ -419,7 +293,7 @@ function registerOrderRoutes(app, pool, shiprocket) {
     }
   });
 
-  router.post('/:id/shipping', requireRole('seller'), async (req, res, next) => {
+  router.post('/:id/shipping', requireRole('seller'), requireApprovedSeller(pool), async (req, res, next) => {
     const courier = String(req.body.courierCompany || '').trim();
     const trackingNumber = String(req.body.trackingNumber || '').trim();
     const shipmentDate = String(req.body.shipmentDate || '');
@@ -446,6 +320,10 @@ function registerOrderRoutes(app, pool, shiprocket) {
       if (!order || order.seller_id !== req.session.user.sellerId) {
         await client.query('ROLLBACK');
         return res.status(404).json({ error: 'Order not found for this seller.' });
+      }
+      if (!isPaymentSettled(order.payment_status)) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Only successfully paid orders can be shipped.' });
       }
       if (order.status !== 'Packed') {
         await client.query('ROLLBACK');
@@ -477,7 +355,7 @@ function registerOrderRoutes(app, pool, shiprocket) {
     }
   });
 
-  router.post('/:id/tracking-events', requireRole('seller'), async (req, res, next) => {
+  router.post('/:id/tracking-events', requireRole('seller'), requireApprovedSeller(pool), async (req, res, next) => {
     const description = String(req.body.description || '').trim();
     if (description.length < 3 || description.length > 500) {
       return res.status(400).json({ error: 'Enter a short seller tracking note (3–500 characters).' });
@@ -490,6 +368,10 @@ function registerOrderRoutes(app, pool, shiprocket) {
       if (!order || order.seller_id !== req.session.user.sellerId) {
         await client.query('ROLLBACK');
         return res.status(404).json({ error: 'Order not found for this seller.' });
+      }
+      if (!isPaymentSettled(order.payment_status)) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Tracking updates are available only for successfully paid orders.' });
       }
       if (!order.tracking_number || !['Shipped', 'In Transit', 'Out for Delivery', 'Delivery Failed'].includes(order.status)) {
         await client.query('ROLLBACK');
@@ -519,6 +401,9 @@ function registerOrderRoutes(app, pool, shiprocket) {
       const order = await getOrder(pool, req.params.id);
       if (!order) return res.status(404).json({ error: 'Order not found.' });
       if (!canAccessOrder(req.session.user, order)) return res.status(403).json({ error: 'This order is not available to your account.' });
+      if (!isPaymentSettled(order.paymentStatus)) {
+        return res.status(409).json({ error: 'Tracking is unavailable for an order without verified payment.' });
+      }
       if (!order.trackingNumber) return res.status(409).json({ error: 'This order does not have a tracking number yet.' });
       if (!shiprocket.isConfigured()) {
         return res.status(503).json({ error: 'Live courier tracking is not configured. Manual tracking and the seller-provided courier link remain available.' });
@@ -590,6 +475,10 @@ function registerOrderRoutes(app, pool, shiprocket) {
       if (!order) {
         await client.query('ROLLBACK');
         return res.status(404).json({ error: 'Order not found.' });
+      }
+      if (!isPaymentSettled(order.payment_status) && nextStatus !== 'Cancelled') {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'Only successfully paid orders can be moved through fulfillment.' });
       }
       let verifiedDelivery = false;
       if (nextStatus === 'Delivered') {
@@ -704,6 +593,15 @@ function registerOrderRoutes(app, pool, shiprocket) {
         await client.query('COMMIT');
         return res.status(202).json({ received: true, matched: false });
       }
+      if (!isPaymentSettled(order.payment_status)) {
+        await client.query(
+          `UPDATE webhook_events SET processing_error='Order has no verified payment', processed_at=NOW()
+           WHERE provider='shiprocket' AND event_key=$1`,
+          [eventKey]
+        );
+        await client.query('COMMIT');
+        return res.status(202).json({ received: true, matched: false });
+      }
       const event = publicTrackingEvent(order.id, status, payload.description || rawStatus,
         'shiprocket', occurredAt, payload.location || null, true, eventId ? `${order.id}:${eventId}` : null);
       const inserted = await addTrackingEvent(client, event);
@@ -732,8 +630,10 @@ function registerOrderRoutes(app, pool, shiprocket) {
 
 async function updateOrderFromVerifiedEvent(client, order, event, estimatedDeliveryAt) {
   if (event.source !== 'shiprocket' || event.verified !== true) return false;
-  const result = await client.query('SELECT status FROM orders WHERE id=$1 FOR UPDATE', [order.id]);
-  const currentStatus = result.rows[0] && result.rows[0].status;
+  const result = await client.query('SELECT status, payment_status FROM orders WHERE id=$1 FOR UPDATE', [order.id]);
+  const currentOrder = result.rows[0];
+  if (!currentOrder || !isPaymentSettled(currentOrder.payment_status)) return false;
+  const currentStatus = currentOrder.status;
   const canApplyStatus = currentStatus && canCourierTransition(currentStatus, event.status);
   await client.query(
     `UPDATE orders SET

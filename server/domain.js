@@ -35,6 +35,10 @@ function canSellerTransition(from, to) {
   return (SELLER_TRANSITIONS[from] || []).includes(to);
 }
 
+function isPaymentSettled(status) {
+  return ['paid', 'captured'].includes(String(status || '').trim().toLowerCase());
+}
+
 function isValidAdminCorrection(status, reason) {
   return ORDER_STATUSES.includes(status) && reason.length >= 5 && reason.length <= 500;
 }
@@ -69,6 +73,7 @@ module.exports = {
   SELLER_TRACKING_NOTE_STATUS,
   COURIERS,
   canSellerTransition,
+  isPaymentSettled,
   isValidAdminCorrection,
   canCourierTransition,
   deliveryConfirmationSource,

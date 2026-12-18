@@ -3,7 +3,7 @@
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><a href="#!/cart">Shopping Bag</a><span>/</span><span>Checkout</span></div>
     <span class="section-eyebrow"><i class="fa-solid fa-shield-halved"></i> Insured Order Placement</span>
     <h1>Luxury Atelier Checkout</h1>
-    <p>Confirm your delivery address and simulated payment preference to place your order.</p>
+    <p>Online payment setup is required before orders can be placed.</p>
   </div>
 </section>
 
@@ -31,7 +31,7 @@
           </div>
 
           <label class="filter-option mb-3">
-            <input type="radio" name="addrChoice" ng-model="selectedAddressId" value="custom"> Enter a custom demo shipping address
+            <input type="radio" name="addrChoice" ng-model="selectedAddressId" value="custom"> Enter a custom shipping address
           </label>
 
           <div ng-if="selectedAddressId === 'custom'">
@@ -66,19 +66,11 @@
           </div>
         </div>
 
-        <!-- Payment Step -->
         <div class="card card-padded">
-          <h2 style="font-size:1.3rem;">2. Simulated Payment Method</h2>
+          <h2 style="font-size:1.3rem;">2. Online Payment</h2>
           <div class="alert alert-info mb-4">
             <i class="fa-solid fa-shield-halved"></i>
-            <span>Prototype UI only: selecting any option below simulates payment approval without charging any card or UPI account.</span>
-          </div>
-          <div class="flex" style="flex-direction:column;gap:10px;">
-            <label class="address-select-card" ng-repeat="opt in paymentOptions" ng-class="{selected: paymentMethod === opt.id}">
-              <input type="radio" name="payMethod" ng-model="$parent.paymentMethod" value="{{opt.id}}" style="margin-right:10px;">
-              <i class="fa-solid {{opt.icon}} text-wine" style="margin-right:8px;"></i>
-              <strong>{{opt.label}}</strong>
-            </label>
+            <span>Online payment is not available yet. Payments will not be simulated, and no order will be created.</span>
           </div>
         </div>
       </div>
@@ -93,11 +85,11 @@
         <div class="pt-3" style="border-top:1px solid var(--color-border);">
           <div class="summary-row"><span>Subtotal</span><span>{{summary().subtotal | inr}}</span></div>
           <div class="summary-row" ng-if="summary().discount > 0"><span>Discount</span><span class="text-success">-{{summary().discount | inr}}</span></div>
-          <div class="summary-row"><span>Shipping (Demo)</span><span>{{summary().shipping === 0 ? 'FREE' : (summary().shipping | inr)}}</span></div>
+          <div class="summary-row"><span>Shipping</span><span>{{summary().shipping === 0 ? 'FREE' : (summary().shipping | inr)}}</span></div>
           <div class="summary-row summary-total"><span>Total</span><span class="text-wine">{{summary().total | inr}}</span></div>
         </div>
-        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()" ng-disabled="orderSubmitting">
-          {{orderSubmitting ? 'Placing Order...' : 'Place Order'}}
+        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()" disabled>
+          Online Payment Setup Required
         </button>
       </div>
     </div>

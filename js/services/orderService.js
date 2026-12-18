@@ -44,7 +44,6 @@
           return { productId: item.productId, quantity: item.quantity };
         }),
         shippingAddress: angular.copy(payload.address),
-        paymentMethod: payload.paymentMethod || 'Simulated UPI',
         couponCode: summary.coupon ? summary.coupon.code : ''
       }).then(function (response) {
         var orders = response.data.orders || [];
@@ -123,7 +122,6 @@
         return error && error.data && error.data.error ? error.data.error : (fallback || 'Could not load order information.');
       },
       updateStatus: updateStatus,
-      placeDemoOrder: placeOrder,
       getLastOrder: getLastOrder,
       getLastOrders: getLastOrders
     };
