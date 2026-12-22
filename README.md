@@ -4,7 +4,7 @@
 
 PatolaHaat is a responsive multi-vendor marketplace with an **AngularJS 1.x** storefront and a **Node.js/Express + PostgreSQL** backend. Sellers fulfill their own orders and provide courier/AWB details; customers and admins can review order progress in the existing portals.
 
-> **Payment limitation:** Checkout is disabled until a verified online payment provider is integrated. The app does not accept COD or create orders from simulated payments.
+> **Payment status:** Razorpay server checkout support is implemented behind environment configuration. Checkout remains disabled until approved live/test credentials and the webhook secret are configured. The app does not accept COD or create paid orders from frontend state.
 
 ---
 
@@ -98,6 +98,13 @@ The development seeder is intended for local/demo use. It does not create demo a
 | `SHIPROCKET_PASSWORD` | No | Shiprocket API password |
 | `SHIPROCKET_API_BASE_URL` | No | Defaults to `https://apiv2.shiprocket.in/v1/external` |
 | `SHIPROCKET_WEBHOOK_SECRET` | No | HMAC-SHA256 signing secret for authenticated courier webhooks |
+| `RAZORPAY_KEY_ID` | Payment | Razorpay API key ID; required to create checkout orders |
+| `RAZORPAY_KEY_SECRET` | Payment | Razorpay API key secret; server-side only |
+| `RAZORPAY_WEBHOOK_SECRET` | Payment | HMAC signing secret for verified payment webhooks |
+| `OTP_SECRET` | OTP | Random secret used to HMAC OTP codes; defaults to the session secret only if omitted |
+| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` | Email OTP | SMTP server settings for email verification |
+| `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | Email OTP | SMTP credentials and sender address |
+| `TWILIO_ACCOUNT_SID` / `TWILIO_AUTH_TOKEN` / `TWILIO_FROM_NUMBER` | SMS OTP | Twilio credentials and sender number |
 
 Keep `.env` out of source control and configure courier credentials only on the server. Without Shiprocket credentials, sellers can still enter shipping details and seller-reported tracking notes; live courier events and verified delivery are unavailable.
 

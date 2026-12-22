@@ -31,7 +31,7 @@
       ];
 
       $scope.recentActivity = [
-        { text: 'Commission rate active at ' + $scope.earnings.commissionRate + '% (simulated)', time: 'Active policy' },
+        { text: 'Commission rate active at ' + $scope.earnings.commissionRate + '%', time: 'Active policy' },
         { text: 'Seller orders are securely loaded from the server.', time: 'Order management' },
         { text: $scope.pendingProductsCount + ' product(s) awaiting admin moderation', time: 'Catalog status' }
       ];
@@ -161,9 +161,12 @@
         }
         $scope.form.image = $scope.form.images[0];
 
-        ProductService.saveProduct($scope.form);
-        NotificationService.success($scope.isEdit ? 'Product updated successfully.' : 'New product saved to LocalStorage!');
-        $location.path('/seller-dashboard/products');
+        ProductService.saveProduct($scope.form).then(function () {
+          NotificationService.success($scope.isEdit ? 'Product updated successfully.' : 'New product submitted for admin approval.');
+          $location.path('/seller-dashboard/products');
+        }, function (error) {
+          NotificationService.error(error.data && error.data.error ? error.data.error : 'Could not save the product.');
+        });
       };
     }
   ]);
@@ -222,6 +225,8 @@
       $scope.orderError = '';
       $scope.actionBusy = false;
       $scope.manualEvent = { description: '' };
+      $scope.messages = [];
+      $scope.messageDraft = '';
       $scope.shipping = {
         courierCompany: 'Delhivery',
         otherCourier: '',
@@ -241,6 +246,22 @@
         });
       }
       reloadOrder();
+      OrderService.fetchMessages($routeParams.id).then(function (messages) {
+        $scope.messages = messages;
+      });
+
+      $scope.sendMessage = function () {
+        if (!$scope.order || $scope.actionBusy || !$scope.messageDraft.trim()) return;
+        $scope.actionBusy = true;
+        OrderService.sendMessage($scope.order.id, $scope.messageDraft.trim()).then(function (message) {
+          $scope.messages.push(message);
+          $scope.messageDraft = '';
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not send the private message.'));
+        }).finally(function () {
+          $scope.actionBusy = false;
+        });
+      };
 
       $scope.changeStatus = function (status, reason) {
         if (!$scope.order || $scope.actionBusy) return;
@@ -305,18 +326,28 @@
   ]);
 
   app.controller('SellerEarningsCtrl', [
-    '$scope', 'AuthService', 'CommissionService',
-    function ($scope, AuthService, CommissionService) {
+    '$scope', 'AuthService', 'CommissionService', 'OrderService',
+    function ($scope, AuthService, CommissionService, OrderService) {
       var sid = getSellerId(AuthService);
       $scope.earnings = CommissionService.getSellerEarnings(sid);
+      $scope.payouts = [];
+      OrderService.fetchSellerPayouts().then(function (payouts) { $scope.payouts = payouts; });
     }
   ]);
 
   app.controller('SellerTransactionsCtrl', [
-    '$scope', 'AuthService', 'CommissionService',
-    function ($scope, AuthService, CommissionService) {
+    '$scope', 'AuthService', 'CommissionService', 'OrderService',
+    function ($scope, AuthService, CommissionService, OrderService) {
       var sid = getSellerId(AuthService);
       $scope.earnings = CommissionService.getSellerEarnings(sid);
+      $scope.payouts = [];
+      OrderService.fetchSellerPayouts().then(function (payouts) {
+        $scope.payouts = payouts;
+        $scope.payoutStatus = function (orderId) {
+          var match = payouts.filter(function (payout) { return payout.orderId === orderId; })[0];
+          return match ? match.status : 'Pending Payment';
+        };
+      });
     }
   ]);
 
@@ -430,7 +461,7 @@
   app.controller('SellerHelpCtrl', ['$scope', function ($scope) {
     $scope.guides = [
       { title: 'How to Upload Local Product Previews', body: 'In Add Product or Edit Product, click the image upload box to pick local JPEG/PNG/SVG files. Browser FileReader previews them instantly without a backend server.' },
-      { title: 'Understanding the 5% Simulated Commission', body: 'Every non-cancelled order deducts the configurable platform commission (default 5%) from gross sales to compute net seller payout.' },
+      { title: 'Understanding the Marketplace Commission', body: 'Every paid non-cancelled order deducts the server-configured platform commission from gross sales to calculate the seller payout.' },
       { title: 'Order Status Lifecycle', body: 'Confirm incoming orders, move them through Processing and Packed, then submit courier details to mark them Shipped. Only a verified courier update or an audited admin override can mark an order Delivered.' }
     ];
   }]);

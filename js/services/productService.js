@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  angular.module('patolaApp').factory('ProductService', ['DataService', function (DataService) {
+  angular.module('patolaApp').factory('ProductService', ['DataService', '$http', function (DataService, $http) {
     function getAll(includeUnapproved, includeCompanions) {
       var list = DataService.get('products', []);
       return list.filter(function (p) {
@@ -63,40 +63,26 @@
     }
 
     function saveProduct(prod) {
-      var list = DataService.get('products', []);
-      var settings = DataService.getSettings();
-      if (!prod.id) {
-        prod.id = window.PatolaUtils.uid('prod');
-        prod.idNum = list.length + 1;
-        prod.rating = 4.8;
-        prod.reviewCount = 0;
-        prod.popularity = 70;
-        prod.createdAt = new Date().toISOString().slice(0, 10);
-        prod.status = settings.autoApproveProducts ? 'approved' : 'pending';
-        if (!prod.images || !prod.images.length) {
-          prod.images = [prod.image || 'assets/images/products/prod-1.webp'];
-        }
-        prod.image = prod.images[0];
-        list.unshift(prod);
-      } else {
-        var found = false;
-        for (var i = 0; i < list.length; i++) {
-          if (list[i].id === prod.id) {
-            if (prod.images && prod.images.length) prod.image = prod.images[0];
-            list[i] = angular.extend({}, list[i], prod);
-            found = true;
-            break;
-          }
-        }
-        if (!found) list.unshift(prod);
-      }
-      DataService.set('products', list);
-      return prod;
+      var payload = {
+        name: prod.name,
+        description: prod.description,
+        categorySlug: prod.categorySlug,
+        categoryName: prod.categoryName,
+        price: Number(prod.price),
+        discountPrice: prod.discountPrice == null ? null : Number(prod.discountPrice),
+        stock: Number(prod.stock || 0),
+        active: prod.active !== false,
+        image: prod.image,
+        images: prod.images
+      };
+      var request = prod.id
+        ? $http.patch('/api/seller/products/' + encodeURIComponent(prod.id), payload)
+        : $http.post('/api/seller/products', payload);
+      return request.then(function (response) { return response.data.product; });
     }
 
     function deleteProduct(id) {
-      var list = DataService.get('products', []).filter(function (p) { return p.id !== id; });
-      DataService.set('products', list);
+      return $http.delete('/api/seller/products/' + encodeURIComponent(id));
     }
 
     function updateStatus(id, status) {
@@ -163,6 +149,15 @@
 
     return {
       getAll: getAll,
+      fetchAll: function (options) {
+        var params = options || {};
+        return $http.get('/api/products', { params: params })
+          .then(function (response) { return response.data.products; });
+      },
+      fetchById: function (id) {
+        return $http.get('/api/products/' + encodeURIComponent(id))
+          .then(function (response) { return response.data.product; });
+      },
       getCompanions: getCompanions,
       getById: getById,
       getBySeller: getBySeller,

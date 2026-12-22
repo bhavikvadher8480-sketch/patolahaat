@@ -29,10 +29,30 @@ CREATE TABLE IF NOT EXISTS users (
   role TEXT NOT NULL CHECK (role IN ('admin', 'seller', 'customer')),
   seller_id TEXT REFERENCES sellers(id),
   customer_id TEXT REFERENCES customers(id),
+  email_verified_at TIMESTAMPTZ,
+  phone_verified_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   CHECK ((role = 'seller' AND seller_id IS NOT NULL) OR role != 'seller'),
   CHECK ((role = 'customer' AND customer_id IS NOT NULL) OR role != 'customer')
 );
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_verified_at TIMESTAMPTZ;
+
+CREATE TABLE IF NOT EXISTS otp_challenges (
+  id TEXT PRIMARY KEY,
+  channel TEXT NOT NULL CHECK (channel IN ('email', 'phone')),
+  destination TEXT NOT NULL,
+  purpose TEXT NOT NULL CHECK (purpose IN ('registration', 'password_reset')),
+  code_hash TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+  expires_at TIMESTAMPTZ NOT NULL,
+  consumed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS otp_challenges_destination_purpose_idx
+  ON otp_challenges(destination, purpose, created_at DESC);
 
 CREATE TABLE IF NOT EXISTS seller_status_audit (
   id BIGSERIAL PRIMARY KEY,
@@ -51,8 +71,27 @@ CREATE TABLE IF NOT EXISTS products (
   image TEXT NOT NULL DEFAULT '',
   price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
-  active BOOLEAN NOT NULL DEFAULT TRUE
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  description TEXT NOT NULL DEFAULT '',
+  category_slug TEXT NOT NULL DEFAULT '',
+  category_name TEXT NOT NULL DEFAULT '',
+  discount_price NUMERIC(12, 2),
+  images JSONB NOT NULL DEFAULT '[]'::jsonb,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  featured BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS category_slug TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS category_name TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS discount_price NUMERIC(12, 2);
+ALTER TABLE products ADD COLUMN IF NOT EXISTS images JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'pending';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+ALTER TABLE products ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
 CREATE TABLE IF NOT EXISTS coupons (
   code TEXT PRIMARY KEY,
@@ -99,6 +138,17 @@ CREATE TABLE IF NOT EXISTS orders (
 
 ALTER TABLE orders ALTER COLUMN payment_method SET DEFAULT 'Online';
 ALTER TABLE orders ALTER COLUMN payment_status SET DEFAULT 'Pending';
+
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS parent_order_id TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_reference TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_provider TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS seller_payout_status TEXT NOT NULL DEFAULT 'Pending';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS seller_net_paise BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS commission_amount_paise BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal_paise BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_paise BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS total_paise BIGINT NOT NULL DEFAULT 0;
 
 UPDATE orders
 SET payment_method='Legacy demo (no payment)', payment_status='Not paid - legacy demo'
@@ -230,3 +280,57 @@ BEGIN
   END IF;
 END;
 $$;
+
+CREATE UNIQUE INDEX IF NOT EXISTS orders_idempotency_unique_idx
+  ON orders(idempotency_key) WHERE idempotency_key IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS payment_transactions (
+  id TEXT PRIMARY KEY,
+  parent_order_id TEXT,
+  provider TEXT NOT NULL,
+  provider_reference TEXT,
+  idempotency_key TEXT,
+  amount_paise BIGINT NOT NULL CHECK (amount_paise >= 0),
+  currency TEXT NOT NULL DEFAULT 'INR',
+  status TEXT NOT NULL DEFAULT 'created',
+  raw_status TEXT,
+  webhook_event_id TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE payment_transactions ADD COLUMN IF NOT EXISTS idempotency_key TEXT;
+ALTER TABLE payment_transactions ADD COLUMN IF NOT EXISTS webhook_event_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS payment_idempotency_unique_idx
+  ON payment_transactions(provider, idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS payment_provider_reference_unique_idx
+  ON payment_transactions(provider, provider_reference) WHERE provider_reference IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS seller_payouts (
+  id TEXT PRIMARY KEY,
+  seller_id TEXT NOT NULL REFERENCES sellers(id),
+  order_id TEXT NOT NULL REFERENCES orders(id),
+  amount_paise BIGINT NOT NULL CHECK (amount_paise >= 0),
+  status TEXT NOT NULL CHECK (status IN ('Pending', 'Processing', 'Paid', 'Failed', 'On Hold')),
+  payment_method TEXT NOT NULL DEFAULT '',
+  transaction_reference TEXT NOT NULL DEFAULT '',
+  admin_user_id TEXT REFERENCES users(id),
+  processed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE payment_transactions ADD COLUMN IF NOT EXISTS provider_payment_id TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS payment_provider_payment_id_unique_idx
+  ON payment_transactions(provider, provider_payment_id) WHERE provider_payment_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS order_messages (
+  id BIGSERIAL PRIMARY KEY,
+  order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  sender_user_id TEXT NOT NULL REFERENCES users(id),
+  recipient_role TEXT NOT NULL CHECK (recipient_role IN ('customer', 'seller', 'admin')),
+  message TEXT NOT NULL CHECK (length(message) BETWEEN 1 AND 2000),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS order_messages_order_created_idx
+  ON order_messages(order_id, created_at DESC);

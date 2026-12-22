@@ -3,7 +3,7 @@
     <div class="breadcrumbs"><a href="#!/">Home</a><span>/</span><a href="#!/cart">Shopping Bag</a><span>/</span><span>Checkout</span></div>
     <span class="section-eyebrow"><i class="fa-solid fa-shield-halved"></i> Insured Order Placement</span>
     <h1>Luxury Atelier Checkout</h1>
-    <p>Online payment setup is required before orders can be placed.</p>
+    <p>Secure online payment is verified by the payment provider before fulfilment begins.</p>
   </div>
 </section>
 
@@ -70,7 +70,7 @@
           <h2 style="font-size:1.3rem;">2. Online Payment</h2>
           <div class="alert alert-info mb-4">
             <i class="fa-solid fa-shield-halved"></i>
-            <span>Online payment is not available yet. Payments will not be simulated, and no order will be created.</span>
+            <span>Payment opens in the secure Razorpay checkout. No order is fulfilled until the payment webhook is verified.</span>
           </div>
         </div>
       </div>
@@ -88,8 +88,8 @@
           <div class="summary-row"><span>Shipping</span><span>{{summary().shipping === 0 ? 'FREE' : (summary().shipping | inr)}}</span></div>
           <div class="summary-row summary-total"><span>Total</span><span class="text-wine">{{summary().total | inr}}</span></div>
         </div>
-        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()" disabled>
-          Online Payment Setup Required
+        <button type="button" class="btn btn-primary btn-lg mt-5" style="width:100%;" ng-click="placeOrder()" ng-disabled="paymentBusy">
+          {{paymentBusy ? 'Opening Secure Checkout...' : 'Pay Securely'}}
         </button>
       </div>
     </div>

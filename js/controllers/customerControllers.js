@@ -127,6 +127,9 @@
       $scope.caseError = '';
       $scope.caseForm = { subject: '', description: '' };
       $scope.caseFormOpen = false;
+      $scope.messages = [];
+      $scope.messageDraft = '';
+      $scope.messageBusy = false;
       $scope.steps = [
         { status: 'New', label: 'Order Placed' },
         { status: 'Confirmed', label: 'Order Confirmed' },
@@ -149,6 +152,11 @@
       }, function (error) {
         $scope.cases = [];
         $scope.caseError = OrderService.getErrorMessage(error, 'Could not load support cases.');
+      });
+      OrderService.fetchMessages($routeParams.id).then(function (messages) {
+        $scope.messages = messages;
+      }, function () {
+        $scope.messages = [];
       });
 
       $scope.stepDone = function (step) {
@@ -186,6 +194,19 @@
           NotificationService.error(OrderService.getErrorMessage(error, 'Could not refresh courier tracking.'));
         }).finally(function () {
           $scope.trackingBusy = false;
+        });
+      };
+
+      $scope.sendMessage = function () {
+        if (!$scope.order || $scope.messageBusy || !$scope.messageDraft.trim()) return;
+        $scope.messageBusy = true;
+        OrderService.sendMessage($scope.order.id, $scope.messageDraft.trim()).then(function (message) {
+          $scope.messages.push(message);
+          $scope.messageDraft = '';
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not send the private message.'));
+        }).finally(function () {
+          $scope.messageBusy = false;
         });
       };
 
@@ -294,12 +315,13 @@
   ]);
 
   app.controller('CheckoutCtrl', [
-    '$scope', 'CartService', 'CustomerService', 'NotificationService',
-    function ($scope, CartService, CustomerService, NotificationService) {
+    '$scope', '$location', 'CartService', 'CustomerService', 'NotificationService', 'OrderService',
+    function ($scope, $location, CartService, CustomerService, NotificationService, OrderService) {
       $scope.items = CartService.getItems();
       $scope.summary = function () { return CartService.getSummary(); };
       $scope.customer = CustomerService.getCurrentCustomer() || CustomerService.getById('cust-1');
       $scope.savedAddresses = ($scope.customer && $scope.customer.addresses) ? $scope.customer.addresses : [];
+      $scope.paymentBusy = false;
 
       $scope.selectedAddressId = $scope.savedAddresses.length ? $scope.savedAddresses[0].id : 'custom';
       $scope.customAddress = {
@@ -316,7 +338,56 @@
       };
 
       $scope.placeOrder = function () {
-        NotificationService.error('Online payments are not configured yet. No order has been placed.');
+        if ($scope.paymentBusy || !$scope.items.length) return;
+        var address = $scope.selectedAddressId === 'custom'
+          ? angular.copy($scope.customAddress)
+          : $scope.savedAddresses.filter(function (item) { return item.id === $scope.selectedAddressId; })[0];
+        if (!address) {
+          NotificationService.error('Select or enter a complete shipping address.');
+          return;
+        }
+        address.postcode = address.postcode || address.pincode;
+        $scope.paymentBusy = true;
+        OrderService.createOrder({
+          address: address,
+          couponCode: $scope.summary().coupon ? $scope.summary().coupon.code : ''
+        }).then(function (orders) {
+          var gateway = window.__lastCheckoutGateway;
+          if (!gateway || !window.Razorpay) {
+            NotificationService.error('Secure payment checkout could not be opened. No payment was taken.');
+            $scope.paymentBusy = false;
+            return;
+          }
+          var options = {
+            key: gateway.keyId,
+            amount: gateway.amount,
+            currency: gateway.currency,
+            name: 'PatolaHaat',
+            description: 'Patola marketplace order',
+            order_id: gateway.orderId,
+            handler: function () {
+              CartService.clearCart();
+              $location.path('/payment-result').search({ status: 'pending' });
+              $scope.$applyAsync();
+            },
+            modal: {
+              ondismiss: function () {
+                $scope.paymentBusy = false;
+                $scope.$applyAsync();
+              }
+            },
+            prefill: {
+              name: address.fullName,
+              contact: address.phone,
+              email: $scope.customer ? $scope.customer.email : ''
+            },
+            theme: { color: '#581C32' }
+          };
+          new window.Razorpay(options).open();
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not create the secure checkout.'));
+          $scope.paymentBusy = false;
+        });
       };
     }
   ]);
@@ -357,7 +428,7 @@
         $scope.form.title = '';
         $scope.form.comment = '';
         $scope.reload();
-        NotificationService.success('Demo review published.');
+        NotificationService.success('Review published.');
       };
     }
   ]);

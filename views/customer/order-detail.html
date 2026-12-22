@@ -83,6 +83,20 @@
   </div>
 
   <div class="admin-split-grid mb-6">
+    <div class="card card-padded mb-6">
+      <h2 style="font-size:1.15rem;">Private support chat</h2>
+      <p class="text-muted">Messages in this thread are private to you and PatolaHaat administrators.</p>
+      <div class="support-case" ng-repeat="chatMessage in messages track by chatMessage.id">
+        <strong>{{chatMessage.senderName}} · {{chatMessage.senderRole}}</strong>
+        <p class="mb-0">{{chatMessage.message}}</p>
+        <small class="text-muted">{{chatMessage.createdAt | date:'medium'}}</small>
+      </div>
+      <form class="flex gap-2 mt-3" ng-submit="sendMessage()">
+        <input class="form-control" ng-model="messageDraft" maxlength="2000" placeholder="Write a private message..." required>
+        <button type="submit" class="btn btn-primary" ng-disabled="messageBusy">Send</button>
+      </form>
+    </div>
+
     <div class="card card-padded">
       <h2 style="font-size:1.15rem;">Your items</h2>
       <div ng-repeat="item in order.items track by $index" class="flex items-center gap-3 py-3" style="border-top:1px solid var(--color-border);">

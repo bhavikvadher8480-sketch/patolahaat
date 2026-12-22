@@ -1,9 +1,9 @@
 <div class="auth-wrapper">
   <div class="auth-card">
     <div class="text-center mb-6">
-      <span class="badge badge-gold mb-3"><i class="fa-solid fa-flask"></i> Simulated Registration</span>
+      <span class="badge badge-gold mb-3"><i class="fa-solid fa-shield-halved"></i> Email or Phone Verification</span>
       <h1 style="font-size:1.85rem;">Create Customer Account</h1>
-      <p class="text-muted" style="font-size:0.88rem;margin:0;">Save addresses, manage your wishlist, and track demo orders.</p>
+      <p class="text-muted" style="font-size:0.88rem;margin:0;">Verify your account before registration.</p>
     </div>
 
     <div class="alert alert-danger mb-4" ng-if="errorMsg">
@@ -30,10 +30,24 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label" for="reg-pass">Demo Password</label>
-        <input id="reg-pass" type="password" class="form-control" ng-model="registerForm.password" placeholder="Choose a demo password" required>
+        <label class="form-label" for="reg-pass">Password</label>
+        <input id="reg-pass" type="password" class="form-control" ng-model="registerForm.password" placeholder="Use at least 10 characters" required>
       </div>
-      <button type="submit" class="btn btn-primary" style="width:100%;">Create Demo Account</button>
+      <div class="form-group">
+        <label class="form-label" for="reg-verify-channel">Verify with</label>
+        <select id="reg-verify-channel" class="form-control" ng-model="verificationChannel">
+          <option value="email">Email</option>
+          <option value="phone">Phone number</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-secondary mb-3" style="width:100%;" ng-click="requestOtp('registration')">
+        Send Verification Code
+      </button>
+      <div class="form-group" ng-if="otpSent">
+        <label class="form-label" for="reg-otp">6-digit verification code</label>
+        <input id="reg-otp" type="text" inputmode="numeric" maxlength="6" class="form-control" ng-model="otpCode" placeholder="Enter OTP" required>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;" ng-disabled="!otpSent">Create Account</button>
     </form>
 
     <div class="text-center mt-5" style="font-size:0.88rem;">

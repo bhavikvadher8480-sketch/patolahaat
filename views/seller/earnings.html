@@ -1,11 +1,14 @@
 <div class="mb-6">
   <h1>Earnings Overview</h1>
-  <p class="text-muted">All sales, commission deductions ({{earnings.commissionRate}}%), and payout summaries are simulated.</p>
+  <p class="text-muted">Sales and commission summaries are modelled from server-authoritative orders. Recorded payout statuses are shown below.</p>
 </div>
 
-<div class="alert alert-info mb-6">
-  <i class="fa-solid fa-circle-info"></i>
-  <span>Simulated Finance Notice: Figures below are calculated locally from mock &amp; demo orders using the configurable {{earnings.commissionRate}}% platform commission rate.</span>
+<div class="card card-padded mb-6" ng-if="payouts.length">
+  <h2 style="font-size:1.15rem;">Recorded seller payouts</h2>
+  <div class="summary-row" ng-repeat="payout in payouts">
+    <span>Order {{payout.orderId}} · {{payout.status}}</span>
+    <strong>{{(payout.amountPaise / 100) | inr}}</strong>
+  </div>
 </div>
 
 <div class="grid grid-3 mb-6">

@@ -19,6 +19,24 @@
   </div>
 
   <div class="admin-split-grid mb-6">
+    <div class="card card-padded mb-6">
+      <h2 style="font-size:1.15rem;">Private order chat</h2>
+      <p class="text-muted">Select one participant. Customer and seller messages stay separated.</p>
+      <div class="support-case" ng-repeat="chatMessage in messages track by chatMessage.id">
+        <strong>{{chatMessage.senderName}} · {{chatMessage.senderRole}} → {{chatMessage.recipientRole}}</strong>
+        <p class="mb-0">{{chatMessage.message}}</p>
+        <small class="text-muted">{{chatMessage.createdAt | date:'medium'}}</small>
+      </div>
+      <form class="flex gap-2 mt-3" ng-submit="sendMessage(privateRecipient)">
+        <select class="form-control" ng-model="privateRecipient" ng-init="privateRecipient='customer'" style="max-width:180px;">
+          <option value="customer">Customer</option>
+          <option value="seller">Seller</option>
+        </select>
+        <input class="form-control" ng-model="messageDraft" maxlength="2000" placeholder="Write a private message..." required>
+        <button type="submit" class="btn btn-primary">Send</button>
+      </form>
+    </div>
+
     <div class="card card-padded">
       <h2 style="font-size:1.15rem;">Seller &amp; customer</h2>
       <div class="summary-row"><span>Seller</span><strong>{{order.sellerName}}</strong></div>
@@ -85,6 +103,7 @@
       </div>
     </div>
     <button type="button" class="btn btn-primary" ng-click="saveStatus()">Save correction</button>
+    <button type="button" class="btn btn-danger ml-2" ng-if="order.paymentStatus === 'Paid'" ng-click="refundOrder()">Issue gateway refund</button>
   </div>
 
   <div class="card card-padded mb-6">

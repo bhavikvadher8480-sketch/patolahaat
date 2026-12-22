@@ -159,6 +159,7 @@
       .when('/checkout', {
         templateUrl: 'views/customer/checkout.html',
         controller: 'CheckoutCtrl',
+        requiredRole: 'customer',
         title: 'Checkout'
       })
       .when('/payment-result', {

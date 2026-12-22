@@ -51,11 +51,21 @@ async function seed(pool) {
 
     for (const product of products) {
       await client.query(
-        `INSERT INTO products (id, seller_id, name, image, price, stock, active)
-         VALUES ($1,$2,$3,$4,$5,$6,$7)
+        `INSERT INTO products
+           (id, seller_id, name, image, price, stock, active, description,
+            category_slug, category_name, discount_price, images, status, featured)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13,$14)
          ON CONFLICT (id) DO UPDATE SET seller_id=EXCLUDED.seller_id, name=EXCLUDED.name,
-           image=EXCLUDED.image, price=EXCLUDED.price, stock=EXCLUDED.stock, active=EXCLUDED.active`,
-        [product.id, product.sellerId, product.name, product.image, product.discountPrice || product.price, product.stock, product.status === 'approved']
+           image=EXCLUDED.image, price=EXCLUDED.price, stock=EXCLUDED.stock, active=EXCLUDED.active,
+           description=EXCLUDED.description, category_slug=EXCLUDED.category_slug,
+           category_name=EXCLUDED.category_name, discount_price=EXCLUDED.discount_price,
+           images=EXCLUDED.images, status=EXCLUDED.status, featured=EXCLUDED.featured,
+           updated_at=NOW()`,
+        [product.id, product.sellerId, product.name, product.image,
+          product.discountPrice || product.price, product.stock, product.status === 'approved',
+          product.description || '', product.categorySlug || '', product.categoryName || '',
+          product.discountPrice || null, JSON.stringify(product.images || [product.image]),
+          product.status === 'approved' ? 'approved' : 'pending', product.featured === true]
       );
     }
 

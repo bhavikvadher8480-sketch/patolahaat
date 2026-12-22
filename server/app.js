@@ -8,6 +8,7 @@ const helmet = require('helmet');
 const { createAuthRouter, requireAuth } = require('./auth');
 const { registerAdminRoutes } = require('./admin-routes');
 const { registerOrderRoutes } = require('./order-routes');
+const { registerCatalogRoutes } = require('./catalog-routes');
 const shiprocket = require('./shiprocket');
 
 const ROOT = path.join(__dirname, '..');
@@ -27,7 +28,7 @@ function createApp(pool, env = process.env) {
   app.use(express.json({
     limit: '1mb',
     verify: (req, res, buffer) => {
-      if (req.path === '/api/webhooks/shiprocket') req.rawBody = Buffer.from(buffer);
+      if (req.path.startsWith('/api/webhooks/')) req.rawBody = Buffer.from(buffer);
     }
   }));
   app.use((req, res, next) => {
@@ -70,6 +71,7 @@ function createApp(pool, env = process.env) {
   });
   app.use('/api/auth', createAuthRouter(pool));
   registerAdminRoutes(app, pool);
+  registerCatalogRoutes(app, pool);
   registerOrderRoutes(app, pool, shiprocket);
 
   app.get('/api/notifications', requireAuth, async (req, res, next) => {

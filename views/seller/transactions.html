@@ -1,6 +1,6 @@
 <div class="mb-6">
-  <h1>Transaction History (Simulated)</h1>
-  <p class="text-muted">Order-by-order breakdown of gross amount, {{earnings.commissionRate}}% demo commission, and net payout.</p>
+  <h1>Transaction History</h1>
+  <p class="text-muted">Order-by-order breakdown of gross amount, commission, and server-recorded payout status.</p>
 </div>
 
 <div class="card">
@@ -18,8 +18,8 @@
           <td class="text-danger">-{{o.commissionAmount | inr}}</td>
           <td class="fw-600 text-success">{{o.sellerNet | inr}}</td>
           <td>
-            <span class="badge" ng-class="o.status === 'Delivered' ? 'badge-success' : 'badge-warning'">
-              {{o.status === 'Delivered' ? 'Completed (Demo)' : 'Pending Fulfillment'}}
+            <span class="badge" ng-class="payoutStatus(o.id) === 'Paid' ? 'badge-success' : 'badge-warning'">
+              {{payoutStatus(o.id)}}
             </span>
           </td>
         </tr>

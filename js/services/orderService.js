@@ -27,7 +27,6 @@
       for (var i = 0; i < list.length; i++) {
         if (list[i].id === orderId) {
           list[i].status = newStatus;
-          if (newStatus === 'Cancelled') list[i].paymentStatus = 'Refunded (Demo)';
           DataService.set('orders', list);
           return list[i];
         }
@@ -39,18 +38,23 @@
       var cartItems = CartService.getItems();
       if (!cartItems.length) return null;
       var summary = CartService.getSummary();
+      var idempotencyKey = 'checkout-' + (window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : Date.now() + '-' + Math.random().toString(36).slice(2));
       return $http.post('/api/orders', {
         items: cartItems.map(function (item) {
           return { productId: item.productId, quantity: item.quantity };
         }),
         shippingAddress: angular.copy(payload.address),
         couponCode: summary.coupon ? summary.coupon.code : ''
+      }, {
+        headers: { 'Idempotency-Key': idempotencyKey }
       }).then(function (response) {
         var orders = response.data.orders || [];
         if (!orders.length) throw new Error('The server did not return the created orders.');
+        window.__lastCheckoutGateway = response.data.gateway || null;
         DataService.set('lastOrders', orders);
         DataService.set('lastOrder', orders[0]);
-        CartService.clearCart();
         return orders;
       });
     }
@@ -88,6 +92,19 @@
       fetchAudit: function (id) {
         return $http.get('/api/orders/' + encodeURIComponent(id) + '/audit').then(function (response) { return response.data.audit; });
       },
+      fetchMessages: function (id) {
+        return $http.get('/api/orders/' + encodeURIComponent(id) + '/messages').then(function (response) { return response.data.messages; });
+      },
+      sendMessage: function (id, message, recipientRole) {
+        return $http.post('/api/orders/' + encodeURIComponent(id) + '/messages', {
+          message: message,
+          recipientRole: recipientRole
+        }).then(function (response) { return response.data.message; });
+      },
+      requestRefund: function (id, reason) {
+        return $http.patch('/api/orders/' + encodeURIComponent(id) + '/refund', { reason: reason })
+          .then(function (response) { return response.data; });
+      },
       createOrder: placeOrder,
       updateSellerStatus: function (id, status, reason) {
         return $http.patch('/api/orders/' + encodeURIComponent(id) + '/status', { status: status, reason: reason || '' })
@@ -111,6 +128,12 @@
       },
       fetchAdminMonitoring: function () {
         return $http.get('/api/orders/admin/monitoring').then(function (response) { return response.data.orders; });
+      },
+      fetchSellerPayouts: function () {
+        return $http.get('/api/seller/payouts').then(function (response) { return response.data.payouts; });
+      },
+      fetchAdminPayouts: function () {
+        return $http.get('/api/admin/payouts').then(function (response) { return response.data.payouts; });
       },
       fetchNotifications: function () {
         return $http.get('/api/notifications').then(function (response) { return response.data.notifications; });

@@ -354,6 +354,8 @@
       $scope.orderError = '';
       $scope.loadingOrder = true;
       $scope.refreshingTracking = false;
+      $scope.messages = [];
+      $scope.messageDraft = '';
 
       function loadAudit() {
         OrderService.fetchAudit($routeParams.id).then(function (audit) {
@@ -378,6 +380,7 @@
         $scope.seller = SellerService.getById(order.sellerId);
         loadAudit();
         loadCases();
+        OrderService.fetchMessages(order.id).then(function (messages) { $scope.messages = messages; });
       }, function (error) {
         $scope.orderError = OrderService.getErrorMessage(error, 'Could not load this order.');
       }).finally(function () {
@@ -409,6 +412,37 @@
           NotificationService.error(OrderService.getErrorMessage(error, 'Could not refresh tracking.'));
         }).finally(function () {
           $scope.refreshingTracking = false;
+        });
+      };
+
+      $scope.sendMessage = function (recipientRole) {
+        if (!$scope.order || !recipientRole || !$scope.messageDraft.trim()) return;
+        OrderService.sendMessage($scope.order.id, $scope.messageDraft.trim(), recipientRole).then(function (message) {
+          $scope.messages.push(message);
+          $scope.messageDraft = '';
+        }, function (error) {
+          NotificationService.error(OrderService.getErrorMessage(error, 'Could not send the private message.'));
+        });
+      };
+
+      $scope.refundOrder = function () {
+        if (!$scope.order || !$scope.statusReason || $scope.statusReason.trim().length < 5) {
+          NotificationService.error('Enter a refund reason of at least 5 characters.');
+          return;
+        }
+        NotificationService.confirm({
+          title: 'Refund Captured Payment',
+          message: 'This will request a real gateway refund and update payout holds. Continue?',
+          confirmText: 'Issue Refund',
+          danger: true
+        }).then(function () {
+          OrderService.requestRefund($scope.order.id, $scope.statusReason).then(function (result) {
+            $scope.order = result.order;
+            NotificationService.success('Refund request submitted: ' + result.refundId);
+            loadAudit();
+          }, function (error) {
+            NotificationService.error(OrderService.getErrorMessage(error, 'Refund could not be submitted.'));
+          });
         });
       };
 
