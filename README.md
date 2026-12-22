@@ -170,4 +170,5 @@ Change or remove these demo credentials before exposing a deployment to the publ
 - API authentication and role checks use server-side sessions. Demo role-switch buttons only work when the seeded demo accounts exist.
 - Shiprocket integration is optional; automatic courier updates require valid account credentials and a correctly configured webhook. No live tracking is fabricated when it is unavailable.
 #   p a t o l a h a a t  
+ #   p a t o l a h a a t  
  
