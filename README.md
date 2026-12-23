@@ -82,6 +82,8 @@ npm start
 
 Open `http://localhost:1000/`. Express serves both the app and its `/api` endpoints. Do not use a separate static server for this backend setup.
 
+For development with automatic server restarts, run `npm run dev` instead of `npm start`.
+
 The development seeder is intended for local/demo use. It does not create demo accounts in production unless `ALLOW_DEMO_SEED=true` is explicitly set.
 
 ### Environment variables
@@ -90,6 +92,7 @@ The development seeder is intended for local/demo use. It does not create demo a
 | :--- | :--- | :--- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `SESSION_SECRET` | Yes | Random server-side session signing secret; 32+ characters |
+| `DEMO_ADMIN_PASSWORD` / `DEMO_SELLER_PASSWORD` / `DEMO_CUSTOMER_PASSWORD` | Local seed | Set each to a private password of at least 10 characters before running the development seeder |
 | `SESSION_SECURE_COOKIE` | Production | Set `true` when served over HTTPS |
 | `DATABASE_SSL` | No | Set `true` when PostgreSQL requires verified TLS |
 | `DATABASE_POOL_SIZE` | No | PostgreSQL connection pool size (default `10`) |
@@ -114,15 +117,15 @@ To receive Shiprocket webhook events, configure the provider to call `https://<y
 
 ### Demo accounts
 
-After running `npm run db:seed`, sign in via `#!/login` or use the demo role switcher:
+After setting the demo password variables in `.env` and running `npm run db:seed`, sign in via `#!/login` or use the demo role switcher:
 
-| Role | Email | Password | Portal Route |
+| Role | Email | Password environment variable | Portal Route |
 | :--- | :--- | :--- | :--- |
-| **Customer** | `customer@patolahaat.demo` | `customer123` | `#!/account` |
-| **Seller** | `seller@patolahaat.demo` | `seller123` | `#!/seller-dashboard` |
-| **Admin** | `admin@patolahaat.demo` | `admin123` | `#!/admin` |
+| **Customer** | `customer@patolahaat.demo` | `DEMO_CUSTOMER_PASSWORD` | `#!/account` |
+| **Seller** | `seller@patolahaat.demo` | `DEMO_SELLER_PASSWORD` | `#!/seller-dashboard` |
+| **Admin** | `admin@patolahaat.demo` | `DEMO_ADMIN_PASSWORD` | `#!/admin` |
 
-Change or remove these demo credentials before exposing a deployment to the public internet.
+Use private local-only values and remove demo accounts before exposing a deployment to the public internet.
 
 ### Shipping workflow
 

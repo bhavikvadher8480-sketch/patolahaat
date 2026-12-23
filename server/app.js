@@ -5,6 +5,7 @@ const express = require('express');
 const session = require('express-session');
 const connectPgSimple = require('connect-pg-simple');
 const helmet = require('helmet');
+const { describeDatabaseError } = require('./db');
 const { createAuthRouter, requireAuth } = require('./auth');
 const { registerAdminRoutes } = require('./admin-routes');
 const { registerOrderRoutes } = require('./order-routes');
@@ -113,7 +114,7 @@ function createApp(pool, env = process.env) {
   app.use(express.static(ROOT, { dotfiles: 'deny', index: 'index.html' }));
 
   app.use((error, req, res, next) => {
-    console.error('Request failed:', error.message);
+    console.error('Request failed:', describeDatabaseError(error));
     if (res.headersSent) return next(error);
     const status = error.code === '23505' ? 409 : 500;
     res.status(status).json({

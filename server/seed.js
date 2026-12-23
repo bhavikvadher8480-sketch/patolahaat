@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const bcrypt = require('bcryptjs');
-const { createPool } = require('./db');
+const { createPool, describeDatabaseError } = require('./db');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -19,6 +19,15 @@ function loadMock(file, key) {
 async function seed(pool) {
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_DEMO_SEED !== 'true') {
     throw new Error('Demo seeding is disabled in production. Set ALLOW_DEMO_SEED=true only for an isolated demo.');
+  }
+
+  const demoAccounts = [
+    { id: 'admin-1', email: 'admin@patolahaat.demo', name: 'Aarav Patel (Platform Admin)', password: process.env.DEMO_ADMIN_PASSWORD, role: 'admin' },
+    { id: 'seller-1', email: 'seller@patolahaat.demo', name: 'Harshadbhai Patel', password: process.env.DEMO_SELLER_PASSWORD, role: 'seller', sellerId: 'seller-1' },
+    { id: 'cust-1', email: 'customer@patolahaat.demo', name: 'Kavita Mehta', password: process.env.DEMO_CUSTOMER_PASSWORD, role: 'customer', customerId: 'cust-1' }
+  ];
+  if (demoAccounts.some((account) => !account.password || account.password.length < 10)) {
+    throw new Error('Set DEMO_ADMIN_PASSWORD, DEMO_SELLER_PASSWORD, and DEMO_CUSTOMER_PASSWORD to values of at least 10 characters before seeding.');
   }
 
   const sellers = loadMock('sellers.js', 'sellers');
@@ -80,21 +89,14 @@ async function seed(pool) {
       );
     }
 
-    if (process.env.NODE_ENV !== 'production' || process.env.ALLOW_DEMO_SEED === 'true') {
-      const demoAccounts = [
-        { id: 'admin-1', email: 'admin@patolahaat.demo', name: 'Aarav Patel (Platform Admin)', password: 'admin123', role: 'admin' },
-        { id: 'seller-1', email: 'seller@patolahaat.demo', name: 'Harshadbhai Patel', password: 'seller123', role: 'seller', sellerId: 'seller-1' },
-        { id: 'cust-1', email: 'customer@patolahaat.demo', name: 'Kavita Mehta', password: 'customer123', role: 'customer', customerId: 'cust-1' }
-      ];
-      for (const account of demoAccounts) {
-        const passwordHash = await bcrypt.hash(account.password, 12);
-        await client.query(
-          `INSERT INTO users (id, email, name, password_hash, role, seller_id, customer_id)
-           VALUES ($1,$2,$3,$4,$5,$6,$7)
-           ON CONFLICT (id) DO NOTHING`,
-          [account.id, account.email, account.name, passwordHash, account.role, account.sellerId || null, account.customerId || null]
-        );
-      }
+    for (const account of demoAccounts) {
+      const passwordHash = await bcrypt.hash(account.password, 12);
+      await client.query(
+        `INSERT INTO users (id, email, name, password_hash, role, seller_id, customer_id)
+         VALUES ($1,$2,$3,$4,$5,$6,$7)
+         ON CONFLICT (id) DO NOTHING`,
+        [account.id, account.email, account.name, passwordHash, account.role, account.sellerId || null, account.customerId || null]
+      );
     }
     await client.query('COMMIT');
   } catch (error) {
@@ -106,15 +108,20 @@ async function seed(pool) {
 }
 
 if (require.main === module) {
-  const pool = createPool();
-  require('./migrate').migrate(pool)
-    .then(() => seed(pool))
-    .then(() => console.log('Demo catalog, profiles, coupons, and development accounts seeded.'))
-    .catch((error) => {
-      console.error('Database seeding failed:', error.message);
+  (async () => {
+    let pool;
+    try {
+      pool = createPool();
+      await require('./migrate').migrate(pool);
+      await seed(pool);
+      console.log('Demo catalog, profiles, coupons, and development accounts seeded.');
+    } catch (error) {
+      console.error('Database seeding failed:', describeDatabaseError(error));
       process.exitCode = 1;
-    })
-    .finally(() => pool.end());
+    } finally {
+      if (pool) await pool.end();
+    }
+  })();
 }
 
 module.exports = { seed, loadMock };
