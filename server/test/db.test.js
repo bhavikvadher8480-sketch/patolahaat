@@ -35,6 +35,7 @@ test('migration runs in a transaction and releases its connection after commit',
   assert.equal(calls[0], 'BEGIN');
   assert.match(calls[1], /pg_advisory_xact_lock/);
   assert.match(calls[2], /CREATE TABLE IF NOT EXISTS sellers/);
+  assert.match(calls[3], /CREATE TABLE IF NOT EXISTS push_device_tokens/);
   assert.equal(calls[calls.length - 1], 'COMMIT');
   assert.equal(released, true);
 });

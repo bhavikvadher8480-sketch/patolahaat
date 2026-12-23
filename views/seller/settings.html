@@ -4,6 +4,17 @@
 </div>
 
 <div class="card card-padded" style="max-width:640px;">
+  <div class="mb-5">
+    <h2 style="font-size:1.15rem;">Mobile sale notifications</h2>
+    <p class="text-muted">Allow this browser to receive a private alert when a verified online payment completes for one of your products. Buyer personal details are never included.</p>
+    <p class="text-muted" ng-if="pushPermission === 'granted'">Browser permission: enabled on this device.</p>
+    <p class="text-muted" ng-if="pushPermission === 'denied'">Browser permission is blocked. Allow notifications for this site in your browser settings, then reload.</p>
+    <p class="text-muted" ng-if="pushPermission === 'unsupported'">This browser does not support web push notifications.</p>
+    <button type="button" class="btn btn-secondary mb-5"
+      ng-click="enablePushNotifications()" ng-disabled="pushBusy || pushPermission === 'denied' || pushPermission === 'unsupported'">
+      {{pushBusy ? 'Enabling…' : (pushPermission === 'granted' ? 'Register this device' : 'Enable push notifications')}}
+    </button>
+  </div>
   <form ng-submit="saveSettings()">
     <div class="form-group">
       <label class="form-label" for="ss-disp">Default Dispatch Window</label>

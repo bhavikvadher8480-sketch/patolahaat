@@ -7,11 +7,16 @@ const { createPool, describeDatabaseError } = require('./db');
 
 async function migrate(pool) {
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
+  const mobilePushMigration = fs.readFileSync(
+    path.join(__dirname, 'migrations', '2026-12-23-mobile-push.sql'),
+    'utf8'
+  );
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     await client.query('SELECT pg_advisory_xact_lock(761134912)');
     await client.query(schema);
+    await client.query(mobilePushMigration);
     await client.query('COMMIT');
   } catch (error) {
     try {

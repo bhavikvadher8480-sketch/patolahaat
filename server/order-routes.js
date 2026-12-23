@@ -145,7 +145,7 @@ function canAccessOrder(user, order) {
     (user.role === 'customer' && user.customerId === order.customerId);
 }
 
-function registerOrderRoutes(app, pool, shiprocket) {
+function registerOrderRoutes(app, pool, shiprocket, pushNotifications) {
   const router = express.Router();
   router.use(requireAuth);
 
@@ -1059,6 +1059,7 @@ function registerOrderRoutes(app, pool, shiprocket) {
     if (!providerOrderId) return res.status(202).json({ received: true, matched: false });
 
     const client = await pool.connect();
+    const saleNotifications = [];
     try {
       await client.query('BEGIN');
       const stored = await client.query(
@@ -1119,12 +1120,26 @@ function registerOrderRoutes(app, pool, shiprocket) {
           await client.query(
             `INSERT INTO order_notifications
                (order_id, recipient_user_id, event_key, title, message)
-             SELECT $1, u.id, 'payment-success', 'Payment successful',
-               'Verified payment received for order ' || $1
-             FROM users u WHERE u.id=$2 OR u.role='admin'
+             SELECT $1, u.id, 'payment-success', 'New sale',
+               'A product sold from your shop. Order ' || $1 || ' is ready to process.'
+             FROM users u WHERE (u.role='seller' AND u.seller_id=$2) OR u.role='admin'
              ON CONFLICT (order_id, recipient_user_id, event_key) DO NOTHING`,
             [order.id, order.seller_id]
           );
+          const history = await client.query(
+            `INSERT INTO push_notification_history
+               (order_id, recipient_user_id, event_key, title, message, status)
+             SELECT $1, u.id, 'product-sold', 'You made a sale!',
+               'A product from your shop sold. Order ' || $1 || ' is ready to process.',
+               'pending'
+             FROM users u
+             WHERE u.role='seller' AND u.seller_id=$2
+             ON CONFLICT (order_id, recipient_user_id, event_key) DO NOTHING
+             RETURNING id, order_id AS "orderId", recipient_user_id AS "recipientUserId",
+               title, message, created_at AS "createdAt"`,
+            [order.id, order.seller_id]
+          );
+          if (history.rows.length) saleNotifications.push(history.rows[0]);
         }
       }
       await client.query(
@@ -1133,6 +1148,25 @@ function registerOrderRoutes(app, pool, shiprocket) {
         [eventId]
       );
       await client.query('COMMIT');
+      for (const notification of saleNotifications) {
+        const safeNotification = {
+          id: notification.id,
+          orderId: notification.orderId,
+          eventKey: 'product-sold',
+          title: notification.title,
+          message: notification.message,
+          createdAt: notification.createdAt
+        };
+        const io = app.locals.io;
+        if (io) io.to(`seller:${notification.recipientUserId}`).emit('notification:new', safeNotification);
+        if (pushNotifications) {
+          try {
+            await pushNotifications.sendOrderSold(notification);
+          } catch (error) {
+            console.error('Seller push notification delivery could not be recorded:', error.code || error.name || 'unknown error');
+          }
+        }
+      }
       res.status(202).json({ received: true, matched: result.rowCount > 0 });
     } catch (error) {
       await client.query('ROLLBACK');

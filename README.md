@@ -97,6 +97,7 @@ The development seeder is intended for local/demo use. It does not create demo a
 | `DATABASE_SSL` | No | Set `true` when PostgreSQL requires verified TLS |
 | `DATABASE_POOL_SIZE` | No | PostgreSQL connection pool size (default `10`) |
 | `TRUST_PROXY` | No | Set `true` behind one trusted reverse proxy |
+| `CORS_ALLOWED_ORIGINS` | No | Comma-separated additional HTTPS origins permitted to call the API |
 | `SHIPROCKET_EMAIL` | No | Shiprocket API account email; enables live AWB tracking |
 | `SHIPROCKET_PASSWORD` | No | Shiprocket API password |
 | `SHIPROCKET_API_BASE_URL` | No | Defaults to `https://apiv2.shiprocket.in/v1/external` |
@@ -104,6 +105,10 @@ The development seeder is intended for local/demo use. It does not create demo a
 | `RAZORPAY_KEY_ID` | Payment | Razorpay API key ID; required to create checkout orders |
 | `RAZORPAY_KEY_SECRET` | Payment | Razorpay API key secret; server-side only |
 | `RAZORPAY_WEBHOOK_SECRET` | Payment | HMAC signing secret for verified payment webhooks |
+| `FIREBASE_API_KEY` / `FIREBASE_AUTH_DOMAIN` / `FIREBASE_PROJECT_ID` | Push notifications | Public Firebase Web App configuration |
+| `FIREBASE_STORAGE_BUCKET` / `FIREBASE_MESSAGING_SENDER_ID` / `FIREBASE_APP_ID` | Push notifications | Remaining Firebase Web App configuration |
+| `FIREBASE_VAPID_KEY` | Push notifications | Web Push certificate public key from Firebase Cloud Messaging |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Push notifications | Server-only path to a Firebase service-account JSON file; never expose or commit this file |
 | `OTP_SECRET` | OTP | Random secret used to HMAC OTP codes; defaults to the session secret only if omitted |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` | Email OTP | SMTP server settings for email verification |
 | `SMTP_USER` / `SMTP_PASS` / `SMTP_FROM` | Email OTP | SMTP credentials and sender address |
@@ -112,6 +117,12 @@ The development seeder is intended for local/demo use. It does not create demo a
 Keep `.env` out of source control and configure courier credentials only on the server. Without Shiprocket credentials, sellers can still enter shipping details and seller-reported tracking notes; live courier events and verified delivery are unavailable.
 
 To receive Shiprocket webhook events, configure the provider to call `https://<your-host>/api/webhooks/shiprocket` and send an HMAC-SHA256 signature of the exact raw request body in `x-shiprocket-signature` (hex, optionally prefixed with `sha256=`). Configure the same signing secret in `SHIPROCKET_WEBHOOK_SECRET`. The endpoint stores provider event IDs and deduplicates replayed events; only enable it if the courier provider supports signed webhooks with this format.
+
+### Seller mobile push notifications
+
+The seller push flow uses the signed Razorpay `payment.captured` webhook as its sole sale-confirmation trigger. The seller's device token and a privacy-safe notification history entry are stored in PostgreSQL. FCM data messages are sent only to that seller's registered devices; Socket.IO sends an in-app refresh event only to the same seller's authenticated session. Browser push requires HTTPS (localhost is allowed for development), Android Chrome support, and the seller's explicit notification permission.
+
+Configure the Firebase Web App values and VAPID public key above, then set `GOOGLE_APPLICATION_CREDENTIALS` to an absolute path to the Firebase service-account JSON on the server. Keep that JSON outside the project/repository. The PostgreSQL migration is applied by the existing `npm run db:migrate` command and on server startup.
 
 ---
 

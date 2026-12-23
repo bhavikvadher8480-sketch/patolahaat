@@ -32,8 +32,8 @@
   ]);
 
   app.controller('MainCtrl', [
-    '$rootScope', '$scope', '$location', '$timeout', '$interval', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'SellerService', 'ProductService', 'OrderService', 'NotificationService',
-    function ($rootScope, $scope, $location, $timeout, $interval, AuthService, CartService, WishlistService, DataService, SellerService, ProductService, OrderService, NotificationService) {
+    '$rootScope', '$scope', '$location', '$timeout', '$interval', 'AuthService', 'CartService', 'WishlistService', 'DataService', 'SellerService', 'ProductService', 'OrderService', 'NotificationService', 'PushNotificationService',
+    function ($rootScope, $scope, $location, $timeout, $interval, AuthService, CartService, WishlistService, DataService, SellerService, ProductService, OrderService, NotificationService, PushNotificationService) {
       $scope.mobileDrawerOpen = false;
       $scope.portalSidebarOpen = false;
       $scope.openDropdown = '';
@@ -452,6 +452,18 @@
       $scope.$on('$routeChangeSuccess', function () {
         $scope.closeAllMenus();
         $scope.navCategories = DataService.get('categories', []);
+        var currentUser = AuthService.getCurrentUser();
+        if (currentUser && currentUser.role === 'seller') {
+          PushNotificationService.connect(function (notification) {
+            if (notification.refresh) {
+              loadOrderNotifications();
+            } else {
+              NotificationService.info(notification.message, notification.title);
+            }
+          });
+        } else {
+          PushNotificationService.disconnect();
+        }
         loadOrderNotifications();
         $timeout(function () {
           updateScrollProgress();

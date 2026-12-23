@@ -4,6 +4,7 @@ require('dotenv').config();
 const { createPool, describeDatabaseError } = require('./db');
 const { migrate } = require('./migrate');
 const { createApp } = require('./app');
+const { attachSocketServer } = require('./socket-server');
 
 async function start() {
   let pool;
@@ -15,7 +16,9 @@ async function start() {
     const server = app.listen(port, () => {
       console.log(`PatolaHaat server listening on port ${port}.`);
     });
-    const shutdown = () => server.close(() => pool.end().then(() => process.exit(0)));
+    const io = attachSocketServer(server, app.locals.sessionMiddleware);
+    app.locals.io = io;
+    const shutdown = () => io.close(() => pool.end().then(() => process.exit(0)));
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);
   } catch (error) {

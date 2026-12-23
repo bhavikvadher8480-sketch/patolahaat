@@ -441,9 +441,11 @@
   ]);
 
   app.controller('SellerSettingsCtrl', [
-    '$scope', 'AuthService', 'StorageService', 'NotificationService',
-    function ($scope, AuthService, StorageService, NotificationService) {
+    '$scope', 'AuthService', 'StorageService', 'NotificationService', 'PushNotificationService',
+    function ($scope, AuthService, StorageService, NotificationService, PushNotificationService) {
       var sid = getSellerId(AuthService);
+      $scope.pushBusy = false;
+      $scope.pushPermission = ('Notification' in window) ? window.Notification.permission : 'unsupported';
       $scope.settings = StorageService.get('seller_settings_' + sid, {
         dispatchDays: '3-5 business days',
         vacationMode: false,
@@ -454,6 +456,20 @@
       $scope.saveSettings = function () {
         StorageService.set('seller_settings_' + sid, $scope.settings);
         NotificationService.success('Seller preferences saved.');
+      };
+
+      $scope.enablePushNotifications = function () {
+        if ($scope.pushBusy) return;
+        $scope.pushBusy = true;
+        PushNotificationService.enable().then(function () {
+          $scope.pushPermission = 'granted';
+          NotificationService.success('This device is registered for seller sale notifications.');
+        }, function (error) {
+          if ('Notification' in window) $scope.pushPermission = window.Notification.permission;
+          NotificationService.error(error.message || 'Could not enable push notifications.');
+        }).finally(function () {
+          $scope.pushBusy = false;
+        });
       };
     }
   ]);
